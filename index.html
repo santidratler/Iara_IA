@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi IA</title>
+<style>
+  body { font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 12px; }
+  #chat { border: 1px solid #ccc; border-radius: 8px; padding: 8px; height: 65vh; overflow-y: auto; }
+  .msg { margin: 6px 0; padding: 8px; border-radius: 8px; }
+  .yo { background: #dbeafe; text-align: right; }
+  .ia { background: #f1f5f9; }
+  .nivel { font-size: 11px; color: #666; }
+  form { display: flex; gap: 6px; margin-top: 8px; }
+  input { flex: 1; padding: 10px; font-size: 16px; }
+  button { padding: 10px; font-size: 16px; }
+</style>
+</head>
+<body>
+<h2>Mi IA</h2>
+<div id="chat"></div>
+<form id="form">
+  <input id="pregunta" placeholder="Preguntame algo..." autocomplete="off">
+  <button>Enviar</button>
+</form>
+<button id="borrar" style="margin-top:8px;font-size:12px">Borrar caché</button>
+
+<script>
+// ================= CONFIGURACIÓN =================
+const TTL_CLIMA = 30 * 60 * 1000;            // nivel 2: 30 minutos
+const TTL_WIKI  = 30 * 24 * 60 * 60 * 1000;  // nivel 3: 30 días
+const MAX_GUARDADAS = 500;                   // máximo de respuestas en caché
+
+// ================= CACHÉ (en el teléfono) =================
+function leerCache() {
+  try { return JSON.parse(localStorage.getItem("cache_ia")) || {}; }
+  catch (e) { return {}; }
+}
+function guardarCache(c) {
+  try { localStorage.setItem("cache_ia", JSON.stringify(c)); } catch (e) {}
+}
+function buscarEnCache(clave) {
+  const c = leerCache();
+  const item = c[clave];
+  if (!item) return null;
+  if (Date.now() > item.vence) {           // se venció: lo borramos
+    delete c[clave]; guardarCache(c); return null;
+  }
+  return item.texto;
+}
+function ponerEnCache(clave, texto, ttl) {
+  const c = leerCache();
+  c[clave] = { texto, vence: Date.now() + ttl, creado: Date.now() };
+  const claves = Object.keys(c);
+  if (claves.length > MAX_GUARDADAS) {     // si hay demasiadas, borra la más vieja
+    claves.sort((a, b) => c[a].creado - c[b].creado);
+    delete c[claves[0]];
+  }
+  guardarCache(c);
+}
+
+// ================= NIVEL 1: lo resuelve el teléfono =================
+function nivel1(p) {
+  if (/^(hola|buenas|hey)\b/.test(p)) return "¡Hola! Preguntame una cuenta, el clima o algo para buscar en Wikipedia.";
+  if (/^(chau|adios|adiós|nos vemos)\b/.test(p)) return "¡Chau! Volvé cuando quieras.";
+  if (/gracias/.test(p)) return "¡De nada!";
+
+  // Calculadora
+  let e = p.replace(/cu[aá]nto es|cu[aá]nto da|calcula(r)?|\?|¿|=/g, "")
+           .replace(/m[aá]s/g, "+").replace(/menos/g, "-")
+           .replace(/por|x/g, "*").replace(/dividido( por)?|sobre/g, "/")
+           .replace(/,/g, ".").trim();
+  if (/^[\d+\-*/().\s]+$/.test(e) && /\d/.test(e) && /[+\-*/]/.test(e)) {
+    try {
+      const r = Function('"use strict"; return (' + e + ')')();
+      if (isFinite(r)) return e + " = " + (Math.round(r * 1e10) / 1e10);
+    } catch (err) {}
+  }
+  return null;
+}
+
+// ================= NIVEL 2: clima (cambia seguido) =================
+const CODIGOS = {0:"despejado",1:"casi despejado",2:"parcialmente nublado",3:"nublado",
+  45:"niebla",48:"niebla",51:"llovizna",53:"llovizna",55:"llovizna fuerte",
+  61:"lluvia débil",63:"lluvia",65:"lluvia fuerte",71:"nieve débil",73:"nieve",75:"nieve fuerte",
+  80:"chaparrones",81:"chaparrones",82:"chaparrones fuertes",95:"tormenta",96:"tormenta con granizo",99:"tormenta con granizo"};
+
+async function nivel2(p) {
+  if (!/clima|temperatura|tiempo hace|viento|llueve/.test(p)) return null;
+  const m = p.match(/\ben\s+([a-záéíóúñü\s]+?)\s*\??$/);
+  if (!m) return { texto: "Decime la ciudad, por ejemplo: clima en Ushuaia", origen: "⚡ teléfono" };
+  const ciudad = m[1].trim();
+  const clave = "clima:" + ciudad;
+  const guardada = buscarEnCache(clave);
+  if (guardada) return { texto: guardada, origen: "💾 caché (clima, dura 30 min)" };
+
+  const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=" + encodeURIComponent(ciudad))).json();
+  if (!geo.results) return { texto: "No encontré la ciudad " + ciudad, origen: "🌐 internet" };
+  const lugar = geo.results[0];
+  const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lugar.latitude}&longitude=${lugar.longitude}&current=temperature_2m,wind_speed_10m,weather_code&wind_speed_unit=kmh`)).json();
+  const a = w.current;
+  const texto = `En ${lugar.name} (${lugar.country}): ${a.temperature_2m} °C, ${CODIGOS[a.weather_code] || "—"}, viento ${a.wind_speed_10m} km/h. Fuente: Open-Meteo`;
+  ponerEnCache(clave, texto, TTL_CLIMA);
+  return { texto, origen: "🌐 internet (Open-Meteo)" };
+}
+
+// ================= NIVEL 3: Wikipedia (no cambia) =================
+async function nivel3(p) {
+  const tema = p.replace(/[¿?]/g, "")
+    .replace(/^(cu[aá]ndo|qu[eé]|qui[eé]n|d[oó]nde|c[oó]mo|cu[aá]l|por qu[eé])\s+/, "")
+    .replace(/^(sali[oó]|es|son|fue|era|naci[oó]|vol[oó]|se cre[oó]|invent[oó]|significa)\s+/, "")
+    .replace(/^(el|la|los|las|un|una|del|de)\s+/, "")
+    .trim();
+  if (!tema) return { texto: "No entendí la pregunta.", origen: "⚡ teléfono" };
+  const clave = "wiki:" + tema;
+  const guardada = buscarEnCache(clave);
+  if (guardada) return { texto: guardada, origen: "💾 caché (Wikipedia, dura 30 días)" };
+
+  const busq = await (await fetch("https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=" + encodeURIComponent(tema))).json();
+  const res = busq.query && busq.query.search[0];
+  if (!res) return { texto: "No encontré nada sobre " + tema, origen: "🌐 internet (Wikipedia)" };
+  const titulo = res.title;
+  const resumen = await (await fetch("https://es.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titulo.replace(/ /g, "_")))).json();
+  const link = "https://es.wikipedia.org/wiki/" + encodeURIComponent(titulo.replace(/ /g, "_"));
+  const texto = (resumen.extract || "Sin resumen.") + `\n\nFuente: Wikipedia — ${link}`;
+  ponerEnCache(clave, texto, TTL_WIKI);
+  return { texto, origen: "🌐 internet (Wikipedia)" };
+}
+
+// ================= EL "CEREBRO": decide qué nivel usar =================
+async function responder(preguntaOriginal) {
+  const p = preguntaOriginal.toLowerCase().trim();
+  const r1 = nivel1(p);
+  if (r1) return { texto: r1, origen: "⚡ teléfono (nivel 1)" };
+  const r2 = await nivel2(p);
+  if (r2) return r2;
+  return await nivel3(p);
+}
+
+// ================= PANTALLA =================
+const chat = document.getElementById("chat");
+function mostrar(texto, quien, origen) {
+  const d = document.createElement("div");
+  d.className = "msg " + quien;
+  d.textContent = texto;
+  d.style.whiteSpace = "pre-wrap";
+  if (origen) {
+    const n = document.createElement("div");
+    n.className = "nivel"; n.textContent = origen; d.appendChild(n);
+  }
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+document.getElementById("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const input = document.getElementById("pregunta");
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = "";
+  mostrar(q, "yo");
+  try {
+    const r = await responder(q);
+    mostrar(r.texto, "ia", r.origen);
+  } catch (e) {
+    mostrar("Hubo un error de conexión. Probá de nuevo.", "ia");
+  }
+});
+document.getElementById("borrar").addEventListener("click", () => {
+  try { localStorage.removeItem("cache_ia"); } catch (e) {}
+  mostrar("Caché borrada.", "ia");
+});
+mostrar("¡Hola! Soy tu IA. Probá: \"cuánto es 12 por 7\", \"clima en Ushuaia\" o \"cuándo voló el Airbus A380\".", "ia");
+</script>
+</body>
+</html>
