@@ -6,168 +6,254 @@
 <meta name="theme-color" content="#0b1020">
 <title>Iara IA</title>
 <style>
+  @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   :root {
-    --fondo: #0b1020; --panel: #141b33; --panel2: #1c2546; --borde: #2a3561;
-    --texto: #e8ecff; --suave: #8f9bc7; --acento: #7c5cff; --acento2: #22d3ee;
-    --yo: linear-gradient(135deg, #7c5cff, #5b8cff); --peligro: #f87171;
+    --brillo: #a78bfa; --brillo2: #22d3ee;
+    --vidrio: rgba(12, 16, 36, .55); --vidrio2: rgba(255, 255, 255, .08);
+    --texto: #f1f4ff; --suave: #b8c1e6; --peligro: #fb7185; --oscuro: .35;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+  html { background: #0b1020; }
+  html, body { margin: 0; height: 100%; color: var(--texto); overflow: hidden;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  button { font-family: inherit; cursor: pointer; }
+  button { font-family: inherit; cursor: pointer; color: inherit; }
   .oculto { display: none !important; }
 
-  /* ---------- ORBE (la "cara" de Iara) ---------- */
-  .orbe { border-radius: 50%; background: radial-gradient(circle at 30% 30%, #b9a8ff, var(--acento) 45%, #1e3a8a 100%);
-    box-shadow: 0 0 40px #7c5cff88, inset 0 0 20px #ffffff33; animation: latido 3s ease-in-out infinite; }
-  .orbe.hablando { animation: hablar .4s ease-in-out infinite alternate; }
-  @keyframes latido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-  @keyframes hablar { from { transform: scale(1); box-shadow: 0 0 30px #7c5cff88; } to { transform: scale(1.12); box-shadow: 0 0 60px #22d3eeaa; } }
+  /* ---------- FONDO ---------- */
+  #fondo { position: fixed; inset: 0; background-size: cover; background-position: center; transition: background-image .6s; z-index: -2; }
+  #velo { position: fixed; inset: 0; background: rgba(5, 8, 20, var(--oscuro)); z-index: -1; }
 
-  /* ---------- PANTALLA DE INICIO ---------- */
-  #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 18px; padding: 24px; text-align: center;
-    background: radial-gradient(circle at 50% 35%, #1b2350, var(--fondo) 70%); z-index: 10; transition: opacity .5s; }
-  #splash .orbe { width: 130px; height: 130px; }
-  #splash h1 { margin: 10px 0 0; font-size: 44px; letter-spacing: 2px;
-    background: linear-gradient(90deg, #b9a8ff, var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  #splash p { margin: 0; color: var(--suave); }
-  .btn { background: var(--yo); color: white; border: 0; border-radius: 14px; padding: 14px 26px; font-size: 17px; font-weight: 600;
-    box-shadow: 0 6px 20px #7c5cff55; transition: transform .1s; }
-  .btn:active { transform: scale(.96); }
-  .btn.sec { background: var(--panel2); box-shadow: none; border: 1px solid var(--borde); }
+  /* ---------- VIDRIO + BORDE BRILLANTE ---------- */
+  .vidrio { background: var(--vidrio); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,.12); }
+  .brilla { position: relative; box-shadow: 0 0 18px color-mix(in srgb, var(--brillo) 35%, transparent), inset 0 0 12px rgba(255,255,255,.04); }
+  .brilla::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 2px; pointer-events: none;
+    background: conic-gradient(from var(--ang), var(--brillo), transparent 22%, transparent 50%, var(--brillo2) 72%, transparent 90%, var(--brillo));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: girar 5s linear infinite; }
+  @keyframes girar { to { --ang: 360deg; } }
+
+  /* ---------- ORBE ---------- */
+  .orbe { border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 30% 28%, #fff 0%, #e9d5ff 12%, var(--brillo) 45%, #312e81 100%);
+    box-shadow: 0 0 30px var(--brillo), 0 0 70px color-mix(in srgb, var(--brillo2) 50%, transparent), inset 0 0 18px #ffffff55;
+    animation: latido 3s ease-in-out infinite; }
+  .orbe.hablando, .orbe.escuchando { animation: hablar .35s ease-in-out infinite alternate; }
+  .orbe.escuchando { background: radial-gradient(circle at 30% 28%, #fff, #a7f3d0 15%, #10b981 50%, #064e3b); }
+  @keyframes latido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes hablar { from { transform: scale(1); } to { transform: scale(1.14); box-shadow: 0 0 50px var(--brillo2), 0 0 90px var(--brillo); } }
+
+  /* ---------- BOTONES ---------- */
+  .btn { border: 0; border-radius: 14px; padding: 13px 24px; font-size: 16px; font-weight: 600; color: #fff;
+    background: linear-gradient(135deg, var(--brillo), var(--brillo2)); box-shadow: 0 0 22px color-mix(in srgb, var(--brillo) 55%, transparent);
+    transition: transform .1s, filter .2s; }
+  .btn:active { transform: scale(.95); filter: brightness(1.2); }
+  .btn.sec { background: var(--vidrio2); box-shadow: none; border: 1px solid rgba(255,255,255,.18); }
   .btn.peligro { background: transparent; color: var(--peligro); border: 1px solid var(--peligro); box-shadow: none; }
   .btn.chico { padding: 9px 14px; font-size: 14px; border-radius: 10px; }
   .aparecer { animation: aparecer .6s ease both; }
   @keyframes aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
+  /* ---------- PANTALLA DE INICIO ---------- */
+  #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: 24px; text-align: center; z-index: 10; transition: opacity .6s; background: rgba(5,8,20,.35); }
+  #splash .orbe { width: 140px; height: 140px; }
+  #splash h1 { margin: 14px 0 0; font-size: 56px; letter-spacing: 6px; font-weight: 800;
+    background: linear-gradient(90deg, #fff, var(--brillo), var(--brillo2), #fff); background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: brilloTexto 6s linear infinite;
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--brillo) 60%, transparent)); }
+  @keyframes brilloTexto { to { background-position: 300% 0; } }
+  #splash p { margin: 0; color: var(--suave); font-size: 17px; }
+
   /* ---------- LOGIN ---------- */
-  #login { min-height: 100%; display: flex; flex-direction: column; justify-content: center; max-width: 420px; margin: 0 auto; padding: 24px; gap: 12px; }
-  #login .orbe { width: 70px; height: 70px; margin: 0 auto 6px; }
-  #login h2 { text-align: center; margin: 0 0 8px; }
-  .campo { width: 100%; padding: 14px; font-size: 16px; border-radius: 12px; border: 1px solid var(--borde);
-    background: var(--panel); color: var(--texto); outline: none; }
-  .campo:focus { border-color: var(--acento); }
+  #login { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  #login .caja { width: 100%; max-width: 400px; padding: 26px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px; }
+  #login .orbe { width: 72px; height: 72px; margin: 0 auto 4px; }
+  #login h2 { text-align: center; margin: 0; }
+  .campo { width: 100%; padding: 13px 14px; font-size: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(0,0,0,.28); color: var(--texto); outline: none; transition: border-color .2s, box-shadow .2s; }
+  .campo:focus { border-color: var(--brillo); box-shadow: 0 0 14px color-mix(in srgb, var(--brillo) 50%, transparent); }
+  .campo option { background: #1a2040; }
   #errorLogin { color: var(--peligro); min-height: 20px; text-align: center; font-size: 14px; }
 
   /* ---------- APP ---------- */
-  #app { height: 100%; display: flex; flex-direction: column; max-width: 700px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--borde); background: var(--panel); }
-  header .orbe { width: 40px; height: 40px; flex-shrink: 0; }
-  header b { font-size: 18px; }
-  #estado { font-size: 12px; color: var(--acento2); }
-  .vista { flex: 1; overflow-y: auto; padding: 14px; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 12px; margin: 10px 12px 0; padding: 10px 14px; border-radius: 18px; }
+  header .orbe { width: 38px; height: 38px; }
+  header b { font-size: 18px; letter-spacing: 1px; }
+  #estado { font-size: 12px; color: var(--brillo2); }
+  header .acciones { margin-left: auto; display: flex; gap: 6px; }
+  .icono { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: var(--vidrio2); font-size: 18px; }
+  .icono:active { transform: scale(.92); }
+  .vista { flex: 1; overflow-y: auto; padding: 12px; }
+
+  /* Inicio */
+  .hola { padding: 22px; border-radius: 22px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; }
+  .hola .orbe { width: 64px; height: 64px; }
+  #reloj { font-size: 40px; font-weight: 700; line-height: 1; text-shadow: 0 0 16px color-mix(in srgb, var(--brillo) 60%, transparent); }
+  #fechaHoy { color: var(--suave); font-size: 14px; margin-top: 4px; text-transform: capitalize; }
+  #saludoInicio { font-size: 18px; margin-top: 8px; }
+  .tarjeta { border-radius: 20px; padding: 16px; margin-bottom: 12px; }
+  .tarjeta h3 { margin: 0 0 10px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+  .rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .accion { border-radius: 16px; padding: 12px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px;
+    border: 1px solid rgba(255,255,255,.14); background: var(--vidrio2); transition: transform .12s, box-shadow .2s; }
+  .accion span { font-size: 26px; }
+  .accion:active { transform: scale(.93); box-shadow: 0 0 20px var(--brillo); }
+  #climaWidget { display: flex; align-items: center; gap: 14px; }
+  #climaIcono { font-size: 46px; }
+  #climaTemp { font-size: 30px; font-weight: 700; }
+  .ayuda { font-size: 13px; color: var(--suave); margin: 4px 0 10px; }
 
   /* Chat */
-  .msg { max-width: 85%; margin: 8px 0; padding: 10px 14px; border-radius: 18px; line-height: 1.4; white-space: pre-wrap;
-    word-wrap: break-word; animation: aparecer .3s ease both; }
-  .yo { margin-left: auto; background: var(--yo); border-bottom-right-radius: 4px; }
-  .ia { background: var(--panel2); border-bottom-left-radius: 4px; }
-  .msg a { color: var(--acento2); }
-  .origen { font-size: 11px; color: var(--suave); margin-top: 6px; }
-  .escribiendo span { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--suave);
-    animation: punto 1s infinite; }
+  .msg { max-width: 85%; margin: 8px 0; padding: 10px 14px; border-radius: 18px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word;
+    animation: aparecer .3s ease both; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .yo { margin-left: auto; background: linear-gradient(135deg, color-mix(in srgb, var(--brillo) 85%, transparent), color-mix(in srgb, var(--brillo2) 70%, transparent));
+    border-bottom-right-radius: 4px; box-shadow: 0 0 16px color-mix(in srgb, var(--brillo) 40%, transparent); }
+  .ia { background: var(--vidrio); border: 1px solid rgba(255,255,255,.12); border-bottom-left-radius: 4px; }
+  .msg a { color: var(--brillo2); }
+  .origen { font-size: 11px; color: var(--suave); margin-top: 6px; display: flex; gap: 10px; align-items: center; }
+  .origen button { background: none; border: 0; font-size: 14px; padding: 0; opacity: .8; }
+  .escribiendo span { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--brillo2); animation: punto 1s infinite; }
   .escribiendo span:nth-child(2) { animation-delay: .15s; } .escribiendo span:nth-child(3) { animation-delay: .3s; }
   @keyframes punto { 0%,100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
-  #sugerencias { display: flex; gap: 8px; overflow-x: auto; padding: 0 14px 8px; }
-  .chip { flex-shrink: 0; background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 20px; padding: 8px 12px; font-size: 13px; }
-  #form { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--borde); background: var(--panel); }
-  #pregunta { flex: 1; }
-  #enviar { width: 50px; height: 50px; border-radius: 50%; border: 0; background: var(--yo); color: white; font-size: 20px; flex-shrink: 0; }
+  #sugerencias { display: flex; gap: 8px; overflow-x: auto; padding: 0 12px 8px; scrollbar-width: none; }
+  .chip { flex-shrink: 0; border-radius: 20px; padding: 8px 13px; font-size: 13px; border: 1px solid rgba(255,255,255,.18); background: var(--vidrio); backdrop-filter: blur(8px); }
+  #form { display: flex; gap: 8px; align-items: center; margin: 0 12px 8px; padding: 8px; border-radius: 22px; }
+  #pregunta { flex: 1; border: 0; background: transparent; box-shadow: none !important; }
+  .redondo { width: 46px; height: 46px; border-radius: 50%; border: 0; font-size: 19px; flex-shrink: 0; }
+  #enviar { background: linear-gradient(135deg, var(--brillo), var(--brillo2)); color: #fff; box-shadow: 0 0 16px var(--brillo); }
+  #microfono { background: var(--vidrio2); border: 1px solid rgba(255,255,255,.18); }
+  #microfono.activo { background: #10b981; box-shadow: 0 0 18px #10b981; }
 
-  /* Configuración */
-  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-  .tarjeta h3 { margin: 0 0 12px; font-size: 16px; }
+  /* Ajustes */
   .fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; }
-  .ayuda { font-size: 13px; color: var(--suave); margin: 4px 0 10px; }
   .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
   .switch input { opacity: 0; width: 0; height: 0; }
-  .switch span { position: absolute; inset: 0; background: var(--borde); border-radius: 28px; transition: .2s; }
-  .switch span::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: .2s; }
-  .switch input:checked + span { background: var(--acento); }
+  .switch span { position: absolute; inset: 0; background: rgba(255,255,255,.2); border-radius: 28px; transition: .2s; }
+  .switch span::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .switch input:checked + span { background: var(--brillo); box-shadow: 0 0 12px var(--brillo); }
   .switch input:checked + span::before { transform: translateX(22px); }
-  .recuerdo { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; background: var(--panel2); border-radius: 10px; margin: 6px 0; font-size: 14px; }
+  .fondos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .miniatura { aspect-ratio: 16/10; border-radius: 12px; background-size: cover; background-position: center; border: 2px solid transparent; position: relative; overflow: hidden; }
+  .miniatura small { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px; font-size: 11px; background: rgba(0,0,0,.45); text-align: center; }
+  .miniatura.elegida { border-color: var(--brillo); box-shadow: 0 0 14px var(--brillo); }
+  .colores { display: flex; gap: 10px; flex-wrap: wrap; }
+  .color { width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); }
+  .color.elegida { border-color: #fff; box-shadow: 0 0 14px #fff; }
+  .recuerdo { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: var(--vidrio2);
+    border: 1px solid rgba(255,255,255,.1); border-radius: 12px; margin: 6px 0; font-size: 14px; }
   .recuerdo button { background: none; border: 0; color: var(--peligro); font-size: 18px; }
-  .barra { height: 12px; background: var(--panel2); border-radius: 12px; overflow: hidden; }
-  .barra div { height: 100%; width: 0; background: linear-gradient(90deg, var(--acento2), var(--acento)); transition: width .4s; }
-  input[type=range] { width: 100%; accent-color: var(--acento); }
+  .barra { height: 12px; background: rgba(255,255,255,.12); border-radius: 12px; overflow: hidden; }
+  .barra div { height: 100%; width: 0; background: linear-gradient(90deg, var(--brillo2), var(--brillo)); box-shadow: 0 0 10px var(--brillo); transition: width .4s; }
+  input[type=range] { width: 100%; accent-color: var(--brillo); }
+  .botones { display: flex; flex-wrap: wrap; gap: 8px; }
 
   /* Pestañas */
-  nav { display: flex; border-top: 1px solid var(--borde); background: var(--panel); }
-  nav button { flex: 1; background: none; border: 0; color: var(--suave); padding: 10px 0 12px; font-size: 13px; }
-  nav button div { font-size: 22px; }
-  nav button.activa { color: var(--texto); }
-  #aviso { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--panel2); border: 1px solid var(--borde);
-    padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 20; }
+  nav { display: flex; margin: 0 12px 12px; border-radius: 20px; padding: 4px; }
+  nav button { flex: 1; background: none; border: 0; color: var(--suave); padding: 7px 0 8px; font-size: 12px; border-radius: 16px; transition: .2s; }
+  nav button div { font-size: 21px; }
+  nav button.activa { color: #fff; background: color-mix(in srgb, var(--brillo) 30%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--brillo) 45%, transparent); }
+  #aviso { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; font-size: 14px;
+    opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 20; }
 </style>
 </head>
 <body>
+<div id="fondo"></div><div id="velo"></div>
 
 <!-- ========== PANTALLA DE INICIO ========== -->
 <div id="splash">
   <div class="orbe aparecer"></div>
-  <h1 class="aparecer" style="animation-delay:.2s">Iara</h1>
-  <p class="aparecer" style="animation-delay:.4s">Tu asistente personal</p>
-  <button id="btnComenzar" class="btn aparecer" style="animation-delay:.6s; margin-top:20px">Comenzar</button>
+  <h1 class="aparecer" style="animation-delay:.2s">IARA</h1>
+  <p class="aparecer" style="animation-delay:.4s">Tu asistente personal ✨</p>
+  <button id="btnComenzar" class="btn brilla aparecer" style="animation-delay:.6s; margin-top:22px; padding:15px 40px; font-size:18px">Comenzar</button>
 </div>
 
 <!-- ========== LOGIN ========== -->
 <div id="login" class="oculto">
-  <div class="orbe"></div>
-  <h2>Hola, soy Iara 👋</h2>
-  <p class="ayuda" style="text-align:center">Entrá con tu cuenta o creá una nueva.</p>
-  <input id="email" class="campo" type="email" placeholder="Email" autocomplete="email">
-  <input id="clave" class="campo" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password">
-  <button id="btnEntrar" class="btn">Entrar</button>
-  <button id="btnCrear" class="btn sec">Crear cuenta</button>
-  <div id="errorLogin"></div>
+  <div class="caja vidrio brilla">
+    <div class="orbe"></div>
+    <h2>Hola, soy Iara 👋</h2>
+    <p class="ayuda" style="text-align:center">Entrá con tu cuenta o creá una nueva.</p>
+    <input id="email" class="campo" type="email" placeholder="Email" autocomplete="email">
+    <input id="clave" class="campo" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password">
+    <button id="btnEntrar" class="btn">Entrar</button>
+    <button id="btnCrear" class="btn sec">Crear cuenta</button>
+    <div id="errorLogin"></div>
+  </div>
 </div>
 
 <!-- ========== APP ========== -->
 <div id="app" class="oculto">
-  <header>
+  <header class="vidrio brilla">
     <div class="orbe" id="orbeHeader"></div>
-    <div><b>Iara</b><div id="estado">● en línea</div></div>
+    <div><b>IARA</b><div id="estado">● en línea</div></div>
+    <div class="acciones">
+      <button class="icono" id="btnSilencio" title="Voz">🔊</button>
+      <button class="icono" id="btnCambiarFondo" title="Cambiar fondo">🖼️</button>
+    </div>
   </header>
 
-  <!-- Vista: Chat -->
-  <div id="vistaChat" class="vista"></div>
-  <div id="sugerencias">
-    <button class="chip">¿Quién sos?</button>
-    <button class="chip">Contame un chiste</button>
-    <button class="chip">Clima en Ushuaia</button>
-    <button class="chip">¿Cuándo voló el Airbus A380?</button>
-    <button class="chip">Dato curioso</button>
-    <button class="chip">Cuánto es 12 por 7</button>
-  </div>
-  <form id="form">
-    <input id="pregunta" class="campo" placeholder="Escribile a Iara..." autocomplete="off">
-    <button id="enviar" aria-label="Enviar">➤</button>
-  </form>
-
-  <!-- Vista: Configuración -->
-  <div id="vistaConfig" class="vista oculto">
-    <div class="tarjeta">
-      <h3>👤 Perfil</h3>
-      <p class="ayuda">¿Cómo querés que te llame Iara?</p>
-      <div class="fila">
-        <input id="apodo" class="campo" placeholder="Tu nombre o apodo" maxlength="30">
-        <button id="guardarApodo" class="btn chico">Guardar</button>
+  <!-- ===== Vista: INICIO ===== -->
+  <div id="vistaInicio" class="vista">
+    <div class="hola vidrio brilla">
+      <div class="orbe"></div>
+      <div>
+        <div id="reloj">--:--</div>
+        <div id="fechaHoy"></div>
+        <div id="saludoInicio"></div>
       </div>
     </div>
 
-    <div class="tarjeta">
-      <h3>🔊 Voz y sonidos</h3>
-      <div class="fila"><span>Iara habla en voz alta</span><label class="switch"><input type="checkbox" id="optVoz"><span></span></label></div>
-      <div class="fila"><span>Efectos de sonido</span><label class="switch"><input type="checkbox" id="optSonidos"><span></span></label></div>
-      <p class="ayuda">Velocidad de la voz</p>
-      <input type="range" id="optVelocidad" min="0.7" max="1.5" step="0.1">
-      <div class="fila"><span class="ayuda" style="margin:0">Voz</span>
-        <select id="optVozNombre" class="campo" style="max-width:65%;padding:8px"></select></div>
-      <button id="probarVoz" class="btn sec chico">Probar voz</button>
+    <div class="tarjeta vidrio">
+      <h3><span>🌦️ Clima en <span id="climaCiudad">tu ciudad</span></span> <button class="btn sec chico" id="actualizarClima">↻</button></h3>
+      <div id="climaWidget">
+        <div id="climaIcono">⏳</div>
+        <div><div id="climaTemp">--</div><div class="ayuda" id="climaDetalle" style="margin:0">Cargando...</div></div>
+      </div>
     </div>
 
-    <div class="tarjeta">
+    <div class="tarjeta vidrio">
+      <h3>⚡ Accesos rápidos</h3>
+      <div class="rejilla">
+        <button class="accion" data-pregunta="Contame un chiste"><span>😂</span>Chiste</button>
+        <button class="accion" data-pregunta="Dato curioso"><span>💡</span>Dato</button>
+        <button class="accion" data-accion="clima"><span>🌦️</span>Clima</button>
+        <button class="accion" data-accion="calculadora"><span>🧮</span>Calcular</button>
+        <button class="accion" data-accion="buscar"><span>📚</span>Buscar</button>
+        <button class="accion" data-accion="recordar"><span>🧠</span>Recordar</button>
+        <button class="accion" data-pregunta="Qué hora es"><span>⏰</span>Hora</button>
+        <button class="accion" data-accion="sorpresa"><span>🎲</span>Sorpresa</button>
+      </div>
+    </div>
+
+    <div class="tarjeta vidrio">
+      <h3>✨ ¿Sabías que...? <button class="btn sec chico" id="otroDato">Otro</button></h3>
+      <div id="datoDia"></div>
+    </div>
+
+    <button class="btn brilla" id="irAlChat" style="width:100%; margin-bottom:8px">💬 Hablar con Iara</button>
+  </div>
+
+  <!-- ===== Vista: CHAT ===== -->
+  <div id="vistaChat" class="vista oculto"></div>
+  <div id="sugerencias" class="oculto">
+    <button class="chip">¿Quién sos?</button>
+    <button class="chip">¿Cómo estás?</button>
+    <button class="chip">Contame un chiste</button>
+    <button class="chip">¿Cuándo voló el Airbus A380?</button>
+    <button class="chip">Dato curioso</button>
+    <button class="chip">¿Qué podés hacer?</button>
+  </div>
+  <form id="form" class="vidrio brilla oculto">
+    <button type="button" id="microfono" class="redondo" title="Hablar">🎤</button>
+    <input id="pregunta" class="campo" placeholder="Escribile a Iara..." autocomplete="off">
+    <button id="enviar" class="redondo" aria-label="Enviar">➤</button>
+  </form>
+
+  <!-- ===== Vista: MEMORIA ===== -->
+  <div id="vistaMemoria" class="vista oculto">
+    <div class="tarjeta vidrio brilla">
       <h3>🧠 Lo que Iara recuerda de vos</h3>
       <p class="ayuda">Agregá cosas para que Iara las tenga en cuenta. También podés decirle en el chat "recordá que...".</p>
       <div class="fila">
@@ -176,31 +262,76 @@
       </div>
       <div id="listaRecuerdos"></div>
     </div>
-
-    <div class="tarjeta">
-      <h3>💾 Almacenamiento</h3>
-      <p class="ayuda">Cada usuario puede guardar hasta 5 MB (mensajes y recuerdos). Si el historial se llena, se borran los mensajes más viejos.</p>
+    <div class="tarjeta vidrio">
+      <h3>💾 Tu espacio</h3>
+      <p class="ayuda">Cada usuario puede guardar hasta 5 MB entre mensajes y recuerdos. Si el historial se llena, se borran los mensajes más viejos.</p>
       <div class="barra"><div id="barraUso"></div></div>
       <div class="fila"><span id="textoUso" class="ayuda" style="margin:0">Calculando...</span>
         <button id="recalcular" class="btn sec chico">Recalcular</button></div>
-      <button id="borrarHistorial" class="btn peligro chico">Borrar historial de chat</button>
-      <button id="borrarCache" class="btn sec chico">Borrar caché del teléfono</button>
+      <div class="botones">
+        <button id="borrarHistorial" class="btn peligro chico">Borrar historial de chat</button>
+        <button id="borrarCache" class="btn sec chico">Borrar caché del teléfono</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Vista: AJUSTES ===== -->
+  <div id="vistaAjustes" class="vista oculto">
+    <div class="tarjeta vidrio brilla">
+      <h3>👤 Perfil</h3>
+      <p class="ayuda">¿Cómo querés que te llame Iara?</p>
+      <div class="fila"><input id="apodo" class="campo" placeholder="Tu nombre o apodo" maxlength="30">
+        <button id="guardarApodo" class="btn chico">Guardar</button></div>
+      <p class="ayuda">Tu ciudad (para el clima de Inicio)</p>
+      <div class="fila"><input id="miCiudad" class="campo" placeholder="Ej: Ushuaia" maxlength="40">
+        <button id="guardarCiudad" class="btn chico">Guardar</button></div>
     </div>
 
-    <div class="tarjeta">
+    <div class="tarjeta vidrio">
+      <h3>🖼️ Fondo</h3>
+      <div class="fondos" id="listaFondos"></div>
+      <div class="botones" style="margin-top:10px">
+        <button id="subirFoto" class="btn sec chico">📷 Usar mi foto</button>
+        <input type="file" id="archivoFoto" accept="image/*" class="oculto">
+      </div>
+      <p class="ayuda" style="margin-top:12px">Oscurecer el fondo</p>
+      <input type="range" id="optOscuro" min="0" max="0.8" step="0.05">
+    </div>
+
+    <div class="tarjeta vidrio">
+      <h3>🌈 Color de los brillos</h3>
+      <div class="colores" id="listaColores"></div>
+    </div>
+
+    <div class="tarjeta vidrio">
+      <h3>🔊 Voz y sonidos</h3>
+      <div class="fila"><span>Iara habla en voz alta</span><label class="switch"><input type="checkbox" id="optVoz"><span></span></label></div>
+      <div class="fila"><span>Efectos de sonido</span><label class="switch"><input type="checkbox" id="optSonidos"><span></span></label></div>
+      <p class="ayuda">Voz (♀ = voz de mujer)</p>
+      <select id="optVozNombre" class="campo"></select>
+      <p class="ayuda" style="margin-top:12px">Velocidad</p>
+      <input type="range" id="optVelocidad" min="0.7" max="1.5" step="0.05">
+      <p class="ayuda">Tono</p>
+      <input type="range" id="optTono" min="0.8" max="1.6" step="0.05">
+      <button id="probarVoz" class="btn sec chico" style="margin-top:8px">▶ Probar voz</button>
+    </div>
+
+    <div class="tarjeta vidrio">
       <h3>🔐 Cuenta</h3>
       <p class="ayuda">Conectado como <b id="usuarioEmail"></b></p>
       <button id="salir" class="btn peligro chico">Cerrar sesión</button>
     </div>
   </div>
 
-  <nav>
-    <button id="tabChat" class="activa"><div>💬</div>Chat</button>
-    <button id="tabConfig"><div>⚙️</div>Configuración</button>
+  <nav class="vidrio brilla">
+    <button data-tab="Inicio" class="activa"><div>🏠</div>Inicio</button>
+    <button data-tab="Chat"><div>💬</div>Chat</button>
+    <button data-tab="Memoria"><div>🧠</div>Memoria</button>
+    <button data-tab="Ajustes"><div>⚙️</div>Ajustes</button>
   </nav>
 </div>
 
-<div id="aviso"></div>
+<div id="aviso" class="vidrio"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -228,32 +359,215 @@ const db = getFirestore(fbApp);
 // CONFIGURACIÓN GENERAL
 // =====================================================================
 const LIMITE_BYTES = 5 * 1024 * 1024;        // 5 MB por usuario
-const MAX_TEXTO = 3500;                      // largo máximo de un mensaje guardado
-const TTL_CLIMA = 30 * 60 * 1000;            // caché del clima: 30 minutos
-const TTL_WIKI  = 30 * 24 * 60 * 60 * 1000;  // caché de Wikipedia: 30 días
+const MAX_TEXTO = 3500;
+const TTL_CLIMA = 30 * 60 * 1000;
+const TTL_WIKI  = 30 * 24 * 60 * 60 * 1000;
 const MAX_CACHE = 500;
 
-let usuario = null;          // usuario de Firebase
+let usuario = null;
 let perfil = { apodo: "", bytes: 0 };
 const $ = (id) => document.getElementById(id);
 const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const esperar = (ms) => new Promise(r => setTimeout(r, ms));
 const sinTildes = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "");
 
-// Preferencias del dispositivo (voz, sonidos)
 function pref(clave, porDefecto) {
   try { const v = localStorage.getItem("iara_" + clave); return v === null ? porDefecto : JSON.parse(v); }
   catch (e) { return porDefecto; }
 }
 function guardarPref(clave, valor) { try { localStorage.setItem("iara_" + clave, JSON.stringify(valor)); } catch (e) {} }
-
 function aviso(texto) {
   const a = $("aviso"); a.textContent = texto; a.style.opacity = 1;
   clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.opacity = 0, 2200);
 }
 
 // =====================================================================
-// SONIDOS (se generan con código, no hacen falta archivos)
+// FONDOS (paisajes dibujados con código: se ven nítidos hasta en 4K)
+// =====================================================================
+function estrellas(n, alto, semilla) {
+  let s = semilla, r = () => (s = (s * 9301 + 49297) % 233280) / 233280, out = "";
+  for (let i = 0; i < n; i++) out += `<circle cx="${(r() * 1920).toFixed(0)}" cy="${(r() * alto).toFixed(0)}" r="${(r() * 1.6 + .3).toFixed(1)}" fill="#fff" opacity="${(r() * .7 + .3).toFixed(2)}"/>`;
+  return out;
+}
+const PAISAJES = {
+  playa: { nombre: "Playa atardecer", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1055"/><stop offset=".45" stop-color="#d53a9d"/><stop offset=".75" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd27a"/></linearGradient>
+      <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset=".3" stop-color="#8e3b8f"/><stop offset="1" stop-color="#1c1446"/></linearGradient>
+      <radialGradient id="s"><stop offset="0" stop-color="#fff7d6"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+      <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a76b"/><stop offset="1" stop-color="#7a4a3a"/></linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <circle cx="960" cy="610" r="260" fill="url(#s)"/><circle cx="960" cy="610" r="95" fill="#fff3c4"/>
+    <rect y="620" width="1920" height="460" fill="url(#m)"/>
+    ${Array.from({length: 14}, (_, i) => `<rect x="${960 - (180 - i * 11)}" y="${635 + i * 22}" width="${(180 - i * 11) * 2}" height="4" rx="2" fill="#ffe3a3" opacity="${.75 - i * .045}"/>`).join("")}
+    <path d="M0 900 Q480 840 1000 905 T1920 870 V1080 H0Z" fill="url(#a)"/>
+    <path d="M0 960 Q600 920 1200 975 T1920 950 V1080 H0Z" fill="#5a3326" opacity=".8"/>
+    <g fill="#1a0d22">
+      <path d="M1585 930 C1595 800 1610 700 1650 600 L1662 604 C1628 700 1614 800 1606 930Z"/>
+      <path d="M1655 600 C1580 560 1500 575 1440 620 C1520 590 1590 590 1655 608Z"/>
+      <path d="M1655 600 C1720 545 1810 540 1880 580 C1800 565 1730 575 1658 610Z"/>
+      <path d="M1655 600 C1640 530 1590 490 1530 480 C1590 510 1625 550 1650 610Z"/>
+      <path d="M1655 600 C1700 520 1760 490 1820 495 C1760 515 1710 555 1662 612Z"/>
+      <path d="M1655 600 C1610 600 1560 650 1545 710 C1580 660 1615 625 1658 612Z"/>
+      <path d="M1655 600 C1710 610 1760 660 1770 720 C1730 670 1700 635 1652 612Z"/>
+    </g>
+    <g fill="none" stroke="#2a1530" stroke-width="3" opacity=".6"><path d="M420 330 q15 -12 30 0 q15 -12 30 0"/><path d="M520 290 q11 -9 22 0 q11 -9 22 0"/></g>` },
+
+  tropical: { nombre: "Playa tropical", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa7f0"/><stop offset="1" stop-color="#c7ecff"/></linearGradient>
+      <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a6fa8"/><stop offset=".5" stop-color="#11b5c9"/><stop offset="1" stop-color="#5fe3d6"/></linearGradient>
+      <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7b5"/><stop offset="1" stop-color="#e9c27d"/></linearGradient>
+      <filter id="b"><feGaussianBlur stdDeviation="8"/></filter>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <circle cx="1550" cy="180" r="90" fill="#fffbe6"/><circle cx="1550" cy="180" r="170" fill="#fffbe6" opacity=".25" filter="url(#b)"/>
+    <g fill="#fff" opacity=".9" filter="url(#b)"><ellipse cx="380" cy="200" rx="170" ry="45"/><ellipse cx="480" cy="180" rx="110" ry="55"/><ellipse cx="1050" cy="300" rx="200" ry="40"/><ellipse cx="1150" cy="280" rx="110" ry="50"/></g>
+    <rect y="560" width="1920" height="520" fill="url(#m)"/>
+    <path d="M0 560 H1920" stroke="#e8fbff" stroke-width="3" opacity=".7"/>
+    ${Array.from({length: 9}, (_, i) => `<path d="M${-100 + i * 260} ${700 + (i % 3) * 40} q60 -14 120 0 t120 0" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/>`).join("")}
+    <path d="M0 880 Q350 800 820 860 Q1300 920 1920 820 V1080 H0Z" fill="#7ff0dc" opacity=".6"/>
+    <path d="M0 910 Q400 840 860 890 Q1350 940 1920 860 V1080 H0Z" fill="url(#a)"/>
+    <g fill="#14532d">
+      <path d="M260 960 C270 820 300 700 360 600 L374 606 C322 700 294 820 284 960Z"/>
+      <path d="M367 600 C290 545 190 560 120 620 C210 585 290 585 368 612Z"/><path d="M367 600 C440 535 540 530 610 580 C520 560 445 570 370 612Z"/>
+      <path d="M367 600 C350 520 300 470 230 455 C300 490 340 540 362 612Z"/><path d="M367 600 C420 515 490 485 560 495 C490 515 430 560 372 614Z"/>
+      <path d="M367 600 C315 605 260 665 245 735 C285 675 320 635 370 614Z"/>
+    </g>` },
+
+  montanas: { nombre: "Montañas", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a5c"/><stop offset=".55" stop-color="#5b7fc7"/><stop offset="1" stop-color="#f6b9a5"/></linearGradient>
+      <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fbd3c4" stop-opacity=".7"/></linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    ${estrellas(70, 350, 7)}
+    <path d="M0 640 L260 380 L420 500 L640 300 L860 520 L1080 340 L1300 560 L1520 360 L1720 520 L1920 420 V1080 H0Z" fill="#7a8fc4"/>
+    <path d="M640 300 L700 360 L670 355 L640 380 L610 350 L585 355Z M1080 340 L1140 400 L1110 395 L1080 420 L1050 390 L1025 395Z M1520 360 L1575 415 L1545 410 L1520 430 L1495 405 L1470 410Z" fill="#eef3ff"/>
+    <rect y="480" width="1920" height="300" fill="url(#n)"/>
+    <path d="M0 760 L300 560 L520 700 L760 540 L1000 720 L1240 580 L1480 740 L1700 600 L1920 700 V1080 H0Z" fill="#3c4f86"/>
+    <rect y="680" width="1920" height="200" fill="url(#n)" opacity=".7"/>
+    <path d="M0 880 L240 760 L480 860 L720 740 L980 880 L1220 780 L1460 890 L1700 770 L1920 860 V1080 H0Z" fill="#1d2a52"/>
+    <path d="M0 1080 V960 Q480 900 960 960 T1920 940 V1080Z" fill="#0d1530"/>` },
+
+  aurora: { nombre: "Aurora austral", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020617"/><stop offset=".6" stop-color="#0b1f3a"/><stop offset="1" stop-color="#123a4a"/></linearGradient>
+      <linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a855f7" stop-opacity="0"/><stop offset=".4" stop-color="#22d3ee" stop-opacity=".55"/><stop offset="1" stop-color="#4ade80" stop-opacity=".9"/></linearGradient>
+      <filter id="b"><feGaussianBlur stdDeviation="22"/></filter>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    ${estrellas(260, 700, 3)}
+    <g filter="url(#b)">
+      <path d="M-100 520 C200 300 500 420 760 260 C1000 120 1300 300 1550 180 C1750 90 1900 160 2050 120 L2050 300 C1850 330 1700 300 1520 380 C1250 500 1000 330 760 470 C500 610 250 480 -100 660Z" fill="url(#v)"/>
+      <path d="M200 600 C500 420 760 520 1000 400 C1250 280 1500 420 1800 330 L1800 420 C1500 520 1250 400 1000 520 C760 640 500 540 200 680Z" fill="#4ade80" opacity=".35"/>
+    </g>
+    <path d="M0 760 L180 640 L330 700 L520 560 L700 690 L900 600 L1100 720 L1320 590 L1520 700 L1720 620 L1920 690 V820 H0Z" fill="#050b18"/>
+    <rect y="820" width="1920" height="260" fill="#071426"/>
+    <g opacity=".35" filter="url(#b)"><path d="M200 840 C500 900 760 860 1000 900 C1250 940 1500 880 1800 920 L1800 960 C1500 930 1250 980 1000 950 C760 920 500 960 200 900Z" fill="#4ade80"/></g>
+    <path d="M0 820 L180 940 L330 880 L520 1020 L700 890 L900 980 L1100 860 L1320 990 L1520 880 L1720 960 L1920 890 V1080 H0Z" fill="#050b18" opacity=".55"/>` },
+
+  noche: { nombre: "Noche estrellada", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03030f"/><stop offset=".6" stop-color="#16154a"/><stop offset="1" stop-color="#3b2a6b"/></linearGradient>
+      <radialGradient id="l"><stop offset="0" stop-color="#fffbe8"/><stop offset=".25" stop-color="#fff3c4" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <filter id="b"><feGaussianBlur stdDeviation="30"/></filter>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <ellipse cx="960" cy="420" rx="1100" ry="120" fill="#8b7cf6" opacity=".18" filter="url(#b)" transform="rotate(-18 960 420)"/>
+    ${estrellas(420, 900, 11)}
+    <circle cx="1450" cy="230" r="220" fill="url(#l)"/><circle cx="1450" cy="230" r="70" fill="#fff8dc"/>
+    <circle cx="1428" cy="215" r="12" fill="#e9dfb8"/><circle cx="1470" cy="250" r="8" fill="#e9dfb8"/>
+    <path d="M0 860 Q300 760 640 840 T1300 820 T1920 800 V1080 H0Z" fill="#1a1440"/>
+    <path d="M0 940 Q420 860 860 930 T1920 900 V1080 H0Z" fill="#0c0a24"/>` },
+
+  lago: { nombre: "Lago violeta", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
+      <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".5" stop-color="#7c3aed"/><stop offset="1" stop-color="#1e1b4b"/></linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    ${estrellas(90, 300, 21)}
+    <circle cx="700" cy="560" r="120" fill="#ffd1e8" opacity=".9"/>
+    <path d="M0 640 L220 470 L380 560 L560 410 L760 580 L960 430 L1160 590 L1380 450 L1600 580 L1780 480 L1920 560 V640Z" fill="#2e1065"/>
+    <rect y="640" width="1920" height="440" fill="url(#r)" opacity=".9"/>
+    <path d="M0 640 L220 810 L380 720 L560 870 L760 700 L960 850 L1160 690 L1380 830 L1600 700 L1780 800 L1920 720 V640Z" fill="#2e1065" opacity=".55"/>
+    <circle cx="700" cy="720" r="110" fill="#ffd1e8" opacity=".25"/>
+    ${Array.from({length: 8}, (_, i) => `<rect x="${560 + (i % 2) * 30}" y="${660 + i * 18}" width="${280 - i * 25}" height="3" rx="2" fill="#fff" opacity="${.5 - i * .05}"/>`).join("")}` }
+};
+const svgUrl = (clave) => "url(\"data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">${PAISAJES[clave].svg()}</svg>`) + "\")";
+
+// Foto propia: se guarda en el teléfono (IndexedDB), no ocupa tus 5 MB
+function abrirDB() {
+  return new Promise((ok, mal) => { const r = indexedDB.open("iara", 1); r.onupgradeneeded = () => r.result.createObjectStore("fotos");
+    r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); });
+}
+async function guardarFoto(dataUrl) { const d = await abrirDB(); return new Promise(ok => { const tx = d.transaction("fotos", "readwrite"); tx.objectStore("fotos").put(dataUrl, "fondo"); tx.oncomplete = ok; }); }
+async function leerFoto() { try { const d = await abrirDB(); return await new Promise(ok => { const r = d.transaction("fotos").objectStore("fotos").get("fondo"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } catch (e) { return null; } }
+
+async function aplicarFondo(clave) {
+  let img;
+  if (clave === "foto") { const f = await leerFoto(); img = f ? `url("${f}")` : svgUrl("playa"); }
+  else img = svgUrl(PAISAJES[clave] ? clave : "playa");
+  $("fondo").style.backgroundImage = img;
+  guardarPref("fondo", clave);
+  document.querySelectorAll(".miniatura").forEach(m => m.classList.toggle("elegida", m.dataset.fondo === clave));
+}
+function dibujarFondos() {
+  const cont = $("listaFondos"); cont.innerHTML = "";
+  for (const clave of Object.keys(PAISAJES)) {
+    const b = document.createElement("button"); b.className = "miniatura"; b.dataset.fondo = clave;
+    b.style.backgroundImage = svgUrl(clave);
+    const t = document.createElement("small"); t.textContent = PAISAJES[clave].nombre; b.appendChild(t);
+    b.onclick = () => aplicarFondo(clave);
+    cont.appendChild(b);
+  }
+  leerFoto().then(f => {
+    if (!f) return;
+    const b = document.createElement("button"); b.className = "miniatura"; b.dataset.fondo = "foto";
+    b.style.backgroundImage = `url("${f}")`; b.innerHTML = "<small>Mi foto</small>";
+    b.onclick = () => aplicarFondo("foto"); cont.appendChild(b);
+    if (pref("fondo", "playa") === "foto") b.classList.add("elegida");
+  });
+  document.querySelectorAll(".miniatura").forEach(m => m.classList.toggle("elegida", m.dataset.fondo === pref("fondo", "playa")));
+}
+$("subirFoto").onclick = () => $("archivoFoto").click();
+$("archivoFoto").onchange = async (e) => {
+  const archivo = e.target.files[0]; if (!archivo) return;
+  aviso("Procesando foto...");
+  const img = new Image();
+  img.onload = async () => {
+    const max = 2560, esc = Math.min(1, max / Math.max(img.width, img.height));   // hasta 2560 px
+    const cv = document.createElement("canvas"); cv.width = img.width * esc; cv.height = img.height * esc;
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    await guardarFoto(cv.toDataURL("image/jpeg", 0.88));
+    URL.revokeObjectURL(img.src);
+    dibujarFondos(); await aplicarFondo("foto"); aviso("¡Fondo actualizado! 📷");
+  };
+  img.src = URL.createObjectURL(archivo);
+};
+$("btnCambiarFondo").onclick = () => {
+  const claves = Object.keys(PAISAJES), actual = claves.indexOf(pref("fondo", "playa"));
+  const sig = claves[(actual + 1) % claves.length]; aplicarFondo(sig); aviso("Fondo: " + PAISAJES[sig].nombre);
+};
+
+// Colores de los brillos
+const COLORES = [["#a78bfa", "#22d3ee"], ["#f472b6", "#fb923c"], ["#22d3ee", "#4ade80"], ["#facc15", "#f97316"], ["#60a5fa", "#e879f9"], ["#f87171", "#fbbf24"]];
+function aplicarColor(i) {
+  const [a, b] = COLORES[i] || COLORES[0];
+  document.documentElement.style.setProperty("--brillo", a);
+  document.documentElement.style.setProperty("--brillo2", b);
+  guardarPref("color", i);
+  document.querySelectorAll(".color").forEach((c, j) => c.classList.toggle("elegida", j === i));
+}
+COLORES.forEach(([a, b], i) => { const c = document.createElement("button"); c.className = "color";
+  c.style.background = `linear-gradient(135deg, ${a}, ${b})`; c.onclick = () => aplicarColor(i); $("listaColores").appendChild(c); });
+function aplicarOscuro(v) { document.documentElement.style.setProperty("--oscuro", v); guardarPref("oscuro", v); }
+
+// =====================================================================
+// SONIDOS
 // =====================================================================
 let audioCtx = null;
 function tono(frecuencias, duracion = 0.08, tipo = "sine", volumen = 0.08) {
@@ -264,10 +578,8 @@ function tono(frecuencias, duracion = 0.08, tipo = "sine", volumen = 0.08) {
     for (const f of frecuencias) {
       const osc = audioCtx.createOscillator(), gan = audioCtx.createGain();
       osc.type = tipo; osc.frequency.value = f;
-      gan.gain.setValueAtTime(volumen, t);
-      gan.gain.exponentialRampToValueAtTime(0.0001, t + duracion);
-      osc.connect(gan).connect(audioCtx.destination);
-      osc.start(t); osc.stop(t + duracion);
+      gan.gain.setValueAtTime(volumen, t); gan.gain.exponentialRampToValueAtTime(0.0001, t + duracion);
+      osc.connect(gan).connect(audioCtx.destination); osc.start(t); osc.stop(t + duracion);
       t += duracion * 0.8;
     }
   } catch (e) {}
@@ -276,27 +588,35 @@ const sonido = {
   toque:   () => tono([660], 0.05, "triangle", 0.06),
   enviar:  () => tono([520, 780], 0.07),
   recibir: () => tono([880, 1175], 0.09),
-  inicio:  () => tono([392, 523, 659, 784], 0.12),
+  inicio:  () => tono([392, 523, 659, 784, 1046], 0.13),
+  tab:     () => tono([740, 990], 0.05, "triangle", 0.05),
+  mic:     () => tono([600, 900], 0.08, "sine", 0.07),
   error:   () => tono([300, 220], 0.12, "square", 0.04)
 };
-// Cualquier botón hace "clic"
-document.addEventListener("click", (e) => { if (e.target.closest("button") && !e.target.closest("#enviar")) sonido.toque(); });
+document.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.closest("nav") && b.id !== "enviar") sonido.toque(); });
 
 // =====================================================================
-// VOZ
+// VOZ DE MUJER
 // =====================================================================
+const NOMBRES_MUJER = /paulina|m[oó]nica|helena|laura|sabina|elvira|dalia|elena|paloma|camila|valentina|francisca|lupe|penelope|pen[eé]lope|conchita|lucia|luc[ií]a|mia|ximena|catalina|isabela|google espa[nñ]ol|female|mujer|femenin/i;
+const NOMBRES_HOMBRE = /pablo|ra[uú]l|jorge|diego|tom[aá]s|[aá]lvaro|juan|carlos|enrique|miguel|andr[eé]s|gonzalo|male\b|hombre|masculin/i;
+const esMujer = (v) => NOMBRES_MUJER.test(v.name) && !NOMBRES_HOMBRE.test(v.name);
 function vocesEspanol() {
   if (!("speechSynthesis" in window)) return [];
-  return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("es"));
+  const voces = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("es") && !NOMBRES_HOMBRE.test(v.name));
+  return voces.sort((a, b) => (esMujer(b) - esMujer(a)) || (/AR|419|MX|US/i.test(b.lang) - /AR|419|MX|US/i.test(a.lang)));
+}
+function vozElegida() {
+  const voces = vocesEspanol();
+  return voces.find(v => v.name === pref("vozNombre", "")) || voces[0] || null;
 }
 function cargarVoces() {
-  const sel = $("optVozNombre"); const voces = vocesEspanol();
+  const sel = $("optVozNombre"), voces = vocesEspanol();
   sel.innerHTML = "";
   if (voces.length === 0) { sel.innerHTML = "<option>Voz del sistema</option>"; return; }
-  voces.forEach(v => { const o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
-  const elegida = pref("vozNombre", "") ||
-    (voces.find(v => /es-AR/i.test(v.lang)) || voces.find(v => /es-(419|MX|US)/i.test(v.lang)) || voces[0]).name;
-  sel.value = elegida;
+  voces.forEach(v => { const o = document.createElement("option"); o.value = v.name;
+    o.textContent = (esMujer(v) ? "♀ " : "") + v.name + " (" + v.lang + ")"; sel.appendChild(o); });
+  const v = vozElegida(); if (v) sel.value = v.name;
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = cargarVoces;
 
@@ -305,23 +625,27 @@ function hablar(texto, forzar = false) {
   if (!forzar && !pref("voz", true)) return;
   speechSynthesis.cancel();
   let limpio = texto.replace(/https?:\/\/\S+/g, "").replace(/Fuente:.*$/s, "")
-    .replace(/\p{Extended_Pictographic}/gu, "").replace(/[•*_#]/g, "").trim();
-  if (limpio.length > 260) {                       // los textos largos: solo el principio
-    const corte = limpio.slice(0, 260).lastIndexOf(". ");
-    limpio = limpio.slice(0, corte > 80 ? corte + 1 : 260);
-  }
+    .replace(/\p{Extended_Pictographic}/gu, "").replace(/[•*_#]/g, "").replace(/×/g, " por ").replace(/÷/g, " dividido ").trim();
+  if (limpio.length > 260) { const corte = limpio.slice(0, 260).lastIndexOf(". "); limpio = limpio.slice(0, corte > 80 ? corte + 1 : 260); }
   if (!limpio) return;
   const u = new SpeechSynthesisUtterance(limpio);
-  const voz = vocesEspanol().find(v => v.name === pref("vozNombre", "")) || vocesEspanol()[0];
+  const voz = vozElegida();
   if (voz) u.voice = voz;
   u.lang = voz ? voz.lang : "es-AR";
   u.rate = pref("velocidad", 1.05);
-  u.pitch = 1.1;
-  const orbe = $("orbeHeader");
-  u.onstart = () => orbe.classList.add("hablando");
-  u.onend = u.onerror = () => orbe.classList.remove("hablando");
+  // Si la voz no es claramente de mujer, subimos el tono para que suene más femenina
+  u.pitch = pref("tono", voz && esMujer(voz) ? 1.1 : 1.35);
+  const orbes = document.querySelectorAll(".orbe");
+  u.onstart = () => orbes.forEach(o => o.classList.add("hablando"));
+  u.onend = u.onerror = () => orbes.forEach(o => o.classList.remove("hablando"));
   speechSynthesis.speak(u);
 }
+function actualizarBotonVoz() { $("btnSilencio").textContent = pref("voz", true) ? "🔊" : "🔇"; }
+$("btnSilencio").onclick = () => {
+  const v = !pref("voz", true); guardarPref("voz", v); $("optVoz").checked = v; actualizarBotonVoz();
+  if (!v && "speechSynthesis" in window) speechSynthesis.cancel();
+  aviso(v ? "Voz activada 🔊" : "Voz desactivada 🔇");
+};
 
 // =====================================================================
 // CACHÉ EN EL TELÉFONO (clima y Wikipedia)
@@ -342,6 +666,7 @@ function ponerEnCache(clave, valor, ttl) {
   guardarCache(c);
 }
 
+// =====================================================================
 // =====================================================================
 // ALMACENAMIENTO EN FIREBASE CON LÍMITE DE 5 MB
 // =====================================================================
@@ -402,6 +727,7 @@ function actualizarUso() {
 }
 
 // =====================================================================
+// =====================================================================
 // RECUERDOS
 // =====================================================================
 let recuerdos = [];   // [{id, texto}]
@@ -436,6 +762,7 @@ function dibujarRecuerdos() {
   }
 }
 
+// =====================================================================
 // =====================================================================
 // PERSONALIDAD: charla humana
 // =====================================================================
@@ -508,6 +835,7 @@ function charla(p) {
 }
 
 // =====================================================================
+// =====================================================================
 // MEMORIA POR CHAT ("recordá que...", "me llamo...")
 // =====================================================================
 async function memoria(original) {
@@ -544,6 +872,7 @@ async function memoria(original) {
 }
 
 // =====================================================================
+// =====================================================================
 // NIVEL 1: CALCULADORA
 // =====================================================================
 function calculadora(p) {
@@ -560,6 +889,7 @@ function calculadora(p) {
   return null;
 }
 
+// =====================================================================
 // =====================================================================
 // NIVEL 2: CLIMA (Open-Meteo)
 // =====================================================================
@@ -592,6 +922,7 @@ async function clima(p) {
 }
 
 // =====================================================================
+// =====================================================================
 // NIVEL 3: WIKIPEDIA
 // =====================================================================
 async function wikipedia(p) {
@@ -618,6 +949,7 @@ async function wikipedia(p) {
 }
 
 // =====================================================================
+// =====================================================================
 // EL CEREBRO: decide qué hacer con cada mensaje
 // =====================================================================
 async function responder(original) {
@@ -630,6 +962,7 @@ async function responder(original) {
 }
 
 // =====================================================================
+// =====================================================================
 // CHAT EN PANTALLA
 // =====================================================================
 const vistaChat = $("vistaChat");
@@ -637,11 +970,16 @@ function burbuja(texto, quien, origen, link) {
   const d = document.createElement("div");
   d.className = "msg " + quien;
   d.textContent = texto;
-  if (link) {
-    const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = "\n\nVer en Wikipedia →"; d.appendChild(a);
+  if (link) { const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "\n\nVer en Wikipedia →"; d.appendChild(a); }
+  if (quien === "ia") {
+    const o = document.createElement("div"); o.className = "origen";
+    if (origen) { const s = document.createElement("span"); s.textContent = origen; o.appendChild(s); }
+    const repetir = document.createElement("button"); repetir.textContent = "🔈"; repetir.title = "Escuchar";
+    repetir.onclick = () => hablar(texto, true);
+    const copiar = document.createElement("button"); copiar.textContent = "📋"; copiar.title = "Copiar";
+    copiar.onclick = () => { navigator.clipboard?.writeText(texto).then(() => aviso("Copiado 📋")).catch(() => {}); };
+    o.append(repetir, copiar); d.appendChild(o);
   }
-  if (origen) { const o = document.createElement("div"); o.className = "origen"; o.textContent = origen; d.appendChild(o); }
   vistaChat.appendChild(d);
   vistaChat.scrollTop = vistaChat.scrollHeight;
   return d;
@@ -663,10 +1001,9 @@ async function cargarHistorial() {
     const snap = await getDocs(query(carpeta("mensajes"), orderBy("fecha", "desc"), limit(40)));
     const msgs = snap.docs.map(d => d.data()).reverse();
     msgs.forEach(m => burbuja(m.texto, m.quien, m.origen, m.link));
-    const saludo = msgs.length === 0
-      ? conNombre("¡Hola{n}! Soy Iara 👋 Podés preguntarme cuentas, el clima, cosas para buscar en Wikipedia, o simplemente charlar. ¡Tocá una sugerencia para empezar!")
-      : conNombre(azar(["¡Hola de nuevo{n}! 😊", "¡Volviste{n}! ¿Seguimos?", "¡Qué bueno verte otra vez{n}!"]));
-    burbuja(saludo, "ia");
+    burbuja(msgs.length === 0
+      ? conNombre("¡Hola{n}! Soy Iara 👋 Podés preguntarme cuentas, el clima, cosas para buscar en Wikipedia, o simplemente charlar. ¡También podés hablarme con el micrófono 🎤!")
+      : conNombre(azar(["¡Hola de nuevo{n}! 😊", "¡Volviste{n}! ¿Seguimos?", "¡Qué bueno verte otra vez{n}!"])), "ia");
   } catch (e) { burbuja("No pude cargar tu historial: " + e.message, "ia"); }
 }
 
@@ -674,21 +1011,21 @@ let ocupada = false;
 async function enviar(q) {
   q = q.trim();
   if (!q || ocupada) return;
+  mostrarTab("Chat", true);
   ocupada = true;
   sonido.enviar();
   burbuja(q, "yo");
   guardarMensaje({ texto: q, quien: "yo" });
   const puntos = mostrarEscribiendo();
   try {
-    const [r] = await Promise.all([responder(q), esperar(500 + Math.random() * 500)]);  // pausa "humana"
+    const [r] = await Promise.all([responder(q), esperar(500 + Math.random() * 500)]);
     puntos.remove();
     burbuja(r.texto, "ia", r.origen, r.link);
     sonido.recibir();
     hablar(r.texto);
     guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link ? { link: r.link } : {}) });
   } catch (e) {
-    puntos.remove();
-    sonido.error();
+    puntos.remove(); sonido.error();
     burbuja("Uy, algo falló 😵 ¿Tenés internet? (" + e.message + ")", "ia");
   }
   $("estado").textContent = "● en línea";
@@ -697,37 +1034,110 @@ async function enviar(q) {
 $("form").addEventListener("submit", (ev) => { ev.preventDefault(); const i = $("pregunta"); enviar(i.value); i.value = ""; });
 document.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => enviar(ch.textContent)));
 
+// Micrófono (funciona en Chrome y en la mayoría de los Android)
+const Reconocer = window.SpeechRecognition || window.webkitSpeechRecognition;
+let escuchando = null;
+$("microfono").onclick = () => {
+  if (!Reconocer) { aviso("Tu navegador no permite dictar por voz 😕 Probá con Chrome"); return; }
+  if (escuchando) { escuchando.stop(); return; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const r = new Reconocer(); r.lang = "es-AR"; r.interimResults = true;
+  escuchando = r; sonido.mic();
+  $("microfono").classList.add("activo"); $("estado").textContent = "escuchando...";
+  document.querySelectorAll(".orbe").forEach(o => o.classList.add("escuchando"));
+  let final = "";
+  r.onresult = (e) => { final = Array.from(e.results).map(x => x[0].transcript).join(""); $("pregunta").value = final; };
+  r.onend = () => {
+    escuchando = null; $("microfono").classList.remove("activo"); $("estado").textContent = "● en línea";
+    document.querySelectorAll(".orbe").forEach(o => o.classList.remove("escuchando"));
+    if (final.trim()) { enviar(final); $("pregunta").value = ""; }
+  };
+  r.onerror = (e) => { if (e.error === "not-allowed") aviso("Necesito permiso para usar el micrófono 🎤"); };
+  r.start();
+};
+
+// =====================================================================
+// INICIO (pantalla principal)
+// =====================================================================
+function actualizarReloj() {
+  const ahora = new Date();
+  $("reloj").textContent = ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+  $("fechaHoy").textContent = ahora.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
+  const h = ahora.getHours();
+  const momento = h < 6 ? "¡Buenas noches" : h < 12 ? "¡Buen día" : h < 20 ? "¡Buenas tardes" : "¡Buenas noches";
+  $("saludoInicio").textContent = conNombre(momento + "{n}! ✨");
+}
+setInterval(actualizarReloj, 15000);
+
+const ICONOS_CLIMA = (c) => c === 0 ? "☀️" : c <= 2 ? "⛅" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 67 ? "🌧️" : c <= 77 ? "❄️" : c <= 82 ? "🌦️" : "⛈️";
+async function climaInicio() {
+  const ciudad = pref("ciudad", "");
+  $("climaCiudad").textContent = ciudad || "tu ciudad";
+  if (!ciudad) { $("climaIcono").textContent = "📍"; $("climaTemp").textContent = "--"; $("climaDetalle").textContent = "Elegí tu ciudad en Ajustes"; return; }
+  try {
+    const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=" + encodeURIComponent(ciudad))).json();
+    if (!geo.results) { $("climaDetalle").textContent = "No encontré esa ciudad"; return; }
+    const l = geo.results[0];
+    const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,apparent_temperature,wind_speed_10m,weather_code&wind_speed_unit=kmh`)).json();
+    const a = w.current;
+    $("climaIcono").textContent = ICONOS_CLIMA(a.weather_code);
+    $("climaTemp").textContent = Math.round(a.temperature_2m) + " °C";
+    $("climaDetalle").textContent = `Sensación ${Math.round(a.apparent_temperature)} °C · Viento ${Math.round(a.wind_speed_10m)} km/h`;
+  } catch (e) { $("climaDetalle").textContent = "Sin conexión"; }
+}
+$("actualizarClima").onclick = climaInicio;
+
+function nuevoDato() { $("datoDia").textContent = azar(DATOS); }
+$("otroDato").onclick = nuevoDato;
+$("irAlChat").onclick = () => mostrarTab("Chat");
+
+document.querySelectorAll(".accion").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.pregunta) { enviar(b.dataset.pregunta); return; }
+  const a = b.dataset.accion, input = $("pregunta");
+  const preparar = (texto) => { mostrarTab("Chat"); input.value = texto; input.focus(); };
+  if (a === "clima") pref("ciudad", "") ? enviar("clima en " + pref("ciudad", "")) : preparar("clima en ");
+  if (a === "calculadora") preparar("cuánto es ");
+  if (a === "buscar") preparar("qué es ");
+  if (a === "recordar") preparar("recordá que ");
+  if (a === "sorpresa") enviar(azar(["Contame un chiste", "Dato curioso", "qué es un agujero negro", "cuándo voló el Airbus A380", "qué es la aurora austral", "quién inventó el avión"]));
+}));
+
 // =====================================================================
 // PESTAÑAS
 // =====================================================================
-function mostrarTab(cual) {
-  const chat = cual === "chat";
-  $("vistaChat").classList.toggle("oculto", !chat);
-  $("sugerencias").classList.toggle("oculto", !chat);
-  $("form").classList.toggle("oculto", !chat);
-  $("vistaConfig").classList.toggle("oculto", chat);
-  $("tabChat").classList.toggle("activa", chat);
-  $("tabConfig").classList.toggle("activa", !chat);
-  if (!chat) actualizarUso();
+const TABS = ["Inicio", "Chat", "Memoria", "Ajustes"];
+function mostrarTab(cual, silencio = false) {
+  if (!silencio) sonido.tab();
+  TABS.forEach(t => $("vista" + t).classList.toggle("oculto", t !== cual));
+  $("sugerencias").classList.toggle("oculto", cual !== "Chat");
+  $("form").classList.toggle("oculto", cual !== "Chat");
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("activa", b.dataset.tab === cual));
+  if (cual === "Memoria") actualizarUso();
+  if (cual === "Chat") vistaChat.scrollTop = vistaChat.scrollHeight;
 }
-$("tabChat").onclick = () => mostrarTab("chat");
-$("tabConfig").onclick = () => mostrarTab("config");
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => mostrarTab(b.dataset.tab));
 
 // =====================================================================
-// CONFIGURACIÓN
+// AJUSTES
 // =====================================================================
 $("optVoz").checked = pref("voz", true);
 $("optSonidos").checked = pref("sonidos", true);
 $("optVelocidad").value = pref("velocidad", 1.05);
-$("optVoz").onchange = (e) => { guardarPref("voz", e.target.checked); if (!e.target.checked && "speechSynthesis" in window) speechSynthesis.cancel(); };
+$("optTono").value = pref("tono", 1.2);
+$("optOscuro").value = pref("oscuro", 0.35);
+$("miCiudad").value = pref("ciudad", "");
+$("optVoz").onchange = (e) => { guardarPref("voz", e.target.checked); actualizarBotonVoz(); if (!e.target.checked && "speechSynthesis" in window) speechSynthesis.cancel(); };
 $("optSonidos").onchange = (e) => guardarPref("sonidos", e.target.checked);
 $("optVelocidad").onchange = (e) => guardarPref("velocidad", parseFloat(e.target.value));
+$("optTono").onchange = (e) => guardarPref("tono", parseFloat(e.target.value));
+$("optOscuro").oninput = (e) => aplicarOscuro(e.target.value);
 $("optVozNombre").onchange = (e) => guardarPref("vozNombre", e.target.value);
-$("probarVoz").onclick = () => hablar(conNombre("¡Hola{n}! Así suena mi voz. ¿Te gusta?"), true);
-
+$("probarVoz").onclick = () => hablar(conNombre("¡Hola{n}! Soy Iara, y así suena mi voz. ¿Te gusta?"), true);
+$("guardarCiudad").onclick = () => { guardarPref("ciudad", $("miCiudad").value.trim()); climaInicio(); aviso("Ciudad guardada 📍"); };
 $("guardarApodo").onclick = async () => {
   perfil.apodo = $("apodo").value.trim().slice(0, 30);
   await setDoc(docPerfil(), { apodo: perfil.apodo }, { merge: true });
+  actualizarReloj();
   aviso(perfil.apodo ? "¡Listo! Te voy a llamar " + perfil.apodo : "Apodo borrado");
 };
 $("agregarRecuerdo").onclick = async () => {
@@ -748,24 +1158,30 @@ $("borrarHistorial").onclick = async () => {
 $("borrarCache").onclick = () => { try { localStorage.removeItem("cache_ia"); } catch (e) {} aviso("Caché borrada"); };
 $("salir").onclick = () => signOut(auth);
 
+// Aplicar apariencia guardada
+aplicarColor(pref("color", 0));
+aplicarOscuro(pref("oscuro", 0.35));
+aplicarFondo(pref("fondo", "playa"));
+dibujarFondos();
+actualizarBotonVoz();
+
 // =====================================================================
 // INICIO, LOGIN Y CUENTAS
 // =====================================================================
 let authListo;
 const authPromesa = new Promise(r => authListo = r);
-let entro = false;   // ya pasó la pantalla de inicio
+let entro = false;
 
 $("btnComenzar").onclick = async () => {
   sonido.inicio();
-  // En el celu, la voz necesita un primer toque para "despertarse"
-  if ("speechSynthesis" in window) { speechSynthesis.getVoices(); }
+  if ("speechSynthesis" in window) speechSynthesis.getVoices();
   await authPromesa;
   $("splash").style.opacity = 0;
-  setTimeout(() => $("splash").classList.add("oculto"), 500);
+  setTimeout(() => $("splash").classList.add("oculto"), 600);
   entro = true;
   mostrarPantalla();
+  if (usuario) setTimeout(() => hablar(conNombre(azar(["¡Hola{n}! Qué bueno verte.", "¡Hola{n}! ¿En qué te ayudo hoy?"]))), 700);
 };
-
 function mostrarPantalla() {
   if (!entro) return;
   $("login").classList.toggle("oculto", !!usuario);
@@ -801,12 +1217,11 @@ onAuthStateChanged(auth, async (user) => {
       $("apodo").value = perfil.apodo || "";
       actualizarUso();
       await cargarRecuerdos();
-    } catch (e) {
-      aviso("Error con la base de datos: " + e.message);
-    }
+    } catch (e) { aviso("Error con la base de datos: " + e.message); }
     cargarVoces();
-    mostrarTab("chat");
-    await cargarHistorial();
+    actualizarReloj(); nuevoDato(); climaInicio();
+    mostrarTab("Inicio", true);
+    cargarHistorial();
   } else {
     perfil = { apodo: "", bytes: 0 }; recuerdos = [];
     vistaChat.innerHTML = "";
