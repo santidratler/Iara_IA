@@ -751,7 +751,7 @@ function hablar(texto, forzar = false) {
   if (!("speechSynthesis" in window)) return;
   if (!forzar && !pref("voz", true)) return;
   speechSynthesis.cancel();
-  let limpio = texto.replace(/https?:\/\/\S+/g, "").replace(/Fuente:.*$/s, "")
+  let limpio = texto.replace(/https?:\/\/\S+/g, "").replace(/Fuente:.*$/s, "").replace(/Número completo:.*$/s, "")
     .replace(/\p{Extended_Pictographic}/gu, "").replace(/[•*_#]/g, "").replace(/×/g, " por ").replace(/÷/g, " dividido ").trim();
   if (limpio.length > 260) { const corte = limpio.slice(0, 260).lastIndexOf(". "); limpio = limpio.slice(0, corte > 80 ? corte + 1 : 260); }
   if (!limpio) return;
@@ -1004,23 +1004,106 @@ async function memoria(original) {
 // =====================================================================
 
 // =====================================================================
-// NIVEL 1: CALCULADORA
+// NIVEL 1: CALCULADORA (exacta, entiende palabras y números gigantes)
 // =====================================================================
-function calculadora(p) {
-  let e = p.replace(/cu[aá]nto (es|da|son)|calcul[aá](r|me)?|resultado de|\?|¿|=/g, "")
-           .replace(/m[aá]s/g, "+").replace(/menos/g, "-")
-           .replace(/multiplicado por|por|x/g, "*").replace(/dividido( por)?|sobre/g, "/")
-           .replace(/,/g, ".").trim();
-  if (/^[\d+\-*/().\s]+$/.test(e) && /\d/.test(e) && /[+\-*/]/.test(e)) {
-    try {
-      const r = Function('"use strict"; return (' + e + ')')();
-      if (isFinite(r)) return azar(["", "Fácil: ", "A ver... "]) + e.replace(/\*/g, "×").replace(/\//g, "÷") + " = " + (Math.round(r * 1e10) / 1e10);
-    } catch (err) {}
-  }
-  return null;
+function normalizarCuenta(p) {
+  let e = " " + sinTildes(p.toLowerCase()) + " ";
+  e = e.replace(/[¿?¡!=]/g, " ")
+    .replace(/\b(iara|cuanto (es|da|son|seria)|calcula(r|me)?|resolve(me)?|resultado de|decime|me (decis|podes decir)|hace(me)? la cuenta)\b/g, " ")
+    .replace(/(\d),(\d)/g, "$1.$2")                         // 2,5 -> 2.5
+    .replace(/(\d)\.(\d{3})(?!\d)/g, "$1$2")                 // 1.000 -> 1000
+    .replace(/\bal cuadrado\b/g, "^2").replace(/\bal cubo\b/g, "^3")
+    .replace(/\belevado (a la|al|a)\b/g, "^").replace(/\b(a la potencia( de)?|a la)\b/g, "^").replace(/\*\*/g, "^")
+    .replace(/\braiz (cuadrada )?(de )?/g, "√").replace(/√\s*/g, "√")
+    .replace(/(%|por ciento) (de|del)\b/g, "/100*").replace(/%|por ciento/g, "/100")
+    .replace(/\bmas\b/g, "+").replace(/\bmenos\b/g, "-")
+    .replace(/\b(multiplicado por|por|veces)\b/g, "*").replace(/[x×]/g, "*")
+    .replace(/\b(dividido (por|entre)|dividido|sobre|entre)\b/g, "/").replace(/[÷:]/g, "/")
+    .replace(/\s+/g, " ").trim();
+  return e;
 }
 
-// =====================================================================
+// Lee la cuenta y arma un "árbol" (respeta el orden: paréntesis, potencias, ×÷, +-)
+function analizar(texto) {
+  const tokens = texto.match(/\d+(\.\d+)?|[+\-*/^()√]/g) || [];
+  if (tokens.join("") !== texto.replace(/\s/g, "")) return null;   // había algo raro
+  let i = 0;
+  const ver = () => tokens[i], tomar = () => tokens[i++];
+  function suma() { let n = producto(); while (ver() === "+" || ver() === "-") { const op = tomar(); n = { op, a: n, b: producto() }; } return n; }
+  function producto() { let n = unario(); while (ver() === "*" || ver() === "/") { const op = tomar(); n = { op, a: n, b: unario() }; } return n; }
+  function unario() { if (ver() === "-") { tomar(); return { op: "neg", a: unario() }; } if (ver() === "+") { tomar(); return unario(); } return potencia(); }
+  function potencia() { const base = primario(); if (ver() === "^") { tomar(); return { op: "^", a: base, b: unario() }; } return base; }
+  function primario() {
+    const t = tomar();
+    if (t === undefined) throw 0;
+    if (t === "(") { const n = suma(); if (tomar() !== ")") throw 0; return n; }
+    if (t === "√") return { op: "√", a: primario() };
+    if (/^\d/.test(t)) return { num: t };
+    throw 0;
+  }
+  try { const arbol = suma(); return i === tokens.length ? arbol : null; } catch (e) { return null; }
+}
+
+const LIMITE_DIGITOS = 5000;
+function exacto(n) {            // con números enteros: resultado EXACTO (BigInt)
+  if (n.num !== undefined) { if (n.num.includes(".")) throw "decimal"; return BigInt(n.num); }
+  if (n.op === "neg") return -exacto(n.a);
+  if (n.op === "√") throw "decimal";
+  const a = exacto(n.a), b = exacto(n.b);
+  if (n.op === "+") return a + b;
+  if (n.op === "-") return a - b;
+  if (n.op === "*") return a * b;
+  if (n.op === "/") { if (b === 0n) throw "cero"; if (a % b !== 0n) throw "decimal"; return a / b; }
+  if (n.op === "^") {
+    if (b < 0n) throw "decimal";
+    const digitosBase = (a < 0n ? -a : a).toString().length;
+    if (Number(b) * Math.max(0, digitosBase - 1) > LIMITE_DIGITOS || (b > 20000n && (a > 1n || a < -1n))) throw "gigante";
+    return a ** b;
+  }
+}
+function aproximado(n) {        // con decimales o raíces: resultado con coma
+  if (n.num !== undefined) return parseFloat(n.num);
+  if (n.op === "neg") return -aproximado(n.a);
+  if (n.op === "√") return Math.sqrt(aproximado(n.a));
+  const a = aproximado(n.a), b = aproximado(n.b);
+  return n.op === "+" ? a + b : n.op === "-" ? a - b : n.op === "*" ? a * b : n.op === "/" ? a / b : Math.pow(a, b);
+}
+const PRIORIDAD = (n) => n.num !== undefined || n.op === "√" ? 5 : n.op === "^" ? 4 : n.op === "neg" ? 3 : (n.op === "*" || n.op === "/") ? 2 : 1;
+function mostrarCuenta(n) {     // la cuenta escrita linda: 67 × 67^67 − 67
+  if (n.num !== undefined) return n.num.replace(".", ",");
+  const envolver = (x, cond) => cond ? "(" + mostrarCuenta(x) + ")" : mostrarCuenta(x);
+  if (n.op === "neg") return "−" + envolver(n.a, PRIORIDAD(n.a) < 3);
+  if (n.op === "√") return "√" + envolver(n.a, PRIORIDAD(n.a) < 5);
+  const s = { "+": " + ", "-": " − ", "*": " × ", "/": " ÷ ", "^": "^" }[n.op], p = PRIORIDAD(n);
+  const izq = envolver(n.a, n.op === "^" ? PRIORIDAD(n.a) <= 4 : PRIORIDAD(n.a) < p);
+  const der = envolver(n.b, n.op === "^" ? PRIORIDAD(n.b) < 4 : PRIORIDAD(n.b) < p || (PRIORIDAD(n.b) === p && (n.op === "-" || n.op === "/")));
+  return izq + s + der;
+}
+const conPuntos = (txt) => txt.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+function calculadora(p) {
+  const e = normalizarCuenta(p);
+  if (!/\d/.test(e) || !/[+\-*/^√]/.test(e) || /[a-z]/.test(e)) return null;
+  const arbol = analizar(e);
+  if (!arbol) return null;
+  const cuenta = mostrarCuenta(arbol);
+  try {
+    const r = exacto(arbol);
+    const txt = r.toString(), neg = txt.startsWith("-"), dig = txt.replace("-", "");
+    if (dig.length <= 21) return azar(["", "Fácil: ", "A ver... "]) + cuenta + " = " + (neg ? "−" : "") + conPuntos(dig);
+    const mantisa = (dig[0] + "," + dig.slice(1, 4)).replace(/,?0+$/, "");
+    return `${cuenta} da un número gigante 🤯\n\n≈ ${neg ? "−" : ""}${mantisa} × 10^${dig.length - 1}\nTiene ${dig.length.toLocaleString("es-AR")} cifras.\n\nNúmero completo:\n${txt}`;
+  } catch (motivo) {
+    if (motivo === "cero") return "¡No se puede dividir por cero! 🙅‍♀️ Ni yo puedo hacer eso.";
+    if (motivo === "gigante") return `Uf, ${cuenta} da un número tan enorme que tendría más de ${LIMITE_DIGITOS.toLocaleString("es-AR")} cifras 😵 No entra en la pantalla.`;
+    const r = aproximado(arbol);
+    if (!isFinite(r)) return `${cuenta} da un número demasiado grande (o imposible) para calcularlo con decimales 😅`;
+    const lindo = Math.abs(r) >= 1e21 || (Math.abs(r) < 1e-6 && r !== 0)
+      ? r.toExponential(4).replace("e+", " × 10^").replace("e-", " × 10^-").replace(".", ",")
+      : r.toLocaleString("es-AR", { maximumFractionDigits: 8 });
+    return azar(["", "A ver... "]) + cuenta + " = " + lindo;
+  }
+}
 
 // =====================================================================
 // NIVEL 2: CLIMA (Open-Meteo)
@@ -1056,32 +1139,102 @@ async function clima(p) {
 // =====================================================================
 
 // =====================================================================
-// NIVEL 3: WIKIPEDIA
+// NIVEL 3: BUSCAR (Wikipedia en español → Wikipedia en inglés → YouTube)
 // =====================================================================
-async function wikipedia(p) {
-  const tema = p.replace(/[¿?¡!]/g, "")
-    .replace(/^(iara,?\s+)?(me (podes|podrias) decir|decime|contame( sobre| de)?|sabes|busca(me)?|que sabes de)\s+/, "")
-    .replace(/^(cu[aá]ndo|qu[eé]|qui[eé]n|d[oó]nde|c[oó]mo|cu[aá]l|por qu[eé]|cu[aá]nto)\s+/, "")
-    .replace(/^(sali[oó]|es|son|fue|era|naci[oó]|vol[oó]|se cre[oó]|invent[oó]|significa|mide|pesa|hay en|vive|queda)\s+/, "")
-    .replace(/^(el|la|los|las|un|una|del|de)\s+/, "").trim();
-  if (!tema) return { texto: "No entendí bien la pregunta 😅 ¿Me la decís de otra forma?", origen: "💬 Iara" };
-  const clave = "wiki:" + tema;
-  const guardado = buscarEnCache(clave);
-  if (guardado) return { ...guardado, origen: "💾 caché (Wikipedia, dura 30 días)" };
+// Clave gratis de YouTube (ver instrucciones). Si queda vacía, Iara no busca en YouTube.
+const YOUTUBE_KEY = "PEGAR_TU_CLAVE_DE_YOUTUBE";
+const TTL_YT = 7 * 24 * 60 * 60 * 1000;   // datos de canales: 7 días (los suscriptores cambian)
+const PALABRAS_VACIAS = new Set("el la los las un una unos unas de del al y o en que es son fue era quien quienes cual como donde cuando por para con sobre se su sus lo le me mi tu".split(" "));
+const PALABRAS_YT = /\b(youtuber|youtubers|canal|canal de youtube|en youtube|youtube|streamer|stremer|tiktoker|tiktok|creador de contenido|influencer)\b/g;
 
-  const busq = await (await fetch("https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=" + encodeURIComponent(tema))).json();
-  const res = busq.query && busq.query.search[0];
-  if (!res) return { texto: azar(["Mmm, no encontré nada sobre eso 🤔 ¿Probamos con otras palabras?",
-                                  "Busqué y busqué, pero no encontré nada sobre \"" + tema + "\" 😕"]), origen: "🌐 Wikipedia" };
-  const titulo = res.title.replace(/ /g, "_");
-  const resumen = await (await fetch("https://es.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titulo))).json();
-  const intro = azar(["¡Buena pregunta! Mirá lo que encontré:\n\n", "Esto es lo que sé:\n\n", "Busqué y encontré esto 📚\n\n", ""]);
-  const valor = { texto: intro + (resumen.extract || "No encontré un resumen."), link: "https://es.wikipedia.org/wiki/" + encodeURIComponent(titulo) };
-  ponerEnCache(clave, valor, TTL_WIKI);
-  return { ...valor, origen: "🌐 Wikipedia" };
+function sacarTema(p) {
+  return p.replace(/[¿?¡!]/g, "")
+    .replace(/^(iara,?\s+)?(me (podes|podrias) decir|decime|contame( sobre| de| algo de)?|sabes( algo)?( de| sobre)?|busca(me)?|que sabes (de|sobre)|conoces a|conoces|info(rmacion)? (de|sobre))\s+/, "")
+    .replace(/^(cu[aá]ndo|qu[eé]|qui[eé]n(es)?|d[oó]nde|c[oó]mo|cu[aá]l(es)?|por qu[eé]|cu[aá]nto(s)?)\s+/, "")
+    .replace(/^(sali[oó]|es|son|fue|era|naci[oó]|vol[oó]|se cre[oó]|invent[oó]|significa|mide|pesa|hay en|vive|queda)\s+/, "")
+    .replace(/^(el|la|los|las|un|una|del|de|al)\s+/, "").trim();
+}
+const palabrasClave = (t) => sinTildes(t.toLowerCase()).split(/[^a-z0-9ñ]+/).filter(w => w.length > 1 && !PALABRAS_VACIAS.has(w));
+
+// ¿El resultado de Wikipedia de verdad habla de lo que preguntaste?
+function esRelevante(tema, titulo, fragmento) {
+  const claves = palabrasClave(tema);
+  if (claves.length === 0) return true;
+  const donde = sinTildes((titulo + " " + fragmento.replace(/<[^>]+>/g, "")).toLowerCase());
+  const encontradas = claves.filter(w => donde.includes(w)).length;
+  const enTitulo = claves.filter(w => sinTildes(titulo.toLowerCase()).includes(w)).length;
+  return enTitulo >= 1 && encontradas / claves.length >= 0.6;
 }
 
-// =====================================================================
+async function buscarWiki(tema, idioma) {
+  const base = `https://${idioma}.wikipedia.org`;
+  const busq = await (await fetch(`${base}/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch=` + encodeURIComponent(tema))).json();
+  const lista = (busq.query && busq.query.search) || [];
+  const res = lista.find(r => esRelevante(tema, r.title, r.snippet || ""));
+  if (!res) return null;
+  const titulo = res.title.replace(/ /g, "_");
+  const resumen = await (await fetch(`${base}/api/rest_v1/page/summary/` + encodeURIComponent(titulo))).json();
+  if (!resumen.extract || resumen.type === "disambiguation") return null;
+  return { extracto: resumen.extract, link: `${base}/wiki/` + encodeURIComponent(titulo) };
+}
+
+const formatearNumero = (n) => Number(n).toLocaleString("es-AR");
+async function buscarYouTube(tema) {
+  if (!YOUTUBE_KEY || YOUTUBE_KEY.startsWith("PEGAR")) return null;
+  const q = tema.replace(PALABRAS_YT, " ").replace(/\s+/g, " ").trim();
+  if (!q) return null;
+  const s = await (await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=1&q=${encodeURIComponent(q)}&key=${YOUTUBE_KEY}`)).json();
+  if (s.error) throw new Error(s.error.code === 403 ? "se terminaron las búsquedas de YouTube por hoy" : "YouTube: " + s.error.message);
+  const item = s.items && s.items[0];
+  if (!item) return null;
+  const id = item.snippet.channelId || item.id.channelId;
+  const c = await (await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id=${id}&key=${YOUTUBE_KEY}`)).json();
+  const canal = c.items && c.items[0];
+  if (!canal) return null;
+  const sn = canal.snippet, st = canal.statistics;
+  const coincide = palabrasClave(q).some(w => sinTildes(sn.title.toLowerCase()).includes(w));
+  let texto = (coincide ? "Encontré el canal " : "No estoy segura de que sea este, pero encontré el canal ") + `"${sn.title}" en YouTube 📺\n\n`;
+  if (sn.description) texto += sn.description.slice(0, 400).trim() + (sn.description.length > 400 ? "…" : "") + "\n\n";
+  texto += st.hiddenSubscriberCount ? "Tiene los suscriptores ocultos" : `Tiene ${formatearNumero(st.subscriberCount)} suscriptores`;
+  texto += `, ${formatearNumero(st.videoCount)} videos y ${formatearNumero(st.viewCount)} visitas en total.`;
+  if (sn.publishedAt) texto += ` Creó el canal el ${new Date(sn.publishedAt).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })}.`;
+  if (sn.country) texto += ` País: ${sn.country}.`;
+  const link = sn.customUrl ? "https://www.youtube.com/" + sn.customUrl : "https://www.youtube.com/channel/" + id;
+  return { texto, link, linkTexto: "Ver canal en YouTube →" };
+}
+
+async function wikipedia(p) {
+  const pideYT = PALABRAS_YT.test(sinTildes(p)); PALABRAS_YT.lastIndex = 0;
+  const tema = sacarTema(p);
+  if (!tema) return { texto: "No entendí bien la pregunta 😅 ¿Me la decís de otra forma?", origen: "💬 Iara" };
+  const clave = "buscar:" + tema;
+  const guardado = buscarEnCache(clave);
+  if (guardado) return { ...guardado, origen: "💾 caché · " + (guardado.fuente || "") };
+
+  const guardarYDevolver = (valor, ttl) => { ponerEnCache(clave, valor, ttl); return { ...valor, origen: "🌐 " + valor.fuente }; };
+  const intentarYT = async () => {
+    try { const yt = await buscarYouTube(tema); if (yt) return guardarYDevolver({ ...yt, fuente: "YouTube" }, TTL_YT); }
+    catch (e) { return { texto: "Quise buscar en YouTube pero " + e.message + " 😕 Probá mañana.", origen: "📺 YouTube" }; }
+    return null;
+  };
+
+  if (pideYT) { const r = await intentarYT(); if (r) return r; }       // si preguntás por un youtuber, primero YouTube
+
+  const temaWiki = tema.replace(PALABRAS_YT, " ").replace(/\s+/g, " ").trim() || tema;
+  const es = await buscarWiki(temaWiki, "es");
+  if (es) return guardarYDevolver({ texto: azar(["¡Buena pregunta! Mirá lo que encontré:\n\n", "Esto es lo que sé:\n\n", "Busqué y encontré esto 📚\n\n", ""]) + es.extracto,
+    link: es.link, linkTexto: "Ver en Wikipedia →", fuente: "Wikipedia" }, TTL_WIKI);
+
+  const en = await buscarWiki(temaWiki, "en");
+  if (en) return guardarYDevolver({ texto: "No lo encontré en español, pero Wikipedia en inglés dice esto 🇬🇧\n\n" + en.extracto,
+    link: en.link, linkTexto: "Ver en Wikipedia (inglés) →", fuente: "Wikipedia en inglés" }, TTL_WIKI);
+
+  if (!pideYT) { const r = await intentarYT(); if (r) return r; }
+
+  return { texto: azar([`Busqué "${tema}" en Wikipedia${YOUTUBE_KEY.startsWith("PEGAR") ? "" : " y en YouTube"}, pero no encontré nada 😕 Prefiero decirte que no sé antes que inventar. ¿Probamos con otras palabras?`,
+                        `Mmm, no encontré información sobre "${tema}" 🤔 Si es un youtuber, probá escribiendo "youtuber ${tema}".`]),
+           origen: "🔎 búsqueda" };
+}
 
 // =====================================================================
 // EL CEREBRO: decide qué hacer con cada mensaje
@@ -1160,7 +1313,7 @@ async function abrirChat(id) {
   try {
     const snap = await getDocs(query(colMensajes(id), orderBy("fecha"), limit(300)));
     cont.innerHTML = "";
-    snap.docs.forEach(d => { const m = d.data(); burbuja(m.texto, m.quien, m.origen, m.link, m.fecha); });
+    snap.docs.forEach(d => { const m = d.data(); burbuja(m.texto, m.quien, m.origen, m.link, m.fecha, m.linkTexto); });
     bajar();
   } catch (e) { cont.innerHTML = ""; burbuja("No pude cargar este chat: " + e.message, "ia"); }
 }
@@ -1190,7 +1343,7 @@ $("btnNuevoBarra").onclick = nuevoChat;
 // =====================================================================
 const bajar = () => { const v = $("vistaChat"); v.scrollTop = v.scrollHeight; };
 const horaCorta = (ms) => new Date(ms || Date.now()).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
-function burbuja(texto, quien, origen, link, fecha) {
+function burbuja(texto, quien, origen, link, fecha, linkTexto) {
   const d = document.createElement("div"); d.className = "msg " + quien;
   if (quien === "yo") { const t = document.createElement("div"); t.textContent = texto; d.appendChild(t); }
   else {
@@ -1198,7 +1351,7 @@ function burbuja(texto, quien, origen, link, fecha) {
     const cuerpo = document.createElement("div");
     const n = document.createElement("div"); n.className = "nombre"; n.textContent = "Iara"; cuerpo.appendChild(n);
     const t = document.createElement("div"); t.textContent = texto; cuerpo.appendChild(t);
-    if (link) { const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ver en Wikipedia →"; a.style.display = "inline-block"; a.style.marginTop = "6px"; cuerpo.appendChild(a); }
+    if (link) { const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = linkTexto || "Ver fuente →"; a.style.display = "inline-block"; a.style.marginTop = "6px"; cuerpo.appendChild(a); }
     const acc = document.createElement("div"); acc.className = "acciones";
     const oir = document.createElement("button"); oir.className = "icono"; oir.title = "Escuchar"; oir.innerHTML = icono("voz"); oir.onclick = () => hablar(texto, true);
     const cop = document.createElement("button"); cop.className = "icono"; cop.title = "Copiar"; cop.innerHTML = icono("copiar");
@@ -1235,9 +1388,9 @@ async function enviar(q) {
   try {
     const [r] = await Promise.all([responder(q), esperar(450 + Math.random() * 450)]);
     puntos.remove();
-    burbuja(r.texto, "ia", r.origen, r.link);
+    burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto);
     sonido.recibir(); hablar(r.texto);
-    await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link ? { link: r.link } : {}) });
+    await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link ? { link: r.link, linkTexto: r.linkTexto || "" } : {}) });
     tocarChat();
   } catch (e) {
     puntos.remove(); sonido.error();
