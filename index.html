@@ -2,55 +2,216 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b1020">
 <title>Iara IA</title>
 <style>
-  body { font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 12px; }
-  #chat { border: 1px solid #ccc; border-radius: 8px; padding: 8px; height: 65vh; overflow-y: auto; }
-  .msg { margin: 6px 0; padding: 8px; border-radius: 8px; }
-  .yo { background: #dbeafe; text-align: right; }
-  .ia { background: #f1f5f9; }
-  .nivel { font-size: 11px; color: #666; }
-  form { display: flex; gap: 6px; margin-top: 8px; }
-  input { flex: 1; padding: 10px; font-size: 16px; }
-  button { padding: 10px; font-size: 16px; }
-  #login input { width: 100%; box-sizing: border-box; }
+  :root {
+    --fondo: #0b1020; --panel: #141b33; --panel2: #1c2546; --borde: #2a3561;
+    --texto: #e8ecff; --suave: #8f9bc7; --acento: #7c5cff; --acento2: #22d3ee;
+    --yo: linear-gradient(135deg, #7c5cff, #5b8cff); --peligro: #f87171;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button { font-family: inherit; cursor: pointer; }
+  .oculto { display: none !important; }
+
+  /* ---------- ORBE (la "cara" de Iara) ---------- */
+  .orbe { border-radius: 50%; background: radial-gradient(circle at 30% 30%, #b9a8ff, var(--acento) 45%, #1e3a8a 100%);
+    box-shadow: 0 0 40px #7c5cff88, inset 0 0 20px #ffffff33; animation: latido 3s ease-in-out infinite; }
+  .orbe.hablando { animation: hablar .4s ease-in-out infinite alternate; }
+  @keyframes latido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes hablar { from { transform: scale(1); box-shadow: 0 0 30px #7c5cff88; } to { transform: scale(1.12); box-shadow: 0 0 60px #22d3eeaa; } }
+
+  /* ---------- PANTALLA DE INICIO ---------- */
+  #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px; text-align: center;
+    background: radial-gradient(circle at 50% 35%, #1b2350, var(--fondo) 70%); z-index: 10; transition: opacity .5s; }
+  #splash .orbe { width: 130px; height: 130px; }
+  #splash h1 { margin: 10px 0 0; font-size: 44px; letter-spacing: 2px;
+    background: linear-gradient(90deg, #b9a8ff, var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #splash p { margin: 0; color: var(--suave); }
+  .btn { background: var(--yo); color: white; border: 0; border-radius: 14px; padding: 14px 26px; font-size: 17px; font-weight: 600;
+    box-shadow: 0 6px 20px #7c5cff55; transition: transform .1s; }
+  .btn:active { transform: scale(.96); }
+  .btn.sec { background: var(--panel2); box-shadow: none; border: 1px solid var(--borde); }
+  .btn.peligro { background: transparent; color: var(--peligro); border: 1px solid var(--peligro); box-shadow: none; }
+  .btn.chico { padding: 9px 14px; font-size: 14px; border-radius: 10px; }
+  .aparecer { animation: aparecer .6s ease both; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- LOGIN ---------- */
+  #login { min-height: 100%; display: flex; flex-direction: column; justify-content: center; max-width: 420px; margin: 0 auto; padding: 24px; gap: 12px; }
+  #login .orbe { width: 70px; height: 70px; margin: 0 auto 6px; }
+  #login h2 { text-align: center; margin: 0 0 8px; }
+  .campo { width: 100%; padding: 14px; font-size: 16px; border-radius: 12px; border: 1px solid var(--borde);
+    background: var(--panel); color: var(--texto); outline: none; }
+  .campo:focus { border-color: var(--acento); }
+  #errorLogin { color: var(--peligro); min-height: 20px; text-align: center; font-size: 14px; }
+
+  /* ---------- APP ---------- */
+  #app { height: 100%; display: flex; flex-direction: column; max-width: 700px; margin: 0 auto; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--borde); background: var(--panel); }
+  header .orbe { width: 40px; height: 40px; flex-shrink: 0; }
+  header b { font-size: 18px; }
+  #estado { font-size: 12px; color: var(--acento2); }
+  .vista { flex: 1; overflow-y: auto; padding: 14px; }
+
+  /* Chat */
+  .msg { max-width: 85%; margin: 8px 0; padding: 10px 14px; border-radius: 18px; line-height: 1.4; white-space: pre-wrap;
+    word-wrap: break-word; animation: aparecer .3s ease both; }
+  .yo { margin-left: auto; background: var(--yo); border-bottom-right-radius: 4px; }
+  .ia { background: var(--panel2); border-bottom-left-radius: 4px; }
+  .msg a { color: var(--acento2); }
+  .origen { font-size: 11px; color: var(--suave); margin-top: 6px; }
+  .escribiendo span { display: inline-block; width: 8px; height: 8px; margin: 0 2px; border-radius: 50%; background: var(--suave);
+    animation: punto 1s infinite; }
+  .escribiendo span:nth-child(2) { animation-delay: .15s; } .escribiendo span:nth-child(3) { animation-delay: .3s; }
+  @keyframes punto { 0%,100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+  #sugerencias { display: flex; gap: 8px; overflow-x: auto; padding: 0 14px 8px; }
+  .chip { flex-shrink: 0; background: var(--panel); color: var(--texto); border: 1px solid var(--borde); border-radius: 20px; padding: 8px 12px; font-size: 13px; }
+  #form { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--borde); background: var(--panel); }
+  #pregunta { flex: 1; }
+  #enviar { width: 50px; height: 50px; border-radius: 50%; border: 0; background: var(--yo); color: white; font-size: 20px; flex-shrink: 0; }
+
+  /* Configuración */
+  .tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .tarjeta h3 { margin: 0 0 12px; font-size: 16px; }
+  .fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; }
+  .ayuda { font-size: 13px; color: var(--suave); margin: 4px 0 10px; }
+  .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: var(--borde); border-radius: 28px; transition: .2s; }
+  .switch span::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: .2s; }
+  .switch input:checked + span { background: var(--acento); }
+  .switch input:checked + span::before { transform: translateX(22px); }
+  .recuerdo { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; background: var(--panel2); border-radius: 10px; margin: 6px 0; font-size: 14px; }
+  .recuerdo button { background: none; border: 0; color: var(--peligro); font-size: 18px; }
+  .barra { height: 12px; background: var(--panel2); border-radius: 12px; overflow: hidden; }
+  .barra div { height: 100%; width: 0; background: linear-gradient(90deg, var(--acento2), var(--acento)); transition: width .4s; }
+  input[type=range] { width: 100%; accent-color: var(--acento); }
+
+  /* Pestañas */
+  nav { display: flex; border-top: 1px solid var(--borde); background: var(--panel); }
+  nav button { flex: 1; background: none; border: 0; color: var(--suave); padding: 10px 0 12px; font-size: 13px; }
+  nav button div { font-size: 22px; }
+  nav button.activa { color: var(--texto); }
+  #aviso { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--panel2); border: 1px solid var(--borde);
+    padding: 10px 16px; border-radius: 12px; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 20; }
 </style>
 </head>
 <body>
-<h2>Iara IA</h2>
 
-<!-- PANTALLA DE INICIO DE SESIÓN -->
-<div id="login">
-  <p>Entrá con tu cuenta o creá una nueva.</p>
-  <input id="email" type="email" placeholder="Email" autocomplete="email"><br><br>
-  <input id="clave" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password"><br><br>
-  <button id="btnEntrar">Entrar</button>
-  <button id="btnCrear">Crear cuenta</button>
-  <p id="errorLogin" style="color:#b91c1c"></p>
+<!-- ========== PANTALLA DE INICIO ========== -->
+<div id="splash">
+  <div class="orbe aparecer"></div>
+  <h1 class="aparecer" style="animation-delay:.2s">Iara</h1>
+  <p class="aparecer" style="animation-delay:.4s">Tu asistente personal</p>
+  <button id="btnComenzar" class="btn aparecer" style="animation-delay:.6s; margin-top:20px">Comenzar</button>
 </div>
 
-<!-- PANTALLA DEL CHAT -->
-<div id="app" style="display:none">
-  <div style="font-size:13px;margin-bottom:6px">
-    Conectado como <b id="usuario"></b> · <a href="#" id="salir">Salir</a>
+<!-- ========== LOGIN ========== -->
+<div id="login" class="oculto">
+  <div class="orbe"></div>
+  <h2>Hola, soy Iara 👋</h2>
+  <p class="ayuda" style="text-align:center">Entrá con tu cuenta o creá una nueva.</p>
+  <input id="email" class="campo" type="email" placeholder="Email" autocomplete="email">
+  <input id="clave" class="campo" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password">
+  <button id="btnEntrar" class="btn">Entrar</button>
+  <button id="btnCrear" class="btn sec">Crear cuenta</button>
+  <div id="errorLogin"></div>
+</div>
+
+<!-- ========== APP ========== -->
+<div id="app" class="oculto">
+  <header>
+    <div class="orbe" id="orbeHeader"></div>
+    <div><b>Iara</b><div id="estado">● en línea</div></div>
+  </header>
+
+  <!-- Vista: Chat -->
+  <div id="vistaChat" class="vista"></div>
+  <div id="sugerencias">
+    <button class="chip">¿Quién sos?</button>
+    <button class="chip">Contame un chiste</button>
+    <button class="chip">Clima en Ushuaia</button>
+    <button class="chip">¿Cuándo voló el Airbus A380?</button>
+    <button class="chip">Dato curioso</button>
+    <button class="chip">Cuánto es 12 por 7</button>
   </div>
-  <div id="chat"></div>
   <form id="form">
-    <input id="pregunta" placeholder="Preguntame algo..." autocomplete="off">
-    <button>Enviar</button>
+    <input id="pregunta" class="campo" placeholder="Escribile a Iara..." autocomplete="off">
+    <button id="enviar" aria-label="Enviar">➤</button>
   </form>
-  <button id="borrar" style="margin-top:8px;font-size:12px">Borrar caché</button>
+
+  <!-- Vista: Configuración -->
+  <div id="vistaConfig" class="vista oculto">
+    <div class="tarjeta">
+      <h3>👤 Perfil</h3>
+      <p class="ayuda">¿Cómo querés que te llame Iara?</p>
+      <div class="fila">
+        <input id="apodo" class="campo" placeholder="Tu nombre o apodo" maxlength="30">
+        <button id="guardarApodo" class="btn chico">Guardar</button>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>🔊 Voz y sonidos</h3>
+      <div class="fila"><span>Iara habla en voz alta</span><label class="switch"><input type="checkbox" id="optVoz"><span></span></label></div>
+      <div class="fila"><span>Efectos de sonido</span><label class="switch"><input type="checkbox" id="optSonidos"><span></span></label></div>
+      <p class="ayuda">Velocidad de la voz</p>
+      <input type="range" id="optVelocidad" min="0.7" max="1.5" step="0.1">
+      <div class="fila"><span class="ayuda" style="margin:0">Voz</span>
+        <select id="optVozNombre" class="campo" style="max-width:65%;padding:8px"></select></div>
+      <button id="probarVoz" class="btn sec chico">Probar voz</button>
+    </div>
+
+    <div class="tarjeta">
+      <h3>🧠 Lo que Iara recuerda de vos</h3>
+      <p class="ayuda">Agregá cosas para que Iara las tenga en cuenta. También podés decirle en el chat "recordá que...".</p>
+      <div class="fila">
+        <input id="nuevoRecuerdo" class="campo" placeholder="Ej: me gustan los aviones" maxlength="300">
+        <button id="agregarRecuerdo" class="btn chico">Agregar</button>
+      </div>
+      <div id="listaRecuerdos"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>💾 Almacenamiento</h3>
+      <p class="ayuda">Cada usuario puede guardar hasta 5 MB (mensajes y recuerdos). Si el historial se llena, se borran los mensajes más viejos.</p>
+      <div class="barra"><div id="barraUso"></div></div>
+      <div class="fila"><span id="textoUso" class="ayuda" style="margin:0">Calculando...</span>
+        <button id="recalcular" class="btn sec chico">Recalcular</button></div>
+      <button id="borrarHistorial" class="btn peligro chico">Borrar historial de chat</button>
+      <button id="borrarCache" class="btn sec chico">Borrar caché del teléfono</button>
+    </div>
+
+    <div class="tarjeta">
+      <h3>🔐 Cuenta</h3>
+      <p class="ayuda">Conectado como <b id="usuarioEmail"></b></p>
+      <button id="salir" class="btn peligro chico">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <nav>
+    <button id="tabChat" class="activa"><div>💬</div>Chat</button>
+    <button id="tabConfig"><div>⚙️</div>Configuración</button>
+  </nav>
 </div>
 
-<script type="module">import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+<div id="aviso"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, query, orderBy, limit }
+import { getFirestore, collection, doc, addDoc, getDoc, setDoc, getDocs, deleteDoc, query, orderBy, limit, increment }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ================= FIREBASE: PEGÁ ACÁ TU CONFIGURACIÓN =================
-// (la sacás de la consola de Firebase, ver instrucciones)
+// =====================================================================
+// FIREBASE
+// =====================================================================
 const firebaseConfig = {
   apiKey: "AIzaSyBpZ4uVVzGVjj08vE4b6DdOvkbw1yHle1A",
   authDomain: "iara-ia-ce41f.firebaseapp.com",
@@ -59,207 +220,558 @@ const firebaseConfig = {
   messagingSenderId: "916705654449",
   appId: "1:916705654449:web:43e95498ff85a43d209490"
 };
-
-
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
-let usuarioActual = null;
 
-// ================= CONFIGURACIÓN =================
-const TTL_CLIMA = 30 * 60 * 1000;            // nivel 2: 30 minutos
-const TTL_WIKI  = 30 * 24 * 60 * 60 * 1000;  // nivel 3: 30 días
-const MAX_GUARDADAS = 500;                   // máximo de respuestas en caché
+// =====================================================================
+// CONFIGURACIÓN GENERAL
+// =====================================================================
+const LIMITE_BYTES = 5 * 1024 * 1024;        // 5 MB por usuario
+const MAX_TEXTO = 3500;                      // largo máximo de un mensaje guardado
+const TTL_CLIMA = 30 * 60 * 1000;            // caché del clima: 30 minutos
+const TTL_WIKI  = 30 * 24 * 60 * 60 * 1000;  // caché de Wikipedia: 30 días
+const MAX_CACHE = 500;
 
-// ================= CACHÉ (en el teléfono) =================
-function leerCache() {
-  try { return JSON.parse(localStorage.getItem("cache_ia")) || {}; }
-  catch (e) { return {}; }
+let usuario = null;          // usuario de Firebase
+let perfil = { apodo: "", bytes: 0 };
+const $ = (id) => document.getElementById(id);
+const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
+const esperar = (ms) => new Promise(r => setTimeout(r, ms));
+const sinTildes = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+// Preferencias del dispositivo (voz, sonidos)
+function pref(clave, porDefecto) {
+  try { const v = localStorage.getItem("iara_" + clave); return v === null ? porDefecto : JSON.parse(v); }
+  catch (e) { return porDefecto; }
 }
-function guardarCache(c) {
-  try { localStorage.setItem("cache_ia", JSON.stringify(c)); } catch (e) {}
+function guardarPref(clave, valor) { try { localStorage.setItem("iara_" + clave, JSON.stringify(valor)); } catch (e) {} }
+
+function aviso(texto) {
+  const a = $("aviso"); a.textContent = texto; a.style.opacity = 1;
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.opacity = 0, 2200);
 }
+
+// =====================================================================
+// SONIDOS (se generan con código, no hacen falta archivos)
+// =====================================================================
+let audioCtx = null;
+function tono(frecuencias, duracion = 0.08, tipo = "sine", volumen = 0.08) {
+  if (!pref("sonidos", true)) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    let t = audioCtx.currentTime;
+    for (const f of frecuencias) {
+      const osc = audioCtx.createOscillator(), gan = audioCtx.createGain();
+      osc.type = tipo; osc.frequency.value = f;
+      gan.gain.setValueAtTime(volumen, t);
+      gan.gain.exponentialRampToValueAtTime(0.0001, t + duracion);
+      osc.connect(gan).connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + duracion);
+      t += duracion * 0.8;
+    }
+  } catch (e) {}
+}
+const sonido = {
+  toque:   () => tono([660], 0.05, "triangle", 0.06),
+  enviar:  () => tono([520, 780], 0.07),
+  recibir: () => tono([880, 1175], 0.09),
+  inicio:  () => tono([392, 523, 659, 784], 0.12),
+  error:   () => tono([300, 220], 0.12, "square", 0.04)
+};
+// Cualquier botón hace "clic"
+document.addEventListener("click", (e) => { if (e.target.closest("button") && !e.target.closest("#enviar")) sonido.toque(); });
+
+// =====================================================================
+// VOZ
+// =====================================================================
+function vocesEspanol() {
+  if (!("speechSynthesis" in window)) return [];
+  return speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("es"));
+}
+function cargarVoces() {
+  const sel = $("optVozNombre"); const voces = vocesEspanol();
+  sel.innerHTML = "";
+  if (voces.length === 0) { sel.innerHTML = "<option>Voz del sistema</option>"; return; }
+  voces.forEach(v => { const o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); });
+  const elegida = pref("vozNombre", "") ||
+    (voces.find(v => /es-AR/i.test(v.lang)) || voces.find(v => /es-(419|MX|US)/i.test(v.lang)) || voces[0]).name;
+  sel.value = elegida;
+}
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = cargarVoces;
+
+function hablar(texto, forzar = false) {
+  if (!("speechSynthesis" in window)) return;
+  if (!forzar && !pref("voz", true)) return;
+  speechSynthesis.cancel();
+  let limpio = texto.replace(/https?:\/\/\S+/g, "").replace(/Fuente:.*$/s, "")
+    .replace(/\p{Extended_Pictographic}/gu, "").replace(/[•*_#]/g, "").trim();
+  if (limpio.length > 260) {                       // los textos largos: solo el principio
+    const corte = limpio.slice(0, 260).lastIndexOf(". ");
+    limpio = limpio.slice(0, corte > 80 ? corte + 1 : 260);
+  }
+  if (!limpio) return;
+  const u = new SpeechSynthesisUtterance(limpio);
+  const voz = vocesEspanol().find(v => v.name === pref("vozNombre", "")) || vocesEspanol()[0];
+  if (voz) u.voice = voz;
+  u.lang = voz ? voz.lang : "es-AR";
+  u.rate = pref("velocidad", 1.05);
+  u.pitch = 1.1;
+  const orbe = $("orbeHeader");
+  u.onstart = () => orbe.classList.add("hablando");
+  u.onend = u.onerror = () => orbe.classList.remove("hablando");
+  speechSynthesis.speak(u);
+}
+
+// =====================================================================
+// CACHÉ EN EL TELÉFONO (clima y Wikipedia)
+// =====================================================================
+function leerCache() { try { return JSON.parse(localStorage.getItem("cache_ia")) || {}; } catch (e) { return {}; } }
+function guardarCache(c) { try { localStorage.setItem("cache_ia", JSON.stringify(c)); } catch (e) {} }
 function buscarEnCache(clave) {
-  const c = leerCache();
-  const item = c[clave];
+  const c = leerCache(), item = c[clave];
   if (!item) return null;
-  if (Date.now() > item.vence) {           // se venció: lo borramos
-    delete c[clave]; guardarCache(c); return null;
-  }
-  return item.texto;
+  if (Date.now() > item.vence) { delete c[clave]; guardarCache(c); return null; }
+  return item.valor;
 }
-function ponerEnCache(clave, texto, ttl) {
+function ponerEnCache(clave, valor, ttl) {
   const c = leerCache();
-  c[clave] = { texto, vence: Date.now() + ttl, creado: Date.now() };
+  c[clave] = { valor, vence: Date.now() + ttl, creado: Date.now() };
   const claves = Object.keys(c);
-  if (claves.length > MAX_GUARDADAS) {     // si hay demasiadas, borra la más vieja
-    claves.sort((a, b) => c[a].creado - c[b].creado);
-    delete c[claves[0]];
-  }
+  if (claves.length > MAX_CACHE) { claves.sort((a, b) => c[a].creado - c[b].creado); delete c[claves[0]]; }
   guardarCache(c);
 }
 
-// ================= NIVEL 1: lo resuelve el teléfono =================
-function nivel1(p) {
-  if (/^(hola|buenas|hey)\b/.test(p)) return "¡Hola! Preguntame una cuenta, el clima o algo para buscar en Wikipedia.";
-  if (/^(chau|adios|adiós|nos vemos)\b/.test(p)) return "¡Chau! Volvé cuando quieras.";
-  if (/gracias/.test(p)) return "¡De nada!";
+// =====================================================================
+// ALMACENAMIENTO EN FIREBASE CON LÍMITE DE 5 MB
+// =====================================================================
+const carpeta = (nombre) => collection(db, "usuarios", usuario.uid, nombre);
+const docPerfil = () => doc(db, "usuarios", usuario.uid, "perfil", "datos");
+const medir = (obj) => new TextEncoder().encode(JSON.stringify(obj)).length + 64;
 
-  // Calculadora
-  let e = p.replace(/cu[aá]nto es|cu[aá]nto da|calcula(r)?|\?|¿|=/g, "")
+async function cargarPerfil() {
+  const snap = await getDoc(docPerfil());
+  if (snap.exists()) perfil = { apodo: "", bytes: 0, ...snap.data() };
+  else { perfil = { apodo: "", bytes: 0 }; await setDoc(docPerfil(), perfil); }
+}
+async function sumarBytes(n) {
+  perfil.bytes = Math.max(0, (perfil.bytes || 0) + n);
+  try { await setDoc(docPerfil(), { bytes: increment(n) }, { merge: true }); } catch (e) {}
+  actualizarUso();
+}
+// Borra los mensajes más viejos para hacer lugar
+async function liberarEspacio(necesarios) {
+  const snap = await getDocs(query(carpeta("mensajes"), orderBy("fecha"), limit(50)));
+  if (snap.empty) return false;
+  let liberado = 0;
+  for (const d of snap.docs) {
+    const b = d.data().bytes || 0;
+    await deleteDoc(d.ref); liberado += b;
+    if (perfil.bytes - liberado + necesarios <= LIMITE_BYTES) break;
+  }
+  await sumarBytes(-liberado);
+  return true;
+}
+// Guarda un documento respetando el límite
+async function guardar(nombreCarpeta, datos) {
+  if (datos.texto) datos.texto = datos.texto.slice(0, MAX_TEXTO);
+  datos.bytes = medir(datos);
+  while (perfil.bytes + datos.bytes > LIMITE_BYTES) {
+    if (nombreCarpeta !== "mensajes") throw new Error("LLENO");
+    if (!(await liberarEspacio(datos.bytes))) throw new Error("LLENO");
+  }
+  const ref = await addDoc(carpeta(nombreCarpeta), datos);
+  await sumarBytes(datos.bytes);
+  return ref;
+}
+async function recalcularUso() {
+  let total = 0;
+  for (const nombre of ["mensajes", "recuerdos"]) {
+    const snap = await getDocs(carpeta(nombre));
+    snap.forEach(d => total += d.data().bytes || medir(d.data()));
+  }
+  perfil.bytes = total;
+  await setDoc(docPerfil(), { bytes: total }, { merge: true });
+  actualizarUso();
+}
+function actualizarUso() {
+  const pct = Math.min(100, (perfil.bytes / LIMITE_BYTES) * 100);
+  $("barraUso").style.width = pct + "%";
+  const kb = perfil.bytes / 1024;
+  $("textoUso").textContent = (kb < 1024 ? kb.toFixed(1) + " KB" : (kb / 1024).toFixed(2) + " MB") + " de 5 MB (" + pct.toFixed(1) + "%)";
+}
+
+// =====================================================================
+// RECUERDOS
+// =====================================================================
+let recuerdos = [];   // [{id, texto}]
+async function cargarRecuerdos() {
+  const snap = await getDocs(query(carpeta("recuerdos"), orderBy("fecha")));
+  recuerdos = snap.docs.map(d => ({ id: d.id, ref: d.ref, texto: d.data().texto, bytes: d.data().bytes || 0 }));
+  dibujarRecuerdos();
+}
+async function agregarRecuerdo(texto) {
+  texto = texto.trim().slice(0, 300);
+  if (!texto) return false;
+  const ref = await guardar("recuerdos", { texto, fecha: Date.now() });
+  recuerdos.push({ id: ref.id, ref, texto, bytes: medir({ texto, fecha: Date.now() }) });
+  dibujarRecuerdos();
+  return true;
+}
+async function borrarRecuerdo(r) {
+  await deleteDoc(r.ref);
+  await sumarBytes(-(r.bytes || 0));
+  recuerdos = recuerdos.filter(x => x.id !== r.id);
+  dibujarRecuerdos();
+}
+function dibujarRecuerdos() {
+  const cont = $("listaRecuerdos"); cont.innerHTML = "";
+  if (recuerdos.length === 0) { cont.innerHTML = '<p class="ayuda">Todavía no hay nada guardado.</p>'; return; }
+  for (const r of recuerdos) {
+    const fila = document.createElement("div"); fila.className = "recuerdo";
+    const span = document.createElement("span"); span.textContent = r.texto;
+    const btn = document.createElement("button"); btn.textContent = "✕"; btn.title = "Borrar";
+    btn.onclick = () => borrarRecuerdo(r).then(() => aviso("Recuerdo borrado"));
+    fila.append(span, btn); cont.appendChild(fila);
+  }
+}
+
+// =====================================================================
+// PERSONALIDAD: charla humana
+// =====================================================================
+const nombre = () => perfil.apodo ? perfil.apodo : "";
+const conNombre = (t) => nombre() ? t.replace("{n}", ", " + nombre()) : t.replace("{n}", "");
+
+const CHISTES = [
+  "¿Qué le dice un avión a otro avión? ¡Nos vemos en las nubes! ✈️",
+  "¿Por qué el libro de matemática estaba triste? Porque tenía demasiados problemas.",
+  "¿Cuál es el colmo de un electricista? Que su mujer se llame Luz y sus hijos le sigan la corriente. ⚡",
+  "—Mamá, en el colegio me dicen distraído. —Nene, tu casa es la de al lado.",
+  "¿Qué hace una abeja en el gimnasio? ¡Zumba! 🐝",
+  "¿Por qué la computadora fue al médico? Porque tenía un virus. 🤒",
+  "¿Cómo se despiden los químicos? Ácido un placer."
+];
+const DATOS = [
+  "El Airbus A380 es el avión de pasajeros más grande del mundo: tiene dos pisos completos. ✈️",
+  "Los pulpos tienen tres corazones y sangre azul. 🐙",
+  "La miel bien guardada prácticamente no se echa a perder: se encontró miel comestible en tumbas egipcias.",
+  "Ushuaia es una de las ciudades más australes del mundo. 🌎",
+  "Un día en Venus dura más que un año en Venus.",
+  "Las nutrias marinas se toman de las manos para dormir y no separarse. 🦦",
+  "El corazón de una ballena azul es tan grande como un auto chico. 🐋"
+];
+
+function charla(p) {
+  const t = sinTildes(p).replace(/[¿?¡!.,]/g, "").trim();
+  const hora = new Date().getHours();
+
+  // Saludos (solo si el mensaje es básicamente un saludo)
+  if (/^(hola|holi|holaa+|buenas|hey|que tal|buen dia|buenos dias|buenas tardes|buenas noches)( iara)?$/.test(t)) {
+    const momento = hora < 12 ? "¡Buen día" : hora < 20 ? "¡Buenas tardes" : "¡Buenas noches";
+    return azar([
+      conNombre(momento + "{n}! ¿En qué te ayudo hoy? 😊"),
+      conNombre("¡Hola{n}! Qué bueno verte por acá. ¿Qué hacemos?"),
+      conNombre("¡Hey{n}! Contame, ¿qué tenés ganas de saber?")
+    ]);
+  }
+  if (/como (estas|andas|te va|va todo)|todo bien|que tal estas/.test(t))
+    return azar(["¡Muy bien, gracias por preguntar! Con ganas de charlar. ¿Y vos cómo estás?",
+                 "¡De diez! Bueno, soy una IA, pero me gusta pensar que estoy de buen humor 😄 ¿Y vos?",
+                 "Todo tranqui por acá. ¿Vos qué tal?"]);
+  if (/^(bien|muy bien|re bien|todo bien|genial|joya|barbaro|excelente|de diez)( y vos)?$/.test(t))
+    return azar(["¡Me alegro mucho! 😊 ¿Querés que te cuente algo interesante?", "¡Buenísimo! ¿En qué te puedo ayudar?"]);
+  if (/estoy (triste|mal|bajoneado|cansado|enojado)|me siento mal|tuve un mal dia/.test(t))
+    return azar(["Uh, lo siento mucho 😔 Si querés contarme qué pasó, te escucho. Y si preferís distraerte, te tiro un chiste o un dato curioso.",
+                 "Qué bajón... A veces ayuda hablarlo con alguien de confianza, como tu familia o un amigo. Yo también estoy acá si querés charlar."]);
+  if (/aburrid/.test(t))
+    return azar(["¡Eso lo arreglamos! Pedime un chiste, un dato curioso o preguntame lo que quieras sobre aviones, planetas o animales. 🚀",
+                 "¿Aburrido? Probá preguntarme algo raro, tipo \"¿qué es un agujero negro?\" 🌌"]);
+  if (/quien sos|como te llamas|que sos|presentate|tu nombre/.test(t))
+    return "¡Soy Iara! 🤖 Una IA que creó Santi. Puedo hacer cuentas, decirte el clima, buscar cosas en Wikipedia, contarte chistes y recordar lo que me pidas. ¡Y me encanta charlar!";
+  if (/que (podes|sabes) hacer|ayuda|como funcionas|para que servis/.test(t))
+    return "Esto es lo que sé hacer:\n• 🧮 Cuentas: \"cuánto es 25 por 4\"\n• 🌦️ Clima: \"clima en Ushuaia\"\n• 📚 Preguntas: \"qué es un neutrón\"\n• 🧠 Recordar: \"recordá que me gustan los aviones\"\n• 😄 Chistes y datos curiosos\n• 💬 ¡Y charlar un rato!";
+  if (/chiste|hace(me)? reir|algo gracioso/.test(t)) return azar(CHISTES);
+  if (/dato curioso|algo interesante|sorprendeme|un dato/.test(t)) return "¿Sabías que...? " + azar(DATOS);
+  if (/^(gracias|muchas gracias|grax|genia|genio|sos (genia|genial|lo mas|crack))/.test(t))
+    return azar(["¡De nada! 😊", "¡Para eso estoy!", "¡Un placer ayudarte!"]);
+  if (/^(ja)+|^(je)+|^lol|^xd/.test(t)) return azar(["😄", "¡Jajaja!", "Me alegra hacerte reír 😁"]);
+  if (/te quiero|sos mi amiga|me caes bien/.test(t))
+    return "¡Qué lindo! 😊 Me encanta charlar con vos. Igual, acordate de que los amigos y la familia de carne y hueso son lo mejor que hay.";
+  if (/^(chau|adios|nos vemos|hasta luego|me voy|buenas noches iara)/.test(t))
+    return azar([conNombre("¡Chau{n}! Volvé cuando quieras 👋"), "¡Nos vemos! Fue un gusto charlar 😊"]);
+  if (/^(si|no|ok|okey|dale|bueno|listo|ya)$/.test(t)) return azar(["👍 ¿Qué más querés saber?", "¡Dale! Preguntame lo que quieras."]);
+  if (/que hora es|la hora/.test(t))
+    return "Son las " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) + " ⏰";
+  if (/que dia es|fecha de hoy|que fecha/.test(t))
+    return "Hoy es " + new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " 📅";
+  return null;
+}
+
+// =====================================================================
+// MEMORIA POR CHAT ("recordá que...", "me llamo...")
+// =====================================================================
+async function memoria(original) {
+  const t = sinTildes(original.toLowerCase()).replace(/[¿?¡!]/g, "").trim();
+
+  let m = original.match(/^\s*(me llamo|mi nombre es|llamame)\s+([a-záéíóúñü ]{2,30})/i);
+  if (m) {
+    perfil.apodo = m[2].trim().replace(/\b\w/g, c => c.toUpperCase());
+    await setDoc(docPerfil(), { apodo: perfil.apodo }, { merge: true });
+    $("apodo").value = perfil.apodo;
+    return azar(["¡Encantada, " + perfil.apodo + "! Ya lo anoté 😊", "¡Listo, " + perfil.apodo + "! Desde ahora te llamo así."]);
+  }
+  if (/como me llamo|sabes mi nombre|quien soy/.test(t))
+    return perfil.apodo ? "¡Sos " + perfil.apodo + "! 😄" : "Todavía no me dijiste tu nombre. Decime \"me llamo...\" y lo recuerdo.";
+
+  m = original.match(/^\s*(record[aá]|acordate|acuérdate|guard[aá]|anot[aá])\s+(que\s+)?(.+)/i);
+  if (m) {
+    try { await agregarRecuerdo(m[3]); }
+    catch (e) { if (e.message === "LLENO") return "Uy, tu memoria está llena (5 MB) 😅 Borrá algunos recuerdos en Configuración."; throw e; }
+    return azar(["¡Anotado! Voy a recordar que " + m[3].trim() + " 🧠", "¡Listo, lo guardé en tu memoria!"]);
+  }
+  if (/que (sabes|recordas|te acordas) de mi|^que (recordas|te acordas)$|mis recuerdos|mi memoria/.test(t)) {
+    if (recuerdos.length === 0 && !perfil.apodo) return "Todavía no sé nada de vos 🙈 Decime \"recordá que...\" o agregá cosas en Configuración.";
+    let r = "Esto es lo que sé de vos:";
+    if (perfil.apodo) r += "\n• Te llamás " + perfil.apodo;
+    recuerdos.forEach(x => r += "\n• " + x.texto);
+    return r;
+  }
+  if (/olvida todo|borra (mi memoria|mis recuerdos)/.test(t)) {
+    for (const r of [...recuerdos]) await borrarRecuerdo(r);
+    return "Listo, borré todos tus recuerdos. Empezamos de cero 🧹";
+  }
+  return null;
+}
+
+// =====================================================================
+// NIVEL 1: CALCULADORA
+// =====================================================================
+function calculadora(p) {
+  let e = p.replace(/cu[aá]nto (es|da|son)|calcul[aá](r|me)?|resultado de|\?|¿|=/g, "")
            .replace(/m[aá]s/g, "+").replace(/menos/g, "-")
-           .replace(/por|x/g, "*").replace(/dividido( por)?|sobre/g, "/")
+           .replace(/multiplicado por|por|x/g, "*").replace(/dividido( por)?|sobre/g, "/")
            .replace(/,/g, ".").trim();
   if (/^[\d+\-*/().\s]+$/.test(e) && /\d/.test(e) && /[+\-*/]/.test(e)) {
     try {
       const r = Function('"use strict"; return (' + e + ')')();
-      if (isFinite(r)) return e + " = " + (Math.round(r * 1e10) / 1e10);
+      if (isFinite(r)) return azar(["", "Fácil: ", "A ver... "]) + e.replace(/\*/g, "×").replace(/\//g, "÷") + " = " + (Math.round(r * 1e10) / 1e10);
     } catch (err) {}
   }
   return null;
 }
 
-// ================= NIVEL 2: clima (cambia seguido) =================
-const CODIGOS = {0:"despejado",1:"casi despejado",2:"parcialmente nublado",3:"nublado",
-  45:"niebla",48:"niebla",51:"llovizna",53:"llovizna",55:"llovizna fuerte",
-  61:"lluvia débil",63:"lluvia",65:"lluvia fuerte",71:"nieve débil",73:"nieve",75:"nieve fuerte",
-  80:"chaparrones",81:"chaparrones",82:"chaparrones fuertes",95:"tormenta",96:"tormenta con granizo",99:"tormenta con granizo"};
+// =====================================================================
+// NIVEL 2: CLIMA (Open-Meteo)
+// =====================================================================
+const CODIGOS = {0:"despejado ☀️",1:"casi despejado 🌤️",2:"parcialmente nublado ⛅",3:"nublado ☁️",45:"con niebla 🌫️",48:"con niebla 🌫️",
+  51:"con llovizna 🌦️",53:"con llovizna 🌦️",55:"con llovizna fuerte 🌧️",61:"con lluvia débil 🌧️",63:"lluvioso 🌧️",65:"con lluvia fuerte 🌧️",
+  71:"con nieve débil 🌨️",73:"nevando ❄️",75:"con nieve fuerte ❄️",80:"con chaparrones 🌦️",81:"con chaparrones 🌧️",82:"con chaparrones fuertes ⛈️",
+  95:"con tormenta ⛈️",96:"con tormenta y granizo ⛈️",99:"con tormenta y granizo ⛈️"};
 
-async function nivel2(p) {
-  if (!/clima|temperatura|tiempo hace|viento|llueve/.test(p)) return null;
+async function clima(p) {
+  if (!/clima|temperatura|que tiempo hace|hay viento|cuanto viento|viento en|llueve|lloviendo/.test(sinTildes(p))) return null;
   const m = p.match(/\ben\s+([a-záéíóúñü\s]+?)\s*\??$/);
-  if (!m) return { texto: "Decime la ciudad, por ejemplo: clima en Ushuaia", origen: "⚡ teléfono" };
+  if (!m) return { texto: "¿De qué ciudad? Decime por ejemplo: \"clima en Ushuaia\" 🌍", origen: "💬 Iara" };
   const ciudad = m[1].trim();
   const clave = "clima:" + ciudad;
-  const guardada = buscarEnCache(clave);
-  if (guardada) return { texto: guardada, origen: "💾 caché (clima, dura 30 min)" };
+  const guardado = buscarEnCache(clave);
+  if (guardado) return { texto: guardado, origen: "💾 caché (clima, dura 30 min)" };
 
   const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=" + encodeURIComponent(ciudad))).json();
-  if (!geo.results) return { texto: "No encontré la ciudad " + ciudad, origen: "🌐 internet" };
-  const lugar = geo.results[0];
-  const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lugar.latitude}&longitude=${lugar.longitude}&current=temperature_2m,wind_speed_10m,weather_code&wind_speed_unit=kmh`)).json();
+  if (!geo.results) return { texto: "Mmm, no encontré la ciudad \"" + ciudad + "\" 🤔 ¿La escribiste bien?", origen: "🌐 internet" };
+  const l = geo.results[0];
+  const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code&wind_speed_unit=kmh`)).json();
   const a = w.current;
-  const texto = `En ${lugar.name} (${lugar.country}): ${a.temperature_2m} °C, ${CODIGOS[a.weather_code] || "—"}, viento ${a.wind_speed_10m} km/h. Fuente: Open-Meteo`;
+  let comentario = "";
+  if (a.wind_speed_10m >= 30) comentario = " ¡Está ventoso! Ideal para windsurf si te animás 🏄";
+  else if (a.temperature_2m <= 3) comentario = " ¡Abrigate bien! 🧣";
+  else if (a.temperature_2m >= 28) comentario = " ¡Hace calor, tomá mucha agua! 💧";
+  const texto = `En ${l.name} está ${CODIGOS[a.weather_code] || "así así"}, con ${Math.round(a.temperature_2m)} °C (sensación de ${Math.round(a.apparent_temperature)} °C). Viento de ${Math.round(a.wind_speed_10m)} km/h con ráfagas de ${Math.round(a.wind_gusts_10m)} km/h.${comentario}`;
   ponerEnCache(clave, texto, TTL_CLIMA);
-  return { texto, origen: "🌐 internet (Open-Meteo)" };
+  return { texto, origen: "🌐 Open-Meteo" };
 }
 
-// ================= NIVEL 3: Wikipedia (no cambia) =================
-async function nivel3(p) {
-  const tema = p.replace(/[¿?]/g, "")
-    .replace(/^(cu[aá]ndo|qu[eé]|qui[eé]n|d[oó]nde|c[oó]mo|cu[aá]l|por qu[eé])\s+/, "")
-    .replace(/^(sali[oó]|es|son|fue|era|naci[oó]|vol[oó]|se cre[oó]|invent[oó]|significa)\s+/, "")
-    .replace(/^(el|la|los|las|un|una|del|de)\s+/, "")
-    .trim();
-  if (!tema) return { texto: "No entendí la pregunta.", origen: "⚡ teléfono" };
+// =====================================================================
+// NIVEL 3: WIKIPEDIA
+// =====================================================================
+async function wikipedia(p) {
+  const tema = p.replace(/[¿?¡!]/g, "")
+    .replace(/^(iara,?\s+)?(me (podes|podrias) decir|decime|contame( sobre| de)?|sabes|busca(me)?|que sabes de)\s+/, "")
+    .replace(/^(cu[aá]ndo|qu[eé]|qui[eé]n|d[oó]nde|c[oó]mo|cu[aá]l|por qu[eé]|cu[aá]nto)\s+/, "")
+    .replace(/^(sali[oó]|es|son|fue|era|naci[oó]|vol[oó]|se cre[oó]|invent[oó]|significa|mide|pesa|hay en|vive|queda)\s+/, "")
+    .replace(/^(el|la|los|las|un|una|del|de)\s+/, "").trim();
+  if (!tema) return { texto: "No entendí bien la pregunta 😅 ¿Me la decís de otra forma?", origen: "💬 Iara" };
   const clave = "wiki:" + tema;
-  const guardada = buscarEnCache(clave);
-  if (guardada) return { texto: guardada, origen: "💾 caché (Wikipedia, dura 30 días)" };
+  const guardado = buscarEnCache(clave);
+  if (guardado) return { ...guardado, origen: "💾 caché (Wikipedia, dura 30 días)" };
 
   const busq = await (await fetch("https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=1&srsearch=" + encodeURIComponent(tema))).json();
   const res = busq.query && busq.query.search[0];
-  if (!res) return { texto: "No encontré nada sobre " + tema, origen: "🌐 internet (Wikipedia)" };
-  const titulo = res.title;
-  const resumen = await (await fetch("https://es.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titulo.replace(/ /g, "_")))).json();
-  const link = "https://es.wikipedia.org/wiki/" + encodeURIComponent(titulo.replace(/ /g, "_"));
-  const texto = (resumen.extract || "Sin resumen.") + `\n\nFuente: Wikipedia — ${link}`;
-  ponerEnCache(clave, texto, TTL_WIKI);
-  return { texto, origen: "🌐 internet (Wikipedia)" };
+  if (!res) return { texto: azar(["Mmm, no encontré nada sobre eso 🤔 ¿Probamos con otras palabras?",
+                                  "Busqué y busqué, pero no encontré nada sobre \"" + tema + "\" 😕"]), origen: "🌐 Wikipedia" };
+  const titulo = res.title.replace(/ /g, "_");
+  const resumen = await (await fetch("https://es.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titulo))).json();
+  const intro = azar(["¡Buena pregunta! Mirá lo que encontré:\n\n", "Esto es lo que sé:\n\n", "Busqué y encontré esto 📚\n\n", ""]);
+  const valor = { texto: intro + (resumen.extract || "No encontré un resumen."), link: "https://es.wikipedia.org/wiki/" + encodeURIComponent(titulo) };
+  ponerEnCache(clave, valor, TTL_WIKI);
+  return { ...valor, origen: "🌐 Wikipedia" };
 }
 
-// ================= EL "CEREBRO": decide qué nivel usar =================
-async function responder(preguntaOriginal) {
-  const p = preguntaOriginal.toLowerCase().trim();
-  const r1 = nivel1(p);
-  if (r1) return { texto: r1, origen: "⚡ teléfono (nivel 1)" };
-  const r2 = await nivel2(p);
-  if (r2) return r2;
-  return await nivel3(p);
+// =====================================================================
+// EL CEREBRO: decide qué hacer con cada mensaje
+// =====================================================================
+async function responder(original) {
+  const p = original.toLowerCase().trim();
+  const m = await memoria(original);  if (m) return { texto: m, origen: "🧠 tu memoria" };
+  const c = charla(p);                if (c) return { texto: c, origen: "💬 Iara" };
+  const k = calculadora(p);           if (k) return { texto: k, origen: "⚡ calculado en tu teléfono" };
+  const w = await clima(p);           if (w) return w;
+  return await wikipedia(p);
 }
 
-
-// ================= MEMORIA DEL USUARIO (en Firebase) =================
-// Cada usuario tiene su carpeta: usuarios/{su-id}/recuerdos y usuarios/{su-id}/mensajes
-function carpeta(nombre) { return collection(db, "usuarios", usuarioActual.uid, nombre); }
-
-async function memoria(p, original) {
-  // "recordá que ..." / "acordate que ..." -> guarda un recuerdo
-  const m = original.match(/^(record[aá]|acordate|acuérdate|guard[aá])\s+(que\s+)?(.+)/i);
-  if (m) {
-    await addDoc(carpeta("recuerdos"), { texto: m[3].trim(), fecha: Date.now() });
-    return "¡Listo! Lo guardé en tu memoria: \"" + m[3].trim() + "\"";
-  }
-  // "qué sabés de mí" / "qué recordás" -> lista los recuerdos
-  if (/qu[eé] (sab[eé]s|record[aá]s|te acord[aá]s)( de m[ií])?|mis recuerdos|mi memoria/.test(p)) {
-    const snap = await getDocs(query(carpeta("recuerdos"), orderBy("fecha")));
-    if (snap.empty) return "Todavía no tengo nada guardado sobre vos. Decime \"recordá que...\" y lo guardo.";
-    return "Esto es lo que sé de vos:\n" + snap.docs.map(d => "• " + d.data().texto).join("\n");
-  }
-  // "olvidá todo" -> borra los recuerdos
-  if (/olvid[aá] todo|borr[aá] (mi memoria|mis recuerdos)/.test(p)) {
-    const snap = await getDocs(carpeta("recuerdos"));
-    for (const d of snap.docs) await deleteDoc(d.ref);
-    return "Listo, borré todos tus recuerdos.";
-  }
-  return null;
-}
-
-// ================= PANTALLA =================
-const chat = document.getElementById("chat");
-function mostrar(texto, quien, origen) {
+// =====================================================================
+// CHAT EN PANTALLA
+// =====================================================================
+const vistaChat = $("vistaChat");
+function burbuja(texto, quien, origen, link) {
   const d = document.createElement("div");
   d.className = "msg " + quien;
   d.textContent = texto;
-  d.style.whiteSpace = "pre-wrap";
-  if (origen) {
-    const n = document.createElement("div");
-    n.className = "nivel"; n.textContent = origen; d.appendChild(n);
+  if (link) {
+    const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "\n\nVer en Wikipedia →"; d.appendChild(a);
   }
-  chat.appendChild(d);
-  chat.scrollTop = chat.scrollHeight;
+  if (origen) { const o = document.createElement("div"); o.className = "origen"; o.textContent = origen; d.appendChild(o); }
+  vistaChat.appendChild(d);
+  vistaChat.scrollTop = vistaChat.scrollHeight;
+  return d;
 }
-async function guardarMensaje(texto, quien, origen) {
-  try { await addDoc(carpeta("mensajes"), { texto, quien, origen: origen || "", fecha: Date.now() }); }
-  catch (e) { console.log("No se pudo guardar el mensaje", e); }
+function mostrarEscribiendo() {
+  const d = document.createElement("div"); d.className = "msg ia escribiendo";
+  d.innerHTML = "<span></span><span></span><span></span>";
+  vistaChat.appendChild(d); vistaChat.scrollTop = vistaChat.scrollHeight;
+  $("estado").textContent = "escribiendo...";
+  return d;
+}
+async function guardarMensaje(datos) {
+  try { await guardar("mensajes", { ...datos, fecha: Date.now() }); }
+  catch (e) { console.log("No se pudo guardar el mensaje:", e.message); }
 }
 async function cargarHistorial() {
-  chat.innerHTML = "";
+  vistaChat.innerHTML = "";
   try {
-    const snap = await getDocs(query(carpeta("mensajes"), orderBy("fecha", "desc"), limit(30)));
+    const snap = await getDocs(query(carpeta("mensajes"), orderBy("fecha", "desc"), limit(40)));
     const msgs = snap.docs.map(d => d.data()).reverse();
-    if (msgs.length === 0) {
-      mostrar("¡Hola! Soy Iara. Probá: \"cuánto es 12 por 7\", \"clima en Ushuaia\", \"cuándo voló el Airbus A380\" o \"recordá que me gustan los aviones\".", "ia");
-    }
-    msgs.forEach(m => mostrar(m.texto, m.quien, m.origen));
-  } catch (e) {
-    mostrar("No pude cargar tu historial: " + e.message, "ia");
-  }
+    msgs.forEach(m => burbuja(m.texto, m.quien, m.origen, m.link));
+    const saludo = msgs.length === 0
+      ? conNombre("¡Hola{n}! Soy Iara 👋 Podés preguntarme cuentas, el clima, cosas para buscar en Wikipedia, o simplemente charlar. ¡Tocá una sugerencia para empezar!")
+      : conNombre(azar(["¡Hola de nuevo{n}! 😊", "¡Volviste{n}! ¿Seguimos?", "¡Qué bueno verte otra vez{n}!"]));
+    burbuja(saludo, "ia");
+  } catch (e) { burbuja("No pude cargar tu historial: " + e.message, "ia"); }
 }
 
-document.getElementById("form").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const input = document.getElementById("pregunta");
-  const q = input.value.trim();
-  if (!q) return;
-  input.value = "";
-  mostrar(q, "yo");
-  guardarMensaje(q, "yo");
+let ocupada = false;
+async function enviar(q) {
+  q = q.trim();
+  if (!q || ocupada) return;
+  ocupada = true;
+  sonido.enviar();
+  burbuja(q, "yo");
+  guardarMensaje({ texto: q, quien: "yo" });
+  const puntos = mostrarEscribiendo();
   try {
-    const p = q.toLowerCase().trim();
-    const rm = await memoria(p, q);
-    const r = rm ? { texto: rm, origen: "🧠 tu memoria (Firebase)" } : await responder(q);
-    mostrar(r.texto, "ia", r.origen);
-    guardarMensaje(r.texto, "ia", r.origen);
+    const [r] = await Promise.all([responder(q), esperar(500 + Math.random() * 500)]);  // pausa "humana"
+    puntos.remove();
+    burbuja(r.texto, "ia", r.origen, r.link);
+    sonido.recibir();
+    hablar(r.texto);
+    guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link ? { link: r.link } : {}) });
   } catch (e) {
-    mostrar("Hubo un error: " + e.message, "ia");
+    puntos.remove();
+    sonido.error();
+    burbuja("Uy, algo falló 😵 ¿Tenés internet? (" + e.message + ")", "ia");
   }
-});
-document.getElementById("borrar").addEventListener("click", () => {
-  try { localStorage.removeItem("cache_ia"); } catch (e) {}
-  mostrar("Caché borrada.", "ia");
-});
+  $("estado").textContent = "● en línea";
+  ocupada = false;
+}
+$("form").addEventListener("submit", (ev) => { ev.preventDefault(); const i = $("pregunta"); enviar(i.value); i.value = ""; });
+document.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => enviar(ch.textContent)));
 
-// ================= CUENTAS =================
+// =====================================================================
+// PESTAÑAS
+// =====================================================================
+function mostrarTab(cual) {
+  const chat = cual === "chat";
+  $("vistaChat").classList.toggle("oculto", !chat);
+  $("sugerencias").classList.toggle("oculto", !chat);
+  $("form").classList.toggle("oculto", !chat);
+  $("vistaConfig").classList.toggle("oculto", chat);
+  $("tabChat").classList.toggle("activa", chat);
+  $("tabConfig").classList.toggle("activa", !chat);
+  if (!chat) actualizarUso();
+}
+$("tabChat").onclick = () => mostrarTab("chat");
+$("tabConfig").onclick = () => mostrarTab("config");
+
+// =====================================================================
+// CONFIGURACIÓN
+// =====================================================================
+$("optVoz").checked = pref("voz", true);
+$("optSonidos").checked = pref("sonidos", true);
+$("optVelocidad").value = pref("velocidad", 1.05);
+$("optVoz").onchange = (e) => { guardarPref("voz", e.target.checked); if (!e.target.checked && "speechSynthesis" in window) speechSynthesis.cancel(); };
+$("optSonidos").onchange = (e) => guardarPref("sonidos", e.target.checked);
+$("optVelocidad").onchange = (e) => guardarPref("velocidad", parseFloat(e.target.value));
+$("optVozNombre").onchange = (e) => guardarPref("vozNombre", e.target.value);
+$("probarVoz").onclick = () => hablar(conNombre("¡Hola{n}! Así suena mi voz. ¿Te gusta?"), true);
+
+$("guardarApodo").onclick = async () => {
+  perfil.apodo = $("apodo").value.trim().slice(0, 30);
+  await setDoc(docPerfil(), { apodo: perfil.apodo }, { merge: true });
+  aviso(perfil.apodo ? "¡Listo! Te voy a llamar " + perfil.apodo : "Apodo borrado");
+};
+$("agregarRecuerdo").onclick = async () => {
+  try { if (await agregarRecuerdo($("nuevoRecuerdo").value)) { $("nuevoRecuerdo").value = ""; aviso("Recuerdo guardado 🧠"); } }
+  catch (e) { aviso(e.message === "LLENO" ? "Memoria llena (5 MB)" : "Error: " + e.message); }
+};
+$("recalcular").onclick = async () => { $("textoUso").textContent = "Calculando..."; await recalcularUso(); aviso("Uso recalculado"); };
+$("borrarHistorial").onclick = async () => {
+  $("borrarHistorial").textContent = "Borrando...";
+  const snap = await getDocs(carpeta("mensajes"));
+  let liberado = 0;
+  for (const d of snap.docs) { liberado += d.data().bytes || 0; await deleteDoc(d.ref); }
+  await sumarBytes(-liberado);
+  $("borrarHistorial").textContent = "Borrar historial de chat";
+  vistaChat.innerHTML = ""; burbuja("Historial borrado. ¡Empezamos de cero! 😊", "ia");
+  aviso("Historial borrado");
+};
+$("borrarCache").onclick = () => { try { localStorage.removeItem("cache_ia"); } catch (e) {} aviso("Caché borrada"); };
+$("salir").onclick = () => signOut(auth);
+
+// =====================================================================
+// INICIO, LOGIN Y CUENTAS
+// =====================================================================
+let authListo;
+const authPromesa = new Promise(r => authListo = r);
+let entro = false;   // ya pasó la pantalla de inicio
+
+$("btnComenzar").onclick = async () => {
+  sonido.inicio();
+  // En el celu, la voz necesita un primer toque para "despertarse"
+  if ("speechSynthesis" in window) { speechSynthesis.getVoices(); }
+  await authPromesa;
+  $("splash").style.opacity = 0;
+  setTimeout(() => $("splash").classList.add("oculto"), 500);
+  entro = true;
+  mostrarPantalla();
+};
+
+function mostrarPantalla() {
+  if (!entro) return;
+  $("login").classList.toggle("oculto", !!usuario);
+  $("app").classList.toggle("oculto", !usuario);
+}
+
 const ERRORES = {
   "auth/invalid-email": "El email no es válido.",
   "auth/invalid-credential": "Email o contraseña incorrectos.",
@@ -267,35 +779,39 @@ const ERRORES = {
   "auth/user-not-found": "No existe una cuenta con ese email.",
   "auth/email-already-in-use": "Ya existe una cuenta con ese email. Tocá \"Entrar\".",
   "auth/weak-password": "La contraseña tiene que tener al menos 6 caracteres.",
-  "auth/unauthorized-domain": "Falta autorizar este dominio en Firebase (Authentication → Settings → Authorized domains).",
-  "auth/too-many-requests": "Demasiados intentos. Esperá un rato y probá de nuevo."
+  "auth/missing-password": "Escribí una contraseña.",
+  "auth/unauthorized-domain": "Falta autorizar este dominio en Firebase (Authentication → Configuración → Dominios autorizados).",
+  "auth/too-many-requests": "Demasiados intentos. Esperá un rato y probá de nuevo.",
+  "auth/network-request-failed": "No hay conexión a internet."
 };
-function errorLogin(e) {
-  document.getElementById("errorLogin").textContent = ERRORES[e.code] || ("Error: " + e.message);
-}
-function datosLogin() {
-  return [document.getElementById("email").value.trim(), document.getElementById("clave").value];
-}
-document.getElementById("btnEntrar").addEventListener("click", async () => {
-  const [email, clave] = datosLogin();
-  try { await signInWithEmailAndPassword(auth, email, clave); } catch (e) { errorLogin(e); }
-});
-document.getElementById("btnCrear").addEventListener("click", async () => {
-  const [email, clave] = datosLogin();
-  try { await createUserWithEmailAndPassword(auth, email, clave); } catch (e) { errorLogin(e); }
-});
-document.getElementById("salir").addEventListener("click", (ev) => { ev.preventDefault(); signOut(auth); });
+function errorLogin(e) { sonido.error(); $("errorLogin").textContent = ERRORES[e.code] || ("Error: " + e.message); }
+const datosLogin = () => [$("email").value.trim(), $("clave").value];
+$("btnEntrar").onclick = async () => { const [e, c] = datosLogin(); try { await signInWithEmailAndPassword(auth, e, c); } catch (err) { errorLogin(err); } };
+$("btnCrear").onclick = async () => { const [e, c] = datosLogin(); try { await createUserWithEmailAndPassword(auth, e, c); } catch (err) { errorLogin(err); } };
+$("clave").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnEntrar").click(); });
 
-// Cuando alguien entra o sale, cambia la pantalla
-onAuthStateChanged(auth, (user) => {
-  usuarioActual = user;
-  document.getElementById("login").style.display = user ? "none" : "block";
-  document.getElementById("app").style.display = user ? "block" : "none";
+onAuthStateChanged(auth, async (user) => {
+  usuario = user;
+  authListo();
   if (user) {
-    document.getElementById("usuario").textContent = user.email;
-    document.getElementById("errorLogin").textContent = "";
-    cargarHistorial();
+    $("errorLogin").textContent = "";
+    $("usuarioEmail").textContent = user.email;
+    try {
+      await cargarPerfil();
+      $("apodo").value = perfil.apodo || "";
+      actualizarUso();
+      await cargarRecuerdos();
+    } catch (e) {
+      aviso("Error con la base de datos: " + e.message);
+    }
+    cargarVoces();
+    mostrarTab("chat");
+    await cargarHistorial();
+  } else {
+    perfil = { apodo: "", bytes: 0 }; recuerdos = [];
+    vistaChat.innerHTML = "";
   }
+  mostrarPantalla();
 });
 </script>
 </body>
