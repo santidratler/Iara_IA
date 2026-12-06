@@ -1318,9 +1318,12 @@ function variantes(palabra) {
   return [...new Set([raiz(palabra), ...base])];
 }
 const PREGUNTA_COMPLEJA = /\b(mas|menos|mayor|menor|primer[oa]?|ultim[oa]|cuant[oa]s?|cual(es)?|record|mejor|peor|unico|unica)\b/;
+const PREGUNTA_ESPECIFICA = /\b(como|por que|para que|cuando|donde|cuant[oa]s?|cual(es)?|mas|menos|mayor|menor|primer[oa]?|ultim[oa]|record|mejor|peor)\b/;
 
-async function leerWikipedia(pregunta, idioma = "es") {
+async function leerWikipedia(pregunta, idioma = "es", original = pregunta) {
   const base = `https://${idioma}.wikipedia.org`;
+  const po = sinTildes(original.toLowerCase());
+  const explicar = /\b(como|por que|para que|porque)\b/.test(po);           // "cómo se forma..." necesita más de una oración
   const claves = palabrasClave(pregunta).filter(w => !["mas", "menos", "muy", "fue", "es", "son", "hay", "historia", "mundo", "todos", "tiempos", "cuanto", "cuantos", "cuanta", "cuantas", "cual", "cuales"].includes(w));
   if (claves.length === 0) return null;
   const busq = await (await fetch(`${base}/w/api.php?action=query&list=search&format=json&origin=*&srlimit=5&srsearch=` + encodeURIComponent(pregunta))).json();
@@ -1328,34 +1331,56 @@ async function leerWikipedia(pregunta, idioma = "es") {
   if (!titulos.length) return null;
   const textos = await Promise.all(titulos.map(async (t) => {
     try {
-      const r = await (await fetch(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles=` + encodeURIComponent(t))).json();
+      const r = await (await fetch(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&origin=*&titles=` + encodeURIComponent(t))).json();
       const pag = Object.values((r.query && r.query.pages) || {})[0];
       return { titulo: t, texto: (pag && pag.extract) || "" };
     } catch (e) { return { titulo: t, texto: "" }; }
   }));
-  const superlativo = (sinTildes(pregunta.toLowerCase()).match(/\b(mas|menos) (\w+)/) || [])[2];
+  const superlativo = (po.match(/\b(mas|menos) (\w+)/) || [])[2];
+  const SECCIONES_INUTILES = /^(referencias|notas|enlaces externos|vease tambien|bibliografia|fuentes|galeria|lectura adicional)/;
   let mejor = null;
   textos.forEach(({ titulo, texto }, posicion) => {
-    const oraciones = texto.replace(/\n+/g, " ").split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡0-9])/);
-    for (const o of oraciones) {
-      if (o.length < 20 || o.length > 450) continue;
-      const n = sinTildes(o.toLowerCase());
-      const conTitulo = sinTildes((titulo + " " + o).toLowerCase());   // el tema del artículo cuenta aunque la oración no lo nombre
-      let encontradas = 0;
-      for (const c of claves) if (variantes(c).some(v => conTitulo.includes(v))) encontradas++;
-      const cobertura = encontradas / claves.length;
-      if (cobertura < 0.6) continue;
-      let puntos = cobertura * 10 - posicion * 0.5;   // los primeros resultados de búsqueda valen un poco más
-      if (superlativo && variantes(superlativo).some(v => new RegExp("\\b(mas|menos)( \\w+)? " + v).test(n))) puntos += 6;   // "más vendido" / "más entregas"
-      const anios = (o.match(/\b(19|20)\d{2}\b/g) || []).map(Number);
-      if (superlativo && anios.some(a => a >= new Date().getFullYear() - 3)) puntos += 2;   // récords: preferir lo reciente
-      if (superlativo && /\b(supero|se convirtio|actualmente|hoy en dia|desde entonces)\b/.test(n)) puntos += 2;
-      const enTitulo = claves.filter(c => sinTildes(titulo.toLowerCase()).includes(c)).length;
-      if (enTitulo >= 1 && enTitulo >= claves.length / 3) puntos += 3;                   // el artículo es justo del tema preguntado
-      if (/\b(mas|mayor|menor|record|primer)\b/.test(n) && PREGUNTA_COMPLEJA.test(sinTildes(pregunta.toLowerCase()))) puntos += 1;
-      if (/\d/.test(o) && /\b(cuant|cuando|ano|fecha)/.test(sinTildes(pregunta.toLowerCase()))) puntos += 2;
-      if (!mejor || puntos > mejor.puntos) mejor = { puntos, oracion: o.trim(), titulo };
+    const tituloN = sinTildes(titulo.toLowerCase());
+    // "Palabras foco": lo que se pregunta además del tema (en "cómo se forma un agujero negro" -> "forma")
+    const foco = claves.filter(c => !tituloN.includes(raiz(c)));
+    let seccion = "";
+    const parrafos = [];
+    for (const linea of texto.split("\n")) {
+      const h = linea.match(/^=+\s*(.+?)\s*=+$/);
+      if (h) { seccion = sinTildes(h[1].toLowerCase()); continue; }
+      if (linea.trim() && !SECCIONES_INUTILES.test(seccion)) parrafos.push({ seccion, texto: linea.trim() });
     }
+    parrafos.forEach(({ seccion, texto: parrafo }) => {
+      const oraciones = parrafo.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡0-9])/);
+      oraciones.forEach((o, idx) => {
+        if (o.length < 20 || o.length > 450) return;
+        const n = sinTildes(o.toLowerCase());
+        const conTitulo = tituloN + " " + n;   // el tema del artículo cuenta aunque la oración no lo nombre
+        let encontradas = 0;
+        for (const c of claves) if (variantes(c).some(v => conTitulo.includes(v))) encontradas++;
+        const cobertura = encontradas / claves.length;
+        if (cobertura < 0.6) return;
+        const focoEnOracion = foco.filter(c => variantes(c).some(v => n.includes(v))).length;
+        const focoEnSeccion = foco.filter(c => variantes(c).some(v => seccion.includes(v))).length;
+        if (foco.length && !focoEnOracion && !focoEnSeccion) return;   // tiene que hablar de lo que se preguntó
+        let puntos = cobertura * 10 - posicion * 0.5 + focoEnOracion * 3 + focoEnSeccion * 4;
+        if (!seccion && foco.length) puntos -= 2;   // la introducción suele ser la definición general
+        if (superlativo && variantes(superlativo).some(v => new RegExp("\\b(mas|menos)( \\w+)? " + v).test(n))) puntos += 6;
+        const anios = (o.match(/\b(19|20)\d{2}\b/g) || []).map(Number);
+        if (superlativo && anios.some(a => a >= new Date().getFullYear() - 3)) puntos += 2;
+        if (superlativo && /\b(supero|se convirtio|actualmente|hoy en dia|desde entonces)\b/.test(n)) puntos += 2;
+        const enTitulo = claves.filter(c => tituloN.includes(c)).length;
+        if (enTitulo >= 1 && enTitulo >= claves.length / 3) puntos += 3;
+        if (/\d/.test(o) && /\b(cuant|cuando|ano|fecha)/.test(po)) puntos += 2;
+        if (!mejor || puntos > mejor.puntos) {
+          let respuesta = o.trim();
+          if (explicar) {   // para "cómo" y "por qué": sumar las oraciones que siguen en el mismo párrafo
+            for (let k = idx + 1; k < oraciones.length && respuesta.length < 550; k++) respuesta += " " + oraciones[k].trim();
+          }
+          mejor = { puntos, oracion: respuesta, titulo };
+        }
+      });
+    });
   });
   if (!mejor || mejor.puntos < 6) return null;
   return { extracto: mejor.oracion, titulo: mejor.titulo, link: `${base}/wiki/` + encodeURIComponent(mejor.titulo.replace(/ /g, "_")) };
@@ -1515,7 +1540,7 @@ async function wikipedia(p) {
   const pideYT = PALABRAS_YT.test(sinTildes(p)); PALABRAS_YT.lastIndex = 0;
   const tema = sacarTema(p);
   if (!tema) return { texto: "No entendí bien la pregunta 😅 ¿Me la decís de otra forma?", origen: "💬 Iara" };
-  const clave = "buscar:" + tema;
+  const clave = "buscar:" + sinTildes(p.toLowerCase()).replace(/[^a-z0-9ñ ]/g, "").replace(/\s+/g, " ").trim();
   const guardado = buscarEnCache(clave);
   if (guardado) return { ...guardado, origen: "💾 caché · " + (guardado.fuente || "") };
 
@@ -1545,12 +1570,14 @@ async function wikipedia(p) {
       (PREGUNTA_COMPLEJA.test(sinTildes(p)) ? "\n\n📅 Si es un récord o algo que cambia seguido, puede que ya esté desactualizado." : ""),
     link: r.link, linkTexto: "Ver «" + r.titulo + "» en Wikipedia →", fuente: "Wikipedia (artículo)" }, TTL_WIKI);
   // Preguntas como "¿cuál fue el avión más vendido?": la respuesta está ADENTRO de un artículo
-  if (PREGUNTA_COMPLEJA.test(sinTildes(p))) { const r = await probar(() => leerWikipedia(temaWiki)); if (r) return desdeArticulo(r); }
+  const especifica = PREGUNTA_ESPECIFICA.test(pn) && !/^(que es|que son|quien es|quien fue|quienes son)\b/.test(pn);
+  // "¿Cómo se forma...?", "¿cuál fue el más...?": la respuesta está ADENTRO del artículo, no en el resumen
+  if (especifica) { const r = await probar(() => leerWikipedia(temaWiki, "es", p)); if (r) return desdeArticulo(r); }
   const es = await probar(() => buscarWiki(temaWiki, "es"));
-  if (es) return guardarYDevolver({ texto: azar(["¡Buena pregunta! Mirá lo que encontré:\n\n", "Esto es lo que sé:\n\n", "Busqué y encontré esto 📚\n\n", ""]) + es.extracto,
+  if (es) return guardarYDevolver({ texto: (especifica ? "No encontré la respuesta exacta, pero esto es lo que sé del tema:\n\n" : azar(["¡Buena pregunta! Mirá lo que encontré:\n\n", "Esto es lo que sé:\n\n", "Busqué y encontré esto 📚\n\n", ""])) + es.extracto,
     link: es.link, linkTexto: "Ver en Wikipedia →", fuente: "Wikipedia" }, TTL_WIKI);
 
-  if (!PREGUNTA_COMPLEJA.test(sinTildes(p))) { const r = await probar(() => leerWikipedia(temaWiki)); if (r) return desdeArticulo(r); }
+  if (!especifica) { const r = await probar(() => leerWikipedia(temaWiki, "es", p)); if (r) return desdeArticulo(r); }
   const en = await probar(() => buscarWiki(temaWiki, "en"));
   if (en) return guardarYDevolver({ texto: "No lo encontré en español, pero Wikipedia en inglés dice esto 🇬🇧\n\n" + en.extracto,
     link: en.link, linkTexto: "Ver en Wikipedia (inglés) →", fuente: "Wikipedia en inglés" }, TTL_WIKI);
