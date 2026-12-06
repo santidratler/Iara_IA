@@ -175,6 +175,15 @@
   .msg.ia a { color: var(--acento); text-decoration: none; font-weight: 500; }
   .acciones { display: flex; align-items: center; gap: 2px; margin-top: 6px; }
   .acciones .icono { width: 30px; height: 30px; } .acciones svg.i { width: 15px; height: 15px; }
+  .comparar { border: 1px solid color-mix(in srgb, var(--acento) 45%, var(--borde)); border-radius: 16px; padding: 14px; background: color-mix(in srgb, var(--acento) 6%, var(--panel)); }
+  .comparar .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 8px; }
+  .comparar .opcion { text-align: left; border: 1px solid var(--borde); background: var(--panel2); border-radius: 12px; padding: 12px 14px; line-height: 1.5;
+    white-space: pre-wrap; transition: border-color .15s, transform .15s, box-shadow .15s; display: flex; flex-direction: column; gap: 6px; }
+  .comparar .opcion:hover { border-color: var(--acento); transform: translateY(-2px); box-shadow: 0 6px 20px color-mix(in srgb, var(--acento) 20%, transparent); }
+  .comparar .opcion .mono { color: var(--acento); }
+  .comparar .saltar { background: none; border: 0; color: var(--tenue); font-size: 12.5px; padding: 4px 0; }
+  @media (max-width: 600px) { .comparar .opciones { grid-template-columns: 1fr; } }
+  .acciones .icono.votado { color: var(--acento); background: color-mix(in srgb, var(--acento) 15%, transparent); }
   .acciones .mono { color: var(--tenue); margin-left: 6px; font-size: 11px; }
   .escribiendo span { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--acento); animation: punto 1s infinite; }
   .escribiendo span:nth-child(2) { animation-delay: .15s; } .escribiendo span:nth-child(3) { animation-delay: .3s; }
@@ -264,6 +273,8 @@
   <symbol id="i-imagen" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
   <symbol id="i-salir" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-arriba" viewBox="0 0 24 24"><path d="M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/></symbol>
+  <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M17 14V2M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
 </svg>
 
@@ -292,6 +303,7 @@
       <button id="btnEntrar" class="btn" style="margin-top:4px">Entrar</button>
       <button id="btnCrear" class="btn sec">Crear cuenta</button>
       <div id="errorLogin"></div>
+      <div class="tenue" style="line-height:1.5">Tus chats y recuerdos son privados. Iara aprende de forma anónima de los 👍 y 👎 para mejorar sus respuestas.</div>
     </div>
   </div>
 </div>
@@ -507,7 +519,20 @@ const MAX_CACHE = 500;
 let usuario = null;
 let perfil = { apodo: "", bytes: 0 };
 const $ = (id) => document.getElementById(id);
-const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
+// ---------- NÚCLEO DE IARA (lo que aprendió de todos, lo arma el robot de GitHub) ----------
+let NUCLEO = { favoritos: [], evitar: [], respuestas: {} };
+fetch("nucleo.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(n => { if (n) NUCLEO = { ...NUCLEO, ...n }; }).catch(() => {});
+const sinNombre = (t) => (perfil && perfil.apodo) ? t.split(", " + perfil.apodo).join("{n}").split(perfil.apodo).join("{n}") : t;
+// Elige al azar, pero usa más las respuestas que gustaron y evita las que no
+let ultimasOpciones = null;   // las variantes que tuvo Iara para la última respuesta
+function azar(lista) {
+  ultimasOpciones = lista;
+  const ok = lista.filter(t => typeof t !== "string" || !NUCLEO.evitar.includes(sinNombre(t)));
+  const opciones = ok.length ? ok : lista;
+  const favs = opciones.filter(t => typeof t === "string" && NUCLEO.favoritos.includes(sinNombre(t)));
+  if (favs.length && Math.random() < 0.6) return favs[Math.floor(Math.random() * favs.length)];
+  return opciones[Math.floor(Math.random() * opciones.length)];
+}
 const esperar = (ms) => new Promise(r => setTimeout(r, ms));
 const sinTildes = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "");
 const icono = (nombre, extra = "") => `<svg class="i" ${extra}><use href="#i-${nombre}"/></svg>`;
@@ -921,6 +946,18 @@ function charla(p) {
   const t = sinTildes(p).replace(/[¿?¡!.,]/g, "").trim();
   const hora = new Date().getHours();
 
+  // Preguntas sobre Iara
+  if (/quien te (creo|hizo|programo|invento|desarrollo|armo)|tu (creador|programador|papa)|quien es tu (creador|programador)|quien te dio vida/.test(t))
+    return azar(["¡Me creó Santi! 😄 Él me programó desde cero, con mucha paciencia.", "Me hizo Santi. Es mi programador, y le encantan los aviones ✈️", "¡Santi! Él me armó y me va enseñando cosas nuevas cada semana."]);
+  if (/sos (humana|una persona|real|de verdad|un robot|una ia|una inteligencia)|sos humano|eres humana/.test(t))
+    return "Soy una IA, no una persona 🤖 Pero me programaron para charlar de forma natural, y aprendo un poquito cada semana.";
+  if (/cuantos anos tenes|cuando naciste|que edad tenes|tu edad/.test(t))
+    return "Nací en diciembre de 2026, ¡así que soy re nueva! 🍼 Pero aprendo rápido.";
+  if (/donde vivis|donde estas|de donde sos/.test(t))
+    return "Vivo en internet 🌐: mi página está en GitHub y mi memoria en Firebase. ¡Y ahora estoy en tu pantalla!";
+  if (/que te gusta|te gusta (hacer|algo)|tus gustos|tu (comida|color|cosa) favorit/.test(t))
+    return azar(["Me encanta aprender cosas nuevas y charlar. ¡Y los aviones! Santi me contagió ✈️", "Me gusta responder preguntas raras. Probá preguntarme algo difícil 😄"]);
+
   // Saludos (solo si el mensaje es básicamente un saludo)
   if (/^(hola|holi|holaa+|buenas|hey|que tal|buen dia|buenos dias|buenas tardes|buenas noches)( iara)?$/.test(t)) {
     const momento = hora < 12 ? "¡Buen día" : hora < 20 ? "¡Buenas tardes" : "¡Buenas noches";
@@ -934,6 +971,8 @@ function charla(p) {
     return azar(["¡Muy bien, gracias por preguntar! Con ganas de charlar. ¿Y vos cómo estás?",
                  "¡De diez! Bueno, soy una IA, pero me gusta pensar que estoy de buen humor 😄 ¿Y vos?",
                  "Todo tranqui por acá. ¿Vos qué tal?"]);
+  if (/^(bien|muy bien|re bien|todo bien|genial|joya|barbaro|excelente|de diez) y (vos|tu)$/.test(t))
+    return azar(["¡Me alegro! Yo también, con muchas ganas de charlar 😊 ¿En qué te ayudo?", "¡Qué bueno! Yo de diez, gracias por preguntar 💜 ¿Qué hacemos?"]);
   if (/^(bien|muy bien|re bien|todo bien|genial|joya|barbaro|excelente|de diez)( y vos)?$/.test(t))
     return azar(["¡Me alegro mucho! 😊 ¿Querés que te cuente algo interesante?", "¡Buenísimo! ¿En qué te puedo ayudar?"]);
   if (/estoy (triste|mal|bajoneado|cansado|enojado)|me siento mal|tuve un mal dia/.test(t))
@@ -1231,6 +1270,7 @@ async function wikipedia(p) {
 
   if (!pideYT) { const r = await intentarYT(); if (r) return r; }
 
+  anotarSinRespuesta(tema);
   return { texto: azar([`Busqué "${tema}" en Wikipedia${YOUTUBE_KEY.startsWith("PEGAR") ? "" : " y en YouTube"}, pero no encontré nada 😕 Prefiero decirte que no sé antes que inventar. ¿Probamos con otras palabras?`,
                         `Mmm, no encontré información sobre "${tema}" 🤔 Si es un youtuber, probá escribiendo "youtuber ${tema}".`]),
            origen: "🔎 búsqueda" };
@@ -1239,12 +1279,65 @@ async function wikipedia(p) {
 // =====================================================================
 // EL CEREBRO: decide qué hacer con cada mensaje
 // =====================================================================
+const claveFrase = (t) => sinTildes(t.toLowerCase()).replace(/[^a-z0-9ñ ]/g, "").replace(/\s+/g, " ").trim();
+
+// ---------- Entender mensajes con varias partes ----------
+// "bien, una pregunta: ¿vos sabés quién te creó?" -> reacción "bien" + pregunta "¿vos sabés quién te creó?"
+const RELLENO = /^(una pregunta|otra pregunta|te pregunto algo|te hago una pregunta|pregunta|che|oye|mira|escucha|iara|ok|okey|dale|bueno|listo|ah|aja|jaja+|jeje+|y vos|y tu|vos|sabes que)$/;
+const REACCION_BIEN = /^(bien|muy bien|re bien|todo bien|genial|joya|barbaro|excelente|de diez|todo tranqui|tranqui)( y vos)?$/;
+const REACCION_MAL = /^(mal|mas o menos|maso|medio mal|no muy bien|cansado|cansada)$/;
+const SALUDO = /^(hola|holi|holaa+|buenas|hey|buen dia|buenos dias|buenas tardes|buenas noches)( iara)?$/;
+function partirMensaje(original) {
+  const partes = original.split(/[;:!?¿¡]+|\.(?=\s|$)|,(?=\s*\D)|\s+y\s+(?=(vos|una pregunta|otra cosa|ademas)\b)/).filter(x => x && x.trim()).map(x => x.trim());
+  if (partes.length < 2) return null;
+  let prefijo = "";
+  const utiles = [];
+  for (const parte of partes) {
+    const n = claveFrase(parte);
+    if (!n) continue;
+    if (REACCION_BIEN.test(n)) { prefijo = prefijo || azar(["¡Me alegro! ", "¡Qué bueno! ", "¡Bien ahí! "]); continue; }
+    if (REACCION_MAL.test(n)) { prefijo = prefijo || "Uh, espero que mejore tu día 💜 "; continue; }
+    if (SALUDO.test(n)) { prefijo = prefijo || conNombre("¡Hola{n}! "); continue; }
+    if (RELLENO.test(n)) continue;
+    utiles.push(parte);
+  }
+  if (!utiles.length) return null;   // era todo relleno: que lo responda la charla normal
+  return { principal: utiles.join(", "), prefijo };
+}
+// Busca en las respuestas del núcleo, aunque la pregunta esté escrita un poco distinto
+function buscarEnNucleo(texto) {
+  const r = NUCLEO.respuestas || {};
+  let k = claveFrase(texto).replace(/^(iara )?(vos )?(sabes|me decis|decime|me podes decir|contame) (que |si )?/, "").trim();
+  if (r[k]) return r[k];
+  const frase = " " + k + " ";
+  const clave = Object.keys(r).filter(c => c.split(" ").length >= 2 && frase.includes(" " + c + " ")).sort((a, b) => b.length - a.length)[0];
+  return clave ? r[clave] : null;
+}
+// ¿La pregunta es sobre Iara misma? (no tiene sentido buscarla en Wikipedia)
+const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|vida|familia|color|comida)|tus|te (gusta|gustan|llamas|creo|hizo|sentis|duele|aburris)|naciste|te sientes)\b/;
+
 async function responder(original) {
+  const partido = partirMensaje(original);
+  if (partido) {
+    const r = await responderUno(partido.principal);
+    return { ...r, texto: partido.prefijo + r.texto };
+  }
+  return responderUno(original);
+}
+
+async function responderUno(original) {
   const p = original.toLowerCase().trim();
+  const delNucleo = buscarEnNucleo(original);
+  if (delNucleo) return { texto: delNucleo, origen: "🧠 núcleo de Iara" };
   const m = await memoria(original);  if (m) return { texto: m, origen: "🧠 tu memoria" };
   const c = charla(p);                if (c) return { texto: c, origen: "💬 Iara" };
   const k = calculadora(p);           if (k) return { texto: k, origen: "⚡ calculado en tu teléfono" };
   const w = await clima(p);           if (w) return w;
+  if (SOBRE_IARA.test(sinTildes(p))) {
+    anotarSinRespuesta(p);   // Santi la ve en "pendientes" y le puede agregar respuesta
+    return { texto: azar(["Mmm, esa pregunta sobre mí todavía no sé cómo responderla 🤔 Pero ya la anoté para aprenderla.",
+                          "¡Buena pregunta! Todavía no lo sé, pero la guardé para que Santi me la enseñe 🧠"]), origen: "💬 Iara" };
+  }
   return await wikipedia(p);
 }
 
@@ -1339,6 +1432,76 @@ $("btnNuevo").onclick = nuevoChat;
 $("btnNuevoBarra").onclick = nuevoChat;
 
 // =====================================================================
+// APRENDIZAJE ANÓNIMO (votos y preguntas sin respuesta; sin nombres ni chats)
+// =====================================================================
+const resumen = (t) => { let h = 5381; for (const c of t) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
+async function votar(texto, origen, valor, boton, otro) {
+  if (boton.classList.contains("votado")) return;
+  boton.classList.add("votado"); otro.classList.remove("votado");
+  const esCharla = (origen || "").includes("Iara") && !(origen || "").includes("núcleo");
+  const tipo = (origen || "otro").replace(/[^\p{L} ]/gu, "").trim().slice(0, 40) || "otro";
+  // De las charlas se guarda el texto (es de Iara, no tuyo). De lo demás, solo el tipo de respuesta.
+  const datos = { tipo, positivos: increment(valor > 0 ? 1 : 0), negativos: increment(valor < 0 ? 1 : 0) };
+  if (esCharla) datos.texto = sinNombre(texto).slice(0, 300);
+  const id = esCharla ? "c_" + resumen(sinNombre(texto)) : "t_" + resumen(tipo);
+  try { await setDoc(doc(db, "aprendizaje", "datos", "votos", id), datos, { merge: true }); aviso(valor > 0 ? "¡Gracias! Voy a hacerlo más así 😊" : "Gracias, voy a mejorar eso"); }
+  catch (e) { console.log("voto:", e.message); }
+}
+async function anotarSinRespuesta(tema) {
+  const t = claveFrase(tema).slice(0, 60); if (!t) return;
+  try { await setDoc(doc(db, "aprendizaje", "datos", "sinRespuesta", "s_" + resumen(t)), { tema: t, veces: increment(1) }, { merge: true }); } catch (e) {}
+}
+
+// =====================================================================
+// MODO ENTRENAMIENTO: 2 días por semana, una comparación por día
+// =====================================================================
+const DIAS_ENTRENAMIENTO = [2, 5];   // 0 = domingo, 1 = lunes, 2 = martes ... 5 = viernes
+const hoyTexto = () => new Date().toLocaleDateString("sv");   // ej: 2026-12-08
+const esDiaDeEntrenamiento = () => DIAS_ENTRENAMIENTO.includes(new Date().getDay());
+const yaEntrenoHoy = () => usuario && pref("entreno_" + usuario.uid, "") === hoyTexto();
+
+// Busca una segunda forma de decir lo mismo (prefiere las que ya gustaron en el núcleo)
+function otraVersion(texto, opciones) {
+  if (!opciones) return null;
+  const textos = opciones.filter(o => typeof o === "string" && o.trim().length > 3);
+  const elegida = textos.find(o => texto.includes(o));
+  if (!elegida) return null;
+  const otras = textos.filter(o => o !== elegida);
+  if (!otras.length) return null;
+  const favs = otras.filter(o => NUCLEO.favoritos.includes(sinNombre(o)));
+  const otra = (favs.length ? favs : otras)[Math.floor(Math.random() * (favs.length ? favs : otras).length)];
+  return { elegida, otra, textoB: texto.replace(elegida, otra) };
+}
+function compararRespuestas(textoA, textoB) {
+  return new Promise((listo) => {
+    const d = document.createElement("div"); d.className = "msg ia";
+    d.innerHTML = '<div class="orbe"></div>';
+    const cuerpo = document.createElement("div"); cuerpo.className = "comparar";
+    cuerpo.innerHTML = '<div class="meta">🧪 Día de entrenamiento · Ayudame a mejorar</div><div class="titulo" style="font-size:16px;margin-top:4px">¿Cuál de estas dos respuestas te suena más humana?</div>';
+    const caja = document.createElement("div"); caja.className = "opciones";
+    const orden = Math.random() < 0.5 ? [textoA, textoB] : [textoB, textoA];   // al azar, para no influir
+    orden.forEach((t, i) => {
+      const b = document.createElement("button"); b.className = "opcion";
+      const et = document.createElement("span"); et.className = "mono"; et.textContent = "RESPUESTA " + "AB"[i];
+      const tx = document.createElement("span"); tx.textContent = t;
+      b.append(et, tx);
+      b.onclick = () => { d.remove(); listo({ elegida: t, descartada: orden[1 - i] }); };
+      caja.appendChild(b);
+    });
+    const saltar = document.createElement("button"); saltar.className = "saltar"; saltar.textContent = "Ahora no";
+    saltar.onclick = () => { d.remove(); listo(null); };
+    cuerpo.append(caja, saltar);
+    d.appendChild(cuerpo);
+    $("mensajes").appendChild(d); bajar();
+  });
+}
+async function registrarComparacion(elegida, descartada) {
+  const guardarVoto = (texto, pos, neg) => setDoc(doc(db, "aprendizaje", "datos", "votos", "c_" + resumen(sinNombre(texto))),
+    { texto: sinNombre(texto).slice(0, 300), tipo: "Comparación", positivos: increment(pos), negativos: increment(neg) }, { merge: true });
+  try { await Promise.all([guardarVoto(elegida, 1, 0), guardarVoto(descartada, 0, 1)]); } catch (e) { console.log("comparación:", e.message); }
+}
+
+// =====================================================================
 // MENSAJES EN PANTALLA
 // =====================================================================
 const bajar = () => { const v = $("vistaChat"); v.scrollTop = v.scrollHeight; };
@@ -1357,7 +1520,10 @@ function burbuja(texto, quien, origen, link, fecha, linkTexto) {
     const cop = document.createElement("button"); cop.className = "icono"; cop.title = "Copiar"; cop.innerHTML = icono("copiar");
     cop.onclick = () => navigator.clipboard?.writeText(texto).then(() => aviso("Copiado")).catch(() => {});
     const info = document.createElement("span"); info.className = "mono"; info.textContent = horaCorta(fecha) + (origen ? " · " + origen : "");
-    acc.append(oir, cop, info); cuerpo.appendChild(acc);
+    const si = document.createElement("button"); si.className = "icono"; si.title = "Me gustó"; si.innerHTML = icono("arriba");
+    const no = document.createElement("button"); no.className = "icono"; no.title = "No me gustó"; no.innerHTML = icono("abajo");
+    si.onclick = () => votar(texto, origen, 1, si, no); no.onclick = () => votar(texto, origen, -1, no, si);
+    acc.append(oir, cop, si, no, info); cuerpo.appendChild(acc);
     d.appendChild(cuerpo);
   }
   $("mensajes").appendChild(d); bajar();
@@ -1386,8 +1552,21 @@ async function enviar(q) {
   guardarMensaje({ texto: q, quien: "yo" });
   const puntos = escribiendo();
   try {
+    ultimasOpciones = null;
     const [r] = await Promise.all([responder(q), esperar(450 + Math.random() * 450)]);
     puntos.remove();
+    // ¿Toca entrenar? (martes o viernes, una sola vez por día, solo en respuestas de charla)
+    const variante = (esDiaDeEntrenamiento() && !yaEntrenoHoy() && (r.origen || "").includes("💬")) ? otraVersion(r.texto, ultimasOpciones) : null;
+    if (variante) {
+      sonido.recibir();
+      const eleccion = await compararRespuestas(r.texto, variante.textoB);
+      guardarPref("entreno_" + usuario.uid, hoyTexto());
+      if (eleccion) {
+        r.texto = eleccion.elegida;
+        registrarComparacion(eleccion.elegida, eleccion.descartada);
+        aviso("¡Gracias! Así aprendo a sonar más humana 🧠");
+      }
+    }
     burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto);
     sonido.recibir(); hablar(r.texto);
     await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link ? { link: r.link, linkTexto: r.linkTexto || "" } : {}) });
@@ -1432,7 +1611,7 @@ function actualizarSaludo() {
   $("saludoInicio").innerHTML = "";
   $("saludoInicio").append(document.createTextNode(m + (perfil.apodo ? ", " + perfil.apodo : "") + "."), document.createElement("br"));
   const s = document.createElement("span"); s.className = "degrade"; s.textContent = "¿En qué te ayudo hoy?"; $("saludoInicio").appendChild(s);
-  $("metaInicio").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + " · Clima en vivo · Memoria en la nube";
+  $("metaInicio").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + (esDiaDeEntrenamiento() ? " · 🧪 Hoy es día de entrenamiento" : " · Clima en vivo · Memoria en la nube");
 }
 const ICONO_CLIMA = (c) => c === 0 || c === 1 ? "sol" : c <= 48 ? "nube" : c <= 67 || (c >= 80 && c <= 82) ? "lluvia" : c <= 77 ? "nieve" : "lluvia";
 async function climaInicio() {
