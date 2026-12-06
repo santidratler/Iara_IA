@@ -169,7 +169,8 @@
   .msg { margin: 18px 0; animation: aparecer .3s ease both; line-height: 1.6; font-size: 15.5px; white-space: pre-wrap; word-wrap: break-word; }
   .msg.yo { display: flex; justify-content: flex-end; }
   .msg.yo div { max-width: 80%; background: var(--panel2); border: 1px solid var(--borde); padding: 10px 16px; border-radius: 20px 20px 6px 20px; }
-  .msg.ia { display: grid; grid-template-columns: 30px 1fr; gap: 12px; }
+  .msg.ia { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
+  .msg.ia > div:last-child { min-width: 0; }
   .msg.ia .orbe { width: 26px; height: 26px; margin-top: 2px; animation: none; }
   .msg.ia .nombre { font-family: var(--display); font-weight: 600; font-size: 14px; margin-bottom: 2px; }
   .msg.ia a { color: var(--acento); text-decoration: none; font-weight: 500; }
@@ -190,6 +191,26 @@
   @keyframes punto { 50% { opacity: .3; transform: translateY(-3px); } }
   .pie { max-width: 780px; width: 100%; margin: 0 auto; padding: 0 24px 16px; }
   .pie .tenue { text-align: center; margin-top: 8px; font-size: 11.5px; }
+
+  /* ---------- Modo código ---------- */
+  .modoSel { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--panel); border: 1px solid var(--borde); width: fit-content; }
+  .modoSel button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: var(--suave); padding: 8px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 600; }
+  .modoSel button.activo { background: var(--acento); color: #0b0d12; }
+  .modoSel svg.i { width: 15px; height: 15px; }
+  #chipModo { font-family: var(--mono); font-size: 11px; color: var(--acento); border: 1px solid color-mix(in srgb, var(--acento) 45%, var(--borde)); border-radius: 6px; padding: 3px 7px; flex-shrink: 0; }
+  .codigo { margin: 10px 0; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; background: #07090d; white-space: normal; }
+  .codigoBarra { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 6px 14px; background: var(--panel2); border-bottom: 1px solid var(--borde); }
+  .codigoBarra .mono { color: var(--suave); text-transform: lowercase; }
+  .codigoBotones { display: flex; gap: 6px; }
+  .btnCodigo { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--borde); background: var(--bg); color: var(--texto); border-radius: 8px; padding: 5px 10px; font-size: 12.5px; font-weight: 500; }
+  .btnCodigo:hover { border-color: var(--acento); }
+  .codigo pre { margin: 0; padding: 14px; overflow-x: auto; max-height: 460px; }
+  .codigo code { font-family: var(--mono); font-size: 13px; line-height: 1.55; color: #d6dbe7; white-space: pre; }
+  .carga { border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; background: var(--panel); white-space: normal; }
+  #vistaPrevia { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.6); display: grid; place-items: center; padding: 20px; }
+  #vistaPrevia .ventana { width: min(1000px, 100%); height: min(720px, 100%); background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  #vistaPrevia .barraPrevia { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--borde); }
+  #marcoPrevia { flex: 1; border: 0; background: #fff; width: 100%; }
 
   /* ---------- Memoria / Ajustes ---------- */
   .pagina { max-width: 760px; margin: 0 auto; padding: 8px 28px 40px; }
@@ -275,6 +296,10 @@
   <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-arriba" viewBox="0 0 24 24"><path d="M7 10v12M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/></symbol>
   <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M17 14V2M9 18.1 10 14H4.2a2 2 0 0 1-1.9-2.6l2.3-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.8a2 2 0 0 0-1.8 1.1L12 22a3.1 3.1 0 0 1-3-3.9z"/></symbol>
+  <symbol id="i-codigo" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
 </svg>
 
@@ -320,6 +345,7 @@
     </div>
     <div class="navLat">
       <button class="item nuevo" id="btnNuevo"><svg class="i"><use href="#i-mas"/></svg>Nuevo chat</button>
+      <button class="item" id="btnNuevoCodigo"><svg class="i"><use href="#i-codigo"/></svg>Nuevo chat de código</button>
       <button class="item" data-vista="Inicio"><svg class="i"><use href="#i-casa"/></svg>Inicio</button>
       <button class="item" data-vista="Memoria"><svg class="i"><use href="#i-cerebro"/></svg>Memoria</button>
       <button class="item" data-vista="Ajustes"><svg class="i"><use href="#i-ajustes"/></svg>Ajustes</button>
@@ -339,6 +365,7 @@
     <div class="barra">
       <button class="icono" id="btnMenu" title="Menú"><svg class="i"><use href="#i-menu"/></svg></button>
       <div class="tituloChat" id="tituloBarra">Iara</div>
+      <span id="chipModo" class="oculto">&lt;/&gt; CÓDIGO</span>
       <div class="derecha">
         <button class="icono" id="btnFondo" title="Cambiar fondo"><svg class="i"><use href="#i-imagen"/></svg></button>
         <button class="icono" id="btnSilencio" title="Voz"><svg class="i"><use href="#i-voz"/></svg></button>
@@ -353,14 +380,22 @@
           <div class="meta" id="metaInicio">Asistente personal · Clima en vivo · Memoria en la nube</div>
           <h1 class="display" id="saludoInicio">¿En qué te ayudo hoy?</h1>
           <p class="suave">Preguntame cualquier cosa, hablame con el micrófono o elegí uno de los modos de abajo. Todo queda guardado en tu historial de chats.</p>
+          <div class="modoSel" id="modoSel">
+            <button type="button" data-modo="charla" class="activo"><svg class="i"><use href="#i-chat"/></svg>Charla</button>
+            <button type="button" data-modo="codigo"><svg class="i"><use href="#i-codigo"/></svg>Código</button>
+          </div>
           <form class="compositor inicioCompositor" id="formInicio">
             <input id="preguntaInicio" placeholder="Preguntale algo a Iara..." autocomplete="off">
             <button type="button" class="icono mic" title="Hablar"><svg class="i"><use href="#i-mic"/></svg></button>
             <button class="enviar" title="Enviar"><svg class="i"><use href="#i-enviar"/></svg></button>
           </form>
-          <div class="chips">
+          <div class="chips" id="chipsCharla">
             <button class="chip">¿Quién sos?</button><button class="chip">Contame un chiste</button>
             <button class="chip">¿Cuándo voló el Airbus A380?</button><button class="chip">Dato curioso</button>
+          </div>
+          <div class="chips oculto" id="chipsCodigo">
+            <button class="chip">Un reloj digital en HTML</button><button class="chip">Juego de adivinar un número del 1 al 100</button>
+            <button class="chip">Función en Python que diga si un número es primo</button><button class="chip">Página con un botón que cambie de color</button>
           </div>
         </section>
 
@@ -469,6 +504,18 @@
         </div>
 
         <div class="tarjeta">
+          <div class="cabecera" style="margin:0"><div class="titulo">IA de código</div><span class="mono meta">WEBLLM · GRATIS</span></div>
+          <p class="tenue" style="line-height:1.55">Corre dentro de tu navegador: no se paga nada y lo que escribís no sale de tu dispositivo. La primera vez descarga el modelo y queda guardado. Necesita Chrome o Edge (WebGPU).</p>
+          <select id="optModeloCodigo" class="campo">
+            <option value="auto">Automático (Liviano en celu, Equilibrado en compu)</option>
+            <option value="0.5B">Liviano · ~1 GB · más rápido</option>
+            <option value="1.5B">Equilibrado · ~1,6 GB · recomendado</option>
+            <option value="3B">Potente · ~2,5 GB · solo compus potentes</option>
+          </select>
+          <div class="botones"><button id="borrarModelo" class="btn sec chico"><svg class="i" style="width:15px;height:15px"><use href="#i-basura"/></svg>Borrar modelos descargados</button></div>
+        </div>
+
+        <div class="tarjeta">
           <div class="cabecera" style="margin:0"><div class="titulo">Voz y sonidos</div><span class="mono meta">AUDIO</span></div>
           <div class="fila"><span>Iara habla en voz alta</span><label class="switch"><input type="checkbox" id="optVoz"><span></span></label></div>
           <div class="fila"><span>Efectos de sonido</span><label class="switch"><input type="checkbox" id="optSonidos"><span></span></label></div>
@@ -484,6 +531,13 @@
 </div>
 
 <div id="aviso"></div>
+<div id="vistaPrevia" class="oculto">
+  <div class="ventana">
+    <div class="barraPrevia"><span class="titulo" style="font-size:15px">Vista previa</span>
+      <button class="icono" id="cerrarPrevia" title="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button></div>
+    <iframe id="marcoPrevia" sandbox="allow-scripts allow-modals" title="Vista previa del código"></iframe>
+  </div>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -511,7 +565,7 @@ const db = getFirestore(fbApp);
 // CONFIGURACIÓN GENERAL
 // =====================================================================
 const LIMITE_BYTES = 5 * 1024 * 1024;   // 5 MB por usuario
-const MAX_TEXTO = 3500;
+const MAX_TEXTO = 15000;   // los mensajes con código pueden ser largos
 const TTL_CLIMA = 30 * 60 * 1000;
 const TTL_WIKI  = 30 * 24 * 60 * 60 * 1000;
 const MAX_CACHE = 500;
@@ -776,7 +830,7 @@ function hablar(texto, forzar = false) {
   if (!("speechSynthesis" in window)) return;
   if (!forzar && !pref("voz", true)) return;
   speechSynthesis.cancel();
-  let limpio = texto.replace(/https?:\/\/\S+/g, "").replace(/Fuente:.*$/s, "").replace(/Número completo:.*$/s, "")
+  let limpio = texto.replace(/https?:\/\/\S+/g, "").replace(/```[\s\S]*?(```|$)/g, " ").replace(/Fuente:.*$/s, "").replace(/Número completo:.*$/s, "")
     .replace(/\p{Extended_Pictographic}/gu, "").replace(/[•*_#]/g, "").replace(/×/g, " por ").replace(/÷/g, " dividido ").trim();
   if (limpio.length > 260) { const corte = limpio.slice(0, 260).lastIndexOf(". "); limpio = limpio.slice(0, corte > 80 ? corte + 1 : 260); }
   if (!limpio) return;
@@ -1371,7 +1425,7 @@ function dibujarChats() {
     if (g !== grupo) { grupo = g; const h = document.createElement("div"); h.className = "grupo mono tenue"; h.textContent = g.toUpperCase(); lista.appendChild(h); }
     const fila = document.createElement("div"); fila.className = "chatItem";
     const b = document.createElement("button"); b.className = "item" + (chatActual && chatActual.id === c.id ? " activo" : "");
-    b.innerHTML = icono("chat", 'style="width:15px;height:15px"'); const s = document.createElement("span"); s.textContent = c.titulo || "Chat sin título"; b.appendChild(s);
+    b.innerHTML = icono(c.modo === "codigo" ? "codigo" : "chat", 'style="width:15px;height:15px"'); const s = document.createElement("span"); s.textContent = c.titulo || "Chat sin título"; b.appendChild(s);
     b.onclick = () => abrirChat(c.id);
     const x = document.createElement("button"); x.className = "icono borrarChat"; x.title = "Borrar chat"; x.innerHTML = icono("basura", 'style="width:15px;height:15px"');
     x.onclick = async (e) => { e.stopPropagation(); if (confirm("¿Borrar este chat?")) { await borrarChat(c.id); aviso("Chat borrado"); } };
@@ -1382,7 +1436,7 @@ $("buscarChat").oninput = dibujarChats;
 
 async function crearChat(primerMensaje) {
   const titulo = primerMensaje.replace(/\s+/g, " ").trim().slice(0, 48) + (primerMensaje.length > 48 ? "…" : "");
-  const datos = { titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1), creado: Date.now(), actualizado: Date.now() };
+  const datos = { titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1), creado: Date.now(), actualizado: Date.now(), modo: modoNuevo };
   const ref = await addDoc(colChats(), datos);
   chatActual = { id: ref.id, ...datos };
   chats.unshift(chatActual);
@@ -1400,13 +1454,16 @@ async function abrirChat(id) {
   const c = chats.find(x => x.id === id); if (!c) return;
   chatActual = c;
   $("tituloBarra").textContent = c.titulo;
+  $("chipModo").classList.toggle("oculto", c.modo !== "codigo");
   mostrarVista("Chat");
   dibujarChats();
   const cont = $("mensajes"); cont.innerHTML = '<div class="tenue" style="padding:20px 0">Cargando...</div>';
   try {
     const snap = await getDocs(query(colMensajes(id), orderBy("fecha"), limit(300)));
     cont.innerHTML = "";
-    snap.docs.forEach(d => { const m = d.data(); burbuja(m.texto, m.quien, m.origen, m.link, m.fecha, m.linkTexto); });
+    conversacionCodigo = [];
+    snap.docs.forEach(d => { const m = d.data(); burbuja(m.texto, m.quien, m.origen, m.link, m.fecha, m.linkTexto);
+      if (c.modo === "codigo") conversacionCodigo.push({ role: m.quien === "yo" ? "user" : "assistant", content: m.texto }); });
     bajar();
   } catch (e) { cont.innerHTML = ""; burbuja("No pude cargar este chat: " + e.message, "ia"); }
 }
@@ -1420,7 +1477,19 @@ async function borrarChat(id, silencioso = false) {
   if (chatActual && chatActual.id === id && !silencioso) nuevoChat();
   dibujarChats();
 }
-function nuevoChat() {
+let modoNuevo = "charla";
+function elegirModo(modo) {
+  modoNuevo = modo;
+  document.querySelectorAll("#modoSel button").forEach(b => b.classList.toggle("activo", b.dataset.modo === modo));
+  $("chipsCharla").classList.toggle("oculto", modo === "codigo");
+  $("chipsCodigo").classList.toggle("oculto", modo !== "codigo");
+  $("preguntaInicio").placeholder = modo === "codigo" ? "Describí el código que querés..." : "Preguntale algo a Iara...";
+}
+document.querySelectorAll("#modoSel button").forEach(b => b.onclick = () => elegirModo(b.dataset.modo));
+function nuevoChat(modo = "charla") {
+  elegirModo(modo);
+  conversacionCodigo = [];
+  $("chipModo").classList.add("oculto");
   chatActual = null;
   $("mensajes").innerHTML = "";
   $("tituloBarra").textContent = "Iara";
@@ -1428,8 +1497,9 @@ function nuevoChat() {
   dibujarChats();
   setTimeout(() => !esCelu() && $("preguntaInicio").focus(), 50);
 }
-$("btnNuevo").onclick = nuevoChat;
-$("btnNuevoBarra").onclick = nuevoChat;
+$("btnNuevo").onclick = () => nuevoChat("charla");
+$("btnNuevoBarra").onclick = () => nuevoChat("charla");
+$("btnNuevoCodigo").onclick = () => nuevoChat("codigo");
 
 // =====================================================================
 // APRENDIZAJE ANÓNIMO (votos y preguntas sin respuesta; sin nombres ni chats)
@@ -1502,6 +1572,227 @@ async function registrarComparacion(elegida, descartada) {
 }
 
 // =====================================================================
+// MODO CÓDIGO: una IA de programación que corre DENTRO del navegador (WebLLM, gratis)
+// =====================================================================
+const WEBLLM_URL = "https://esm.run/@mlc-ai/web-llm@0.2.89";
+const MODELOS = { "0.5B": "Liviano · ~1 GB", "1.5B": "Equilibrado · ~1,6 GB", "3B": "Potente · ~2,5 GB" };
+const PROMPT_CODIGO = `Sos Iara, una asistente de programación. Respondé siempre en español.
+Reglas:
+- Andá directo al código. Antes del código escribí como máximo UNA oración corta.
+- Poné el código en un bloque markdown con el lenguaje, por ejemplo \`\`\`html o \`\`\`python.
+- Después del código no expliques nada, salvo que el usuario lo pida.
+- Si piden una página web, un juego o algo visual, hacé UN solo archivo HTML con el CSS y el JavaScript adentro.
+- El código tiene que estar completo y funcionar.`;
+
+let motorCodigo = null, motorCargando = null, modeloActual = "";
+function modeloElegido() {
+  const p = pref("modeloCodigo", "auto");
+  return p === "auto" ? (esCelu() ? "0.5B" : "1.5B") : p;
+}
+async function prepararMotor(alProgreso) {
+  if (motorCodigo) return motorCodigo;
+  if (motorCargando) return motorCargando;
+  motorCargando = (async () => {
+    if (!navigator.gpu) throw new Error("SIN_WEBGPU");
+    const adaptador = await navigator.gpu.requestAdapter();
+    if (!adaptador) throw new Error("SIN_WEBGPU");
+    const f16 = adaptador.features.has("shader-f16");
+    modeloActual = `Qwen2.5-Coder-${modeloElegido()}-Instruct-${f16 ? "q4f16_1" : "q4f32_1"}-MLC`;
+    const webllm = await import(WEBLLM_URL);
+    motorCodigo = await webllm.CreateMLCEngine(modeloActual, { initProgressCallback: (r) => alProgreso(r.progress || 0, r.text || "") });
+    return motorCodigo;
+  })();
+  try { return await motorCargando; } catch (e) { motorCargando = null; throw e; }
+}
+
+// Ejemplos listos para cuando el dispositivo no puede correr la IA
+const PLANTILLAS = {
+  reloj: { nombre: "Reloj digital", codigo: `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reloj</title>
+<style>
+  body { margin: 0; height: 100vh; display: grid; place-items: center; background: #0b0d12; color: #a78bfa; font-family: monospace; }
+  #hora { font-size: 18vw; text-shadow: 0 0 30px #a78bfa; }
+</style>
+</head>
+<body>
+<div id="hora"></div>
+<script>
+  function actualizar() { document.getElementById("hora").textContent = new Date().toLocaleTimeString("es-AR"); }
+  setInterval(actualizar, 1000); actualizar();
+<\/script>
+</body>
+</html>` },
+  adivinar: { nombre: "Juego de adivinar el número", codigo: `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Adiviná el número</title>
+<style>
+  body { font-family: sans-serif; background: #0b0d12; color: #eee; display: grid; place-items: center; height: 100vh; margin: 0; text-align: center; }
+  input, button { font-size: 20px; padding: 10px; border-radius: 10px; border: 0; margin: 4px; }
+  button { background: #a78bfa; cursor: pointer; }
+</style>
+</head>
+<body>
+<div>
+  <h1>Adiviná el número (1 a 100)</h1>
+  <input id="n" type="number" min="1" max="100">
+  <button onclick="probar()">Probar</button>
+  <p id="pista">¡Suerte!</p>
+</div>
+<script>
+  let secreto = Math.floor(Math.random() * 100) + 1, intentos = 0;
+  function probar() {
+    const n = Number(document.getElementById("n").value); intentos++;
+    const p = document.getElementById("pista");
+    if (n === secreto) { p.textContent = "¡Ganaste en " + intentos + " intentos! 🎉"; secreto = Math.floor(Math.random() * 100) + 1; intentos = 0; }
+    else p.textContent = n < secreto ? "Más alto ⬆️" : "Más bajo ⬇️";
+  }
+<\/script>
+</body>
+</html>` },
+  calculadora: { nombre: "Calculadora", codigo: `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora</title>
+<style>
+  body { background: #0b0d12; display: grid; place-items: center; height: 100vh; margin: 0; font-family: sans-serif; }
+  .calc { background: #181c25; padding: 16px; border-radius: 16px; display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; }
+  #pantalla { grid-column: span 4; height: 56px; font-size: 28px; text-align: right; padding: 0 10px; border-radius: 10px; border: 0; }
+  button { height: 64px; font-size: 22px; border: 0; border-radius: 12px; background: #232838; color: #fff; cursor: pointer; }
+  button.op { background: #a78bfa; color: #000; }
+</style>
+</head>
+<body>
+<div class="calc">
+  <input id="pantalla" readonly>
+  <button>7</button><button>8</button><button>9</button><button class="op">/</button>
+  <button>4</button><button>5</button><button>6</button><button class="op">*</button>
+  <button>1</button><button>2</button><button>3</button><button class="op">-</button>
+  <button>0</button><button>C</button><button class="op">=</button><button class="op">+</button>
+</div>
+<script>
+  const p = document.getElementById("pantalla");
+  document.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const t = b.textContent;
+    if (t === "C") p.value = "";
+    else if (t === "=") { try { p.value = Function("return " + p.value)(); } catch (e) { p.value = "Error"; } }
+    else p.value += t;
+  });
+<\/script>
+</body>
+</html>` }
+};
+function plantillaPara(pedido) {
+  const t = sinTildes(pedido.toLowerCase());
+  if (/reloj|hora/.test(t)) return "reloj";
+  if (/adivin|juego/.test(t)) return "adivinar";
+  if (/calculadora|calcular|sumar/.test(t)) return "calculadora";
+  return null;
+}
+
+// ---------- Mostrar mensajes con código: el código va en una cajita aparte ----------
+function dibujarRico(cont, texto, terminado = true) {
+  cont.innerHTML = "";
+  const partes = texto.split("```");
+  partes.forEach((parte, i) => {
+    if (i % 2 === 0) {
+      const t = parte.trim(); if (!t) return;
+      const d = document.createElement("div"); d.textContent = t; d.style.margin = "4px 0"; cont.appendChild(d);
+      return;
+    }
+    const salto = parte.indexOf("\n");
+    const lenguaje = (salto >= 0 ? parte.slice(0, salto) : parte).trim().toLowerCase() || "código";
+    const codigo = salto >= 0 ? parte.slice(salto + 1).replace(/\n$/, "") : "";
+    const caja = document.createElement("div"); caja.className = "codigo";
+    const barra = document.createElement("div"); barra.className = "codigoBarra";
+    const et = document.createElement("span"); et.className = "mono"; et.textContent = lenguaje;
+    const botones = document.createElement("div"); botones.className = "codigoBotones";
+    const cerrado = i < partes.length - 1 || terminado;
+    if (cerrado && /^(html|htm)$/.test(lenguaje)) {
+      const pr = document.createElement("button"); pr.className = "btnCodigo"; pr.innerHTML = icono("play", 'style="width:14px;height:14px"') + "Probar";
+      pr.onclick = () => abrirVistaPrevia(codigo); botones.appendChild(pr);
+    }
+    const cp = document.createElement("button"); cp.className = "btnCodigo"; cp.innerHTML = icono("copiar", 'style="width:14px;height:14px"') + "Copiar";
+    cp.onclick = async () => {
+      try { await navigator.clipboard.writeText(codigo); }
+      catch (e) { const ta = document.createElement("textarea"); ta.value = codigo; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+      cp.innerHTML = icono("check", 'style="width:14px;height:14px"') + "¡Copiado!"; sonido.toque();
+      setTimeout(() => cp.innerHTML = icono("copiar", 'style="width:14px;height:14px"') + "Copiar", 1800);
+    };
+    botones.appendChild(cp);
+    barra.append(et, botones);
+    const pre = document.createElement("pre"); const code = document.createElement("code"); code.textContent = codigo; pre.appendChild(code);
+    caja.append(barra, pre); cont.appendChild(caja);
+  });
+}
+function abrirVistaPrevia(codigo) {
+  $("vistaPrevia").classList.remove("oculto");
+  $("marcoPrevia").srcdoc = codigo;
+}
+$("cerrarPrevia").onclick = () => { $("vistaPrevia").classList.add("oculto"); $("marcoPrevia").srcdoc = ""; };
+
+// ---------- Responder en modo código ----------
+let conversacionCodigo = [];   // historial del chat de código (para que entienda "ahora hacelo azul")
+let generando = false;
+function burbujaCodigo() {
+  const d = document.createElement("div"); d.className = "msg ia";
+  d.innerHTML = '<div class="orbe"></div>';
+  const cuerpo = document.createElement("div");
+  const n = document.createElement("div"); n.className = "nombre"; n.textContent = "Iara"; cuerpo.appendChild(n);
+  const cont = document.createElement("div"); cuerpo.appendChild(cont);
+  d.appendChild(cuerpo); $("mensajes").appendChild(d); bajar();
+  return { d, cuerpo, cont };
+}
+async function responderCodigo(pedido) {
+  const { d, cuerpo, cont } = burbujaCodigo();
+  cont.innerHTML = '<div class="escribiendo"><span></span><span></span><span></span></div>';
+  let motor;
+  try {
+    motor = await prepararMotor((avance, texto) => {
+      const pct = Math.round(avance * 100);
+      cont.innerHTML = "";
+      const tarjeta = document.createElement("div"); tarjeta.className = "carga";
+      tarjeta.innerHTML = `<div class="meta">Preparando la IA de código · solo la primera vez</div>
+        <div class="barraUso"><div style="width:${pct}%"></div></div><div class="mono tenue"></div>`;
+      tarjeta.querySelector(".mono").textContent = pct + "% · " + texto.slice(0, 90);
+      cont.appendChild(tarjeta); bajar();
+    });
+  } catch (e) {
+    const clave = plantillaPara(pedido);
+    const aviso1 = e.message === "SIN_WEBGPU"
+      ? "Este navegador no puede correr la IA de código (necesita WebGPU). Probá con Chrome o Edge en la compu."
+      : "No pude cargar la IA de código (" + e.message + "). Puede que falte memoria en el dispositivo; probá el modelo Liviano en Ajustes.";
+    const texto = aviso1 + (clave ? `\n\nMientras tanto, acá tenés un ejemplo listo de ${PLANTILLAS[clave].nombre}:\n\n\`\`\`html\n${PLANTILLAS[clave].codigo}\n\`\`\`` : "\n\nPodés pedirme un ejemplo listo: reloj, calculadora o juego de adivinar.");
+    dibujarRico(cont, texto);
+    return { texto, origen: "</> ejemplo", d, cuerpo };
+  }
+  const mensajes = [{ role: "system", content: PROMPT_CODIGO }, ...conversacionCodigo.slice(-6), { role: "user", content: pedido }];
+  let texto = "", pendiente = false;
+  generando = true; actualizarBotonEnviar();
+  try {
+    const flujo = await motor.chat.completions.create({ messages: mensajes, stream: true, temperature: 0.3, max_tokens: 2500 });
+    for await (const trozo of flujo) {
+      texto += (trozo.choices[0] && trozo.choices[0].delta && trozo.choices[0].delta.content) || "";
+      if (!pendiente) { pendiente = true; requestAnimationFrame(() => { dibujarRico(cont, texto, false); bajar(); pendiente = false; }); }
+    }
+  } finally { generando = false; actualizarBotonEnviar(); }
+  if (!texto.trim()) texto = "No me salió nada 😅 ¿Me lo pedís de otra forma?";
+  dibujarRico(cont, texto, true); bajar();
+  conversacionCodigo.push({ role: "user", content: pedido }, { role: "assistant", content: texto });
+  return { texto, origen: "</> " + modeloActual.replace(/-Instruct.*$/, ""), d, cuerpo };
+}
+function actualizarBotonEnviar() {
+  document.querySelectorAll(".compositor .enviar").forEach(b => {
+    b.innerHTML = icono(generando ? "stop" : "enviar"); b.title = generando ? "Detener" : "Enviar";
+  });
+}
+
+// =====================================================================
 // MENSAJES EN PANTALLA
 // =====================================================================
 const bajar = () => { const v = $("vistaChat"); v.scrollTop = v.scrollHeight; };
@@ -1513,7 +1804,7 @@ function burbuja(texto, quien, origen, link, fecha, linkTexto) {
     d.innerHTML = '<div class="orbe"></div>';
     const cuerpo = document.createElement("div");
     const n = document.createElement("div"); n.className = "nombre"; n.textContent = "Iara"; cuerpo.appendChild(n);
-    const t = document.createElement("div"); t.textContent = texto; cuerpo.appendChild(t);
+    const t = document.createElement("div"); if (texto.includes("```")) dibujarRico(t, texto); else t.textContent = texto; cuerpo.appendChild(t);
     if (link) { const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = linkTexto || "Ver fuente →"; a.style.display = "inline-block"; a.style.marginTop = "6px"; cuerpo.appendChild(a); }
     const acc = document.createElement("div"); acc.className = "acciones";
     const oir = document.createElement("button"); oir.className = "icono"; oir.title = "Escuchar"; oir.innerHTML = icono("voz"); oir.onclick = () => hablar(texto, true);
@@ -1547,9 +1838,22 @@ async function enviar(q) {
   ocupada = true;
   if (!chatActual) { $("mensajes").innerHTML = ""; try { await crearChat(q); } catch (e) { aviso("No pude crear el chat: " + e.message); } }
   mostrarVista("Chat");
+  $("chipModo").classList.toggle("oculto", !(chatActual && chatActual.modo === "codigo"));
   sonido.enviar();
   burbuja(q, "yo");
   guardarMensaje({ texto: q, quien: "yo" });
+  if (chatActual && chatActual.modo === "codigo") {   // ---- MODO CÓDIGO ----
+    try {
+      const r = await responderCodigo(q);
+      r.d.remove();                                    // se reemplaza por la versión final con botones
+      burbuja(r.texto, "ia", r.origen);
+      sonido.recibir();
+      await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen });
+      tocarChat();
+    } catch (e) { sonido.error(); burbuja("Uy, algo falló con la IA de código (" + e.message + ")", "ia"); }
+    ocupada = false;
+    return;
+  }
   const puntos = escribiendo();
   try {
     ultimasOpciones = null;
@@ -1578,7 +1882,11 @@ async function enviar(q) {
   ocupada = false;
 }
 function conectarForm(formId, inputId) {
-  $(formId).addEventListener("submit", (ev) => { ev.preventDefault(); const i = $(inputId); const q = i.value; i.value = ""; enviar(q); });
+  $(formId).addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    if (generando && motorCodigo) { motorCodigo.interruptGenerate(); return; }   // botón ■ = detener
+    const i = $(inputId); const q = i.value; i.value = ""; enviar(q);
+  });
 }
 conectarForm("formInicio", "preguntaInicio");
 conectarForm("formChat", "preguntaChat");
@@ -1694,6 +2002,18 @@ $("optVelocidad").onchange = (e) => guardarPref("velocidad", parseFloat(e.target
 $("optTono").onchange = (e) => guardarPref("tono", parseFloat(e.target.value));
 $("optOscuro").oninput = (e) => { document.documentElement.style.setProperty("--oscuro", e.target.value); guardarPref("oscuro", e.target.value); };
 $("optVozNombre").onchange = (e) => guardarPref("vozNombre", e.target.value);
+$("optModeloCodigo").value = pref("modeloCodigo", "auto");
+$("optModeloCodigo").onchange = (e) => { guardarPref("modeloCodigo", e.target.value); motorCodigo = null; motorCargando = null; aviso("Se usará en el próximo chat de código"); };
+$("borrarModelo").onclick = async () => {
+  if (!confirm("¿Borrar los modelos de código descargados? Se vuelven a descargar cuando los uses.")) return;
+  try {
+    const webllm = await import(WEBLLM_URL);
+    for (const tam of Object.keys(MODELOS)) for (const q of ["q4f16_1", "q4f32_1"]) {
+      try { await webllm.deleteModelAllInfoInCache(`Qwen2.5-Coder-${tam}-Instruct-${q}-MLC`); } catch (e) {}
+    }
+    motorCodigo = null; motorCargando = null; aviso("Modelos borrados");
+  } catch (e) { aviso("No pude borrar: " + e.message); }
+};
 $("probarVoz").onclick = () => hablar(conNombre("¡Hola{n}! Soy Iara, y así suena mi voz. ¿Te gusta?"), true);
 $("guardarCiudad").onclick = () => { guardarPref("ciudad", $("miCiudad").value.trim()); climaInicio(); aviso("Ciudad guardada"); };
 $("guardarApodo").onclick = async () => {
