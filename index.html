@@ -1598,28 +1598,91 @@ async function wikipedia(p) {
 const claveFrase = (t) => sinTildes(t.toLowerCase()).replace(/[^a-z0-9ñ ]/g, "").replace(/\s+/g, " ").trim();
 
 // ---------- Entender mensajes con varias partes ----------
-// "bien, una pregunta: ¿vos sabés quién te creó?" -> reacción "bien" + pregunta "¿vos sabés quién te creó?"
-const RELLENO = /^(una pregunta|otra pregunta|te pregunto algo|te hago una pregunta|pregunta|che|oye|mira|escucha|iara|ok|okey|dale|bueno|listo|ah|aja|jaja+|jeje+|y vos|y tu|vos|sabes que)$/;
-const REACCION_BIEN = /^(bien|muy bien|re bien|todo bien|genial|joya|barbaro|excelente|de diez|todo tranqui|tranqui)( y vos)?$/;
-const REACCION_MAL = /^(mal|mas o menos|maso|medio mal|no muy bien|cansado|cansada)$/;
-const SALUDO = /^(hola|holi|holaa+|buenas|hey|buen dia|buenos dias|buenas tardes|buenas noches)( iara)?$/;
+// "hola, ¿cómo estás? te pregunto qué es un agujero negro" -> saludo + "cómo estás" + pregunta "qué es un agujero negro"
+const P_SALUDO = /^(hola+|holi|holis|buenas( tardes| noches)?|buen d[ií]a|buenos d[ií]as|hey|ey)(\s+iara)?\b[\s,.!¡¿?]*/i;
+const P_ESTADO = /^(c[oó]mo (est[aá]s|and[aá]s|te va|va todo|va|te encontr[aá]s)|qu[eé] tal( est[aá]s| todo)?|todo bien)(\s+iara)?\b[\s,.!¡¿?]*/i;
+const P_BIEN = /^(bien|muy bien|re bien|todo bien|genial|joya|b[aá]rbaro|excelente|de diez|todo tranqui)( y vos| y tu)?\b[\s,.!¡¿?]*/i;
+const P_MAL = /^(mal|m[aá]s o menos|maso|medio mal|no muy bien)\b[\s,.!¡¿?]*/i;
+const P_RELLENO = /^(che|mir[aá]|escuch[aá]|oye|iara|ok|okey|dale|bueno|listo|ah|aj[aá]|jaja+|jeje+|una cosa|una pregunta|otra pregunta|te (quer[ií]a |quiero )?(pregunt[oa]r?|hago una pregunta)( algo| una cosa)?|quer[ií]a (saber|preguntarte)( algo)?|quiero saber|me pod[eé]s decir|me dec[ií]s|dec[ií]me|sab[eé]s|contame( algo)?( sobre| de| acerca de)?)\b[\s,.:!¡¿?]*/i;
+
 function partirMensaje(original) {
-  const partes = original.split(/[;:!?¿¡]+|\.(?=\s|$)|,(?=\s*\D)|\s+y\s+(?=(vos|una pregunta|otra cosa|ademas)\b)/).filter(x => x && x.trim()).map(x => x.trim());
-  if (partes.length < 2) return null;
-  let prefijo = "";
+  const banderas = { saludo: false, estado: false, reaccion: "", relleno: false };
+  const partes = original.split(/[;!?¿¡]+|\.(?=\s|$)|,(?=\s*\D)|\s+y\s+(?=(vos|una pregunta|otra cosa|ademas)\b)/).filter(x => x && x.trim());
   const utiles = [];
-  for (const parte of partes) {
-    const n = claveFrase(parte);
-    if (!n) continue;
-    if (REACCION_BIEN.test(n)) { prefijo = prefijo || azar(["¡Me alegro! ", "¡Qué bueno! ", "¡Bien ahí! "]); continue; }
-    if (REACCION_MAL.test(n)) { prefijo = prefijo || "Uh, espero que mejore tu día 💜 "; continue; }
-    if (SALUDO.test(n)) { prefijo = prefijo || conNombre("¡Hola{n}! "); continue; }
-    if (RELLENO.test(n)) continue;
-    utiles.push(parte);
+  for (let parte of partes) {
+    parte = parte.trim();
+    let cambio = true;
+    while (cambio && parte) {   // va sacando del principio: saludos, "cómo estás", "te pregunto"...
+      cambio = false;
+      for (const [re, accion] of [[P_SALUDO, () => banderas.saludo = true], [P_ESTADO, () => banderas.estado = true],
+                                  [P_BIEN, () => banderas.reaccion = "bien"], [P_MAL, () => banderas.reaccion = "mal"], [P_RELLENO, () => banderas.relleno = true]]) {
+        const m = parte.match(re);
+        if (m && m[0].trim()) { accion(); parte = parte.slice(m[0].length).trim(); cambio = true; break; }
+      }
+    }
+    if (parte.replace(/[\s:,.]/g, "")) utiles.push(parte);
   }
-  if (!utiles.length) return null;   // era todo relleno: que lo responda la charla normal
-  return { principal: utiles.join(", "), prefijo };
+  const hayAlgo = banderas.saludo || banderas.estado || banderas.reaccion || banderas.relleno;
+  if (!hayAlgo) return null;
+  return { principal: utiles.join(", "), banderas };
 }
+
+// ---------- Estilo de cada usuario (Iara se adapta a cómo escribe cada uno) ----------
+function estiloUsuario() {
+  const e = pref("estilo_" + (usuario ? usuario.uid : "x"), { n: 0, emojis: 0, informal: 0, formal: 0, largo: 0 });
+  if (e.n < 3) return { emojis: false, informal: true, formal: false, corto: false };
+  return { emojis: e.emojis / e.n > 0.25, informal: e.informal / e.n > 0.15, formal: e.formal / e.n > 0.3 && e.informal / e.n < 0.1, corto: e.largo / e.n < 25 };
+}
+function aprenderEstilo(texto) {
+  if (!usuario) return;
+  const clave = "estilo_" + usuario.uid;
+  const e = pref(clave, { n: 0, emojis: 0, informal: 0, formal: 0, largo: 0 });
+  const t = sinTildes(texto.toLowerCase());
+  e.n++; e.largo += texto.length;
+  if (/\p{Extended_Pictographic}/u.test(texto)) e.emojis++;
+  if (/\b(jaja+|jeje+|che|re |xd|ntp|holaa+|dale|tipo)\b/.test(t)) e.informal++;
+  if (/\b(usted|buenos dias|buenas tardes|por favor|disculpe|quisiera)\b/.test(t)) e.formal++;
+  if (e.n > 200) for (const k in e) e[k] = Math.round(e[k] / 2);   // que pese más lo reciente
+  guardarPref(clave, e);
+}
+
+// Elige una variante: usa más las que le gustaron a este usuario y al núcleo
+function elegir(lista) {
+  const uid = usuario ? usuario.uid : "x";
+  const evitar = pref("evitar_" + uid, []);
+  const ok = lista.filter(t => !evitar.includes(sinNombre(t)));
+  const opciones = ok.length ? ok : lista;
+  const mias = opciones.filter(t => pref("favs_" + uid, []).includes(sinNombre(t)));
+  if (mias.length && Math.random() < 0.5) return mias[Math.floor(Math.random() * mias.length)];
+  return azar(opciones);
+}
+
+function armarPrefijo(b) {
+  const s = estiloUsuario(), h = new Date().getHours();
+  const emoji = () => s.emojis ? " " + azar(["😊", "🙌", "✨", "💜", "😄"]) : "";
+  const partes = [];
+  if (b.saludo) partes.push(elegir(s.formal
+    ? [conNombre(h < 12 ? "¡Buen día{n}!" : h < 20 ? "¡Buenas tardes{n}!" : "¡Buenas noches{n}!"), conNombre("¡Hola{n}!")]
+    : [conNombre("¡Hola{n}!"), conNombre("¡Buenas{n}!"), conNombre("¡Hey{n}!"), conNombre("¡Holaa{n}!")]));
+  if (b.estado) partes.push(elegir(s.corto
+    ? ["¡Bien!", "¡Todo bien!", "¡De diez!"]
+    : s.formal ? ["Estoy muy bien, gracias por preguntar.", "Muy bien, gracias."]
+    : ["Estoy bien, gracias por preguntar.", "¡Muy bien, gracias!", "Todo bien por acá.", "¡De diez!", "Bien, con ganas de ayudarte."]) + emoji());
+  if (b.reaccion === "bien") partes.push(elegir(["¡Me alegro!", "¡Qué bueno!", "¡Bien ahí!"]));
+  if (b.reaccion === "mal") partes.push(elegir(["Uh, espero que mejore tu día 💜", "Uf, ánimo 💜"]));
+  return partes;
+}
+function conector() {
+  const s = estiloUsuario();
+  return elegir(s.corto ? ["Mirá:", "Fijate:", "Acá va:"]
+    : s.formal ? ["Esto es lo que encontré:", "Encontré esta información:"]
+    : ["Mirá lo que encontré:", "Esto es lo que encontré:", "Te cuento:", "Encontré esto:", "Mirá:", "Fijate lo que encontré:"]);
+}
+// Intros genéricas de las búsquedas que se reemplazan por el conector (los datos no se tocan)
+const INTRO_GENERICA = /^(¡Buena pregunta! Mirá lo que encontré:|Esto es lo que sé:|Busqué y encontré esto 📚)\s*\n*/;
+const INTRO_ARTICULO = /^(?:Encontré esto en el artículo «([^»]+)» de Wikipedia 📚|Leí el artículo «([^»]+)» y dice:)\s*\n*/;
+const ES_DATO = (origen) => /🌐|💾|📺|🧠 núcleo/.test(origen || "");
+
 // Busca en las respuestas del núcleo, aunque la pregunta esté escrita un poco distinto
 function buscarEnNucleo(texto) {
   const r = NUCLEO.respuestas || {};
@@ -1634,11 +1697,30 @@ const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|v
 
 async function responder(original) {
   const partido = partirMensaje(original);
-  if (partido) {
-    const r = await responderUno(partido.principal);
-    return { ...r, texto: partido.prefijo + r.texto };
+  if (!partido) return responderUno(original);
+  const partes = armarPrefijo(partido.banderas);
+  if (!partes.length) return partido.principal ? responderUno(partido.principal) : responderUno(original);   // solo había relleno ("te pregunto...")
+  if (!partido.principal) {
+    // Solo saludó y/o preguntó cómo está Iara
+    if (!partido.banderas.estado) return responderUno(original);
+    return { texto: partes.join(" ") + " " + elegir(["¿Y vos cómo estás?", "¿Y vos?", "¿Vos qué tal?"]), origen: "💬 Iara", prefijo: partes };
   }
-  return responderUno(original);
+  const r = await responderUno(partido.principal);
+  const inicio = partes.join(" ");
+  if (ES_DATO(r.origen)) {
+    const art = r.texto.match(INTRO_ARTICULO);
+    if (art) {   // "Encontré esto en el artículo «X»..." -> una sola intro, más natural
+      const titulo = art[1] || art[2];
+      const c = elegir(["Mirá lo que encontré en «" + titulo + "»:", "Leí «" + titulo + "» y encontré esto:", "Según el artículo «" + titulo + "»:"]);
+      return { ...r, texto: inicio + " " + c + "\n\n" + r.texto.replace(INTRO_ARTICULO, ""), prefijo: partes };
+    }
+    if (INTRO_GENERICA.test(r.texto) || !/^[^\n]{0,90}:\s*\n/.test(r.texto)) {
+      const c = conector();
+      return { ...r, texto: inicio + " " + c + "\n\n" + r.texto.replace(INTRO_GENERICA, ""), prefijo: [...partes, c] };
+    }
+    return { ...r, texto: inicio + " " + r.texto, prefijo: partes };   // intros con información ("en inglés", el artículo...) se dejan
+  }
+  return { ...r, texto: inicio + " " + r.texto, prefijo: partes };
 }
 
 async function responderUno(original) {
@@ -1767,7 +1849,21 @@ $("btnNuevoCodigo").onclick = () => nuevoChat("codigo");
 // APRENDIZAJE ANÓNIMO (votos y preguntas sin respuesta; sin nombres ni chats)
 // =====================================================================
 const resumen = (t) => { let h = 5381; for (const c of t) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
-async function votar(texto, origen, valor, boton, otro) {
+// Aprende qué saludos y formas de arrancar le gustan a cada usuario (y se lo cuenta al núcleo)
+function aprenderDePrefijo(partes, valor) {
+  if (!partes || !partes.length || !usuario) return;
+  const uid = usuario.uid;
+  const favs = new Set(pref("favs_" + uid, [])), evitar = new Set(pref("evitar_" + uid, []));
+  for (const p of partes) {
+    const t = sinNombre(p);
+    if (valor > 0) { favs.add(t); evitar.delete(t); } else { evitar.add(t); favs.delete(t); }
+    setDoc(doc(db, "aprendizaje", "datos", "votos", "c_" + resumen(t)), { texto: t.slice(0, 300), tipo: "Saludo y conector",
+      positivos: increment(valor > 0 ? 1 : 0), negativos: increment(valor < 0 ? 1 : 0) }, { merge: true }).catch(() => {});
+  }
+  guardarPref("favs_" + uid, [...favs].slice(-60)); guardarPref("evitar_" + uid, [...evitar].slice(-60));
+}
+async function votar(texto, origen, valor, boton, otro, prefijo = []) {
+  aprenderDePrefijo(prefijo, valor);
   if (boton.classList.contains("votado")) return;
   boton.classList.add("votado"); otro.classList.remove("votado");
   const esCharla = (origen || "").includes("Iara") && !(origen || "").includes("núcleo");
@@ -2059,7 +2155,8 @@ function actualizarBotonEnviar() {
 // =====================================================================
 const bajar = () => { const v = $("vistaChat"); v.scrollTop = v.scrollHeight; };
 const horaCorta = (ms) => new Date(ms || Date.now()).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
-function burbuja(texto, quien, origen, link, fecha, linkTexto) {
+function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo) {
+  const partesPrefijo = prefijo || [];
   const d = document.createElement("div"); d.className = "msg " + quien;
   if (quien === "yo") { const t = document.createElement("div"); t.textContent = texto; d.appendChild(t); }
   else {
@@ -2075,7 +2172,7 @@ function burbuja(texto, quien, origen, link, fecha, linkTexto) {
     const info = document.createElement("span"); info.className = "mono"; info.textContent = horaCorta(fecha) + (origen ? " · " + origen : "");
     const si = document.createElement("button"); si.className = "icono"; si.title = "Me gustó"; si.innerHTML = icono("arriba");
     const no = document.createElement("button"); no.className = "icono"; no.title = "No me gustó"; no.innerHTML = icono("abajo");
-    si.onclick = () => votar(texto, origen, 1, si, no); no.onclick = () => votar(texto, origen, -1, no, si);
+    si.onclick = () => votar(texto, origen, 1, si, no, partesPrefijo); no.onclick = () => votar(texto, origen, -1, no, si, partesPrefijo);
     acc.append(oir, cop, si, no, info); cuerpo.appendChild(acc);
     d.appendChild(cuerpo);
   }
@@ -2103,6 +2200,7 @@ async function enviar(q) {
   $("chipModo").classList.toggle("oculto", !(chatActual && chatActual.modo === "codigo"));
   sonido.enviar();
   burbuja(q, "yo");
+  aprenderEstilo(q);
   guardarMensaje({ texto: q, quien: "yo" });
   if (chatActual && chatActual.modo === "codigo") {   // ---- MODO CÓDIGO ----
     try {
@@ -2133,7 +2231,7 @@ async function enviar(q) {
         aviso("¡Gracias! Así aprendo a sonar más humana 🧠");
       }
     }
-    burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto);
+    burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto, r.prefijo);
     sonido.recibir(); hablar(r.texto);
     await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link ? { link: r.link, linkTexto: r.linkTexto || "" } : {}) });
     tocarChat();
