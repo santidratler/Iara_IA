@@ -1237,7 +1237,7 @@ async function clima(p) {
 // Clave gratis de YouTube (ver instrucciones). Si queda vacía, Iara no busca en YouTube.
 const YOUTUBE_KEY = "PEGAR_TU_CLAVE_DE_YOUTUBE";
 const TTL_YT = 7 * 24 * 60 * 60 * 1000;   // datos de canales: 7 días (los suscriptores cambian)
-const PALABRAS_VACIAS = new Set("el la los las un una unos unas de del al y o en que es son fue era quien quienes cual como donde cuando por para con sobre se su sus lo le me mi tu".split(" "));
+const PALABRAS_VACIAS = new Set("el la los las un una unos unas de del al y o en que es son fue era quien quienes cual cuales como donde cuando por para con sobre se su sus lo le me mi tu mas muy menos".split(" "));
 const PALABRAS_YT = /\b(youtuber|youtubers|canal|canal de youtube|en youtube|youtube|streamer|stremer|tiktoker|tiktok|creador de contenido|influencer)\b/g;
 
 function sacarTema(p) {
@@ -1296,6 +1296,221 @@ async function buscarYouTube(tema) {
   return { texto, link, linkTexto: "Ver canal en YouTube →" };
 }
 
+// ---------- LECTOR: lee artículos completos de Wikipedia y busca la oración que responde ----------
+const SINONIMOS = {
+  vendido: ["vend", "venta", "entreg", "fabric", "produc", "constru", "unidades", "pedidos"],
+  avion: ["avion", "aeronave", "avioneta", "reactor", "jet", "aerolinea"],
+  grande: ["grande", "mayor", "enorme", "largo", "amplio"],
+  pequeno: ["pequen", "menor", "chic"],
+  rapido: ["rapid", "veloz", "velocidad"],
+  alto: ["alto", "alta", "altura", "elevad"],
+  primero: ["primer", "inicial", "pionero"],
+  viejo: ["viej", "antigu", "primer"],
+  famoso: ["famos", "conocid", "popular", "exitos"],
+  pais: ["pais", "nacion", "estado"],
+  ciudad: ["ciudad", "urbe", "localidad"],
+  inventor: ["invent", "cre", "desarroll", "diseñ"],
+  invento: ["invent", "cre", "desarroll", "diseñ"]
+};
+const raiz = (w) => w.length > 6 ? w.slice(0, 6) : w.length > 4 ? w.slice(0, w.length - 1) : w;   // "entregaron" -> "entreg" (sirve para entregadas, entregó...)
+function variantes(palabra) {
+  const base = SINONIMOS[palabra] || SINONIMOS[palabra.replace(/(es|s)$/, "")] || [];
+  return [...new Set([raiz(palabra), ...base])];
+}
+const PREGUNTA_COMPLEJA = /\b(mas|menos|mayor|menor|primer[oa]?|ultim[oa]|cuant[oa]s?|cual(es)?|record|mejor|peor|unico|unica)\b/;
+
+async function leerWikipedia(pregunta, idioma = "es") {
+  const base = `https://${idioma}.wikipedia.org`;
+  const claves = palabrasClave(pregunta).filter(w => !["mas", "menos", "muy", "fue", "es", "son", "hay", "historia", "mundo", "todos", "tiempos", "cuanto", "cuantos", "cuanta", "cuantas", "cual", "cuales"].includes(w));
+  if (claves.length === 0) return null;
+  const busq = await (await fetch(`${base}/w/api.php?action=query&list=search&format=json&origin=*&srlimit=5&srsearch=` + encodeURIComponent(pregunta))).json();
+  const titulos = ((busq.query && busq.query.search) || []).map(r => r.title).slice(0, 4);
+  if (!titulos.length) return null;
+  const textos = await Promise.all(titulos.map(async (t) => {
+    try {
+      const r = await (await fetch(`${base}/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles=` + encodeURIComponent(t))).json();
+      const pag = Object.values((r.query && r.query.pages) || {})[0];
+      return { titulo: t, texto: (pag && pag.extract) || "" };
+    } catch (e) { return { titulo: t, texto: "" }; }
+  }));
+  const superlativo = (sinTildes(pregunta.toLowerCase()).match(/\b(mas|menos) (\w+)/) || [])[2];
+  let mejor = null;
+  textos.forEach(({ titulo, texto }, posicion) => {
+    const oraciones = texto.replace(/\n+/g, " ").split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡0-9])/);
+    for (const o of oraciones) {
+      if (o.length < 20 || o.length > 450) continue;
+      const n = sinTildes(o.toLowerCase());
+      const conTitulo = sinTildes((titulo + " " + o).toLowerCase());   // el tema del artículo cuenta aunque la oración no lo nombre
+      let encontradas = 0;
+      for (const c of claves) if (variantes(c).some(v => conTitulo.includes(v))) encontradas++;
+      const cobertura = encontradas / claves.length;
+      if (cobertura < 0.6) continue;
+      let puntos = cobertura * 10 - posicion * 0.5;   // los primeros resultados de búsqueda valen un poco más
+      if (superlativo && variantes(superlativo).some(v => new RegExp("\\b(mas|menos)( \\w+)? " + v).test(n))) puntos += 6;   // "más vendido" / "más entregas"
+      const anios = (o.match(/\b(19|20)\d{2}\b/g) || []).map(Number);
+      if (superlativo && anios.some(a => a >= new Date().getFullYear() - 3)) puntos += 2;   // récords: preferir lo reciente
+      if (superlativo && /\b(supero|se convirtio|actualmente|hoy en dia|desde entonces)\b/.test(n)) puntos += 2;
+      const enTitulo = claves.filter(c => sinTildes(titulo.toLowerCase()).includes(c)).length;
+      if (enTitulo >= 1 && enTitulo >= claves.length / 3) puntos += 3;                   // el artículo es justo del tema preguntado
+      if (/\b(mas|mayor|menor|record|primer)\b/.test(n) && PREGUNTA_COMPLEJA.test(sinTildes(pregunta.toLowerCase()))) puntos += 1;
+      if (/\d/.test(o) && /\b(cuant|cuando|ano|fecha)/.test(sinTildes(pregunta.toLowerCase()))) puntos += 2;
+      if (!mejor || puntos > mejor.puntos) mejor = { puntos, oracion: o.trim(), titulo };
+    }
+  });
+  if (!mejor || mejor.puntos < 6) return null;
+  return { extracto: mejor.oracion, titulo: mejor.titulo, link: `${base}/wiki/` + encodeURIComponent(mejor.titulo.replace(/ /g, "_")) };
+}
+
+// ---------- MÁS FUENTES GRATIS (sin clave): Wikidata, Wikcionario, Stack Overflow, DuckDuckGo ----------
+const TTL_DATO = 7 * 24 * 60 * 60 * 1000;
+const decodificar = (html) => { const t = document.createElement("textarea"); t.innerHTML = html; return t.value; };
+const sinEtiquetas = (html) => decodificar(html.replace(/<br\s*\/?>/g, "\n").replace(/<\/p>/g, "\n").replace(/<[^>]+>/g, "")).replace(/\n{3,}/g, "\n\n").trim();
+const quitarArticulo = (t) => t.replace(/^(el|la|los|las|un|una)\s+/, "").trim();
+
+// ===== WIKIDATA: datos exactos =====
+const PREGUNTAS_WD = [
+  { re: /capital de (.+)/, props: ["P36"], tipo: "item", frase: (e, v) => `La capital de ${e} es ${v}.` },
+  { re: /(?:poblacion de|cuantos habitantes (?:tiene|hay en)|cuanta gente vive en|cuantas personas viven en) (.+)/, props: ["P1082"], tipo: "cantidad", frase: (e, v) => `${e} tiene ${v} habitantes.` },
+  { re: /(?:cuantos anos tiene|que edad tiene|edad de) (.+)/, props: ["P569"], tipo: "edad" },
+  { re: /(?:cuando nacio|fecha de nacimiento de|en que ano nacio) (.+)/, props: ["P569"], tipo: "fecha", frase: (e, v) => `${e} nació el ${v}.` },
+  { re: /(?:donde nacio|lugar de nacimiento de) (.+)/, props: ["P19"], tipo: "item", frase: (e, v) => `${e} nació en ${v}.` },
+  { re: /(?:cuando murio|cuando fallecio|en que ano murio) (.+)/, props: ["P570"], tipo: "fecha", frase: (e, v) => `${e} murió el ${v}.` },
+  { re: /(?:moneda de|que moneda (?:se usa|usan|tiene|hay) en) (.+)/, props: ["P38"], tipo: "item", frase: (e, v) => `La moneda de ${e} es ${v}.` },
+  { re: /(?:idioma de|idiomas de|que idioma(?:s)? se habla(?:n)? en|que idioma hablan en|lengua oficial de) (.+)/, props: ["P37"], tipo: "item", frase: (e, v) => `En ${e} se habla ${v}.` },
+  { re: /(?:presidente de|jefe de estado de|quien gobierna) (.+)/, props: ["P35"], tipo: "item", frase: (e, v) => `El jefe de Estado de ${e} es ${v} (según Wikidata; puede haber cambiado).` },
+  { re: /(?:quien fundo|quienes fundaron|fundador de|fundadores de) (.+)/, props: ["P112"], tipo: "item", frase: (e, v) => `${e} fue fundado por ${v}.` },
+  { re: /(?:cuando se fundo|cuando fue fundad[ao]|cuando se creo|cuando se inauguro|en que ano se fundo) (.+)/, props: ["P571"], tipo: "fecha", frase: (e, v) => `${e} se fundó el ${v}.` },
+  { re: /(?:quien escribio|autor de|quien es el autor de) (.+)/, props: ["P50"], tipo: "item", frase: (e, v) => `${e} fue escrito por ${v}.` },
+  { re: /(?:quien dirigio|director de) (.+)/, props: ["P57"], tipo: "item", frase: (e, v) => `${e} fue dirigida por ${v}.` },
+  { re: /(?:quien invento|quien descubrio|inventor de|descubridor de) (.+)/, props: ["P61"], tipo: "item", frase: (e, v) => `${e} fue inventado o descubierto por ${v}.` },
+  { re: /(?:cuanto mide|altura de|que altura tiene|que tan alto es|cuan alto es) (.+)/, props: ["P2048", "P2044"], tipo: "cantidad", frase: (e, v) => `${e} mide ${v}.` },
+  { re: /(?:superficie de|area de|cuanto ocupa) (.+)/, props: ["P2046"], tipo: "cantidad", frase: (e, v) => `${e} tiene una superficie de ${v}.` }
+];
+const UNIDADES = { Q11573: "m", Q828224: "km", Q174728: "cm", Q712226: "km²", Q25343: "m²", Q11570: "kg", Q35852: "ha" };
+async function wdEntidades(ids, props) {
+  const r = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join("|")}&props=${props}&languages=es|en&format=json&origin=*`)).json();
+  return r.entities || {};
+}
+const etiqueta = (ent) => (ent && ent.labels && (ent.labels.es || ent.labels.en) || {}).value;
+function mejoresClaims(claims) {
+  const ok = claims.filter(c => c.rank !== "deprecated" && c.mainsnak && c.mainsnak.datavalue);
+  const pref = ok.filter(c => c.rank === "preferred");
+  return pref.length ? pref : ok;
+}
+function textoFecha(v) {
+  const neg = v.time.startsWith("-"), [a, m, d] = v.time.slice(1).split("T")[0].split("-").map(Number);
+  const anio = neg ? `${a} a. C.` : String(a);
+  if (v.precision >= 11 && !neg) return new Date(Date.UTC(a, m - 1, d)).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  if (v.precision === 10 && !neg) return new Date(Date.UTC(a, m - 1, 1)).toLocaleDateString("es-AR", { month: "long", year: "numeric", timeZone: "UTC" });
+  return anio;
+}
+async function buscarWikidata(pn) {
+  const regla = PREGUNTAS_WD.find(r => r.re.test(pn));
+  if (!regla) return null;
+  const entidadTexto = quitarArticulo(pn.match(regla.re)[1].replace(/\b(actualmente|hoy|ahora)\b/g, "").trim());
+  if (!entidadTexto) return null;
+  const s = await (await fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(entidadTexto)}&language=es&uselang=es&type=item&limit=1&format=json&origin=*`)).json();
+  const hallado = s.search && s.search[0];
+  if (!hallado) return null;
+  const ent = (await wdEntidades([hallado.id], "claims|labels"))[hallado.id];
+  const nombre = etiqueta(ent) || hallado.label;
+  const link = "https://www.wikidata.org/wiki/" + hallado.id;
+  let claims = [];
+  for (const p of regla.props) if (ent.claims && ent.claims[p]) { claims = mejoresClaims(ent.claims[p]); if (claims.length) break; }
+  if (!claims.length) return null;
+  let texto;
+  if (regla.tipo === "item") {
+    const ids = [...new Set(claims.map(c => c.mainsnak.datavalue.value.id))].slice(0, 5);
+    const nombres = await wdEntidades(ids, "labels");
+    const lista = ids.map(id => etiqueta(nombres[id])).filter(Boolean);
+    if (!lista.length) return null;
+    const unidos = lista.length > 1 ? lista.slice(0, -1).join(", ") + " y " + lista.at(-1) : lista[0];
+    texto = regla.frase(nombre, unidos);
+  } else if (regla.tipo === "cantidad") {
+    let c = claims[0];
+    const conFecha = claims.filter(x => x.qualifiers && x.qualifiers.P585);   // población: la más reciente
+    if (conFecha.length) c = conFecha.sort((a, b) => b.qualifiers.P585[0].datavalue.value.time.localeCompare(a.qualifiers.P585[0].datavalue.value.time))[0];
+    const v = c.mainsnak.datavalue.value;
+    const unidad = UNIDADES[(v.unit || "").split("/").pop()] || "";
+    texto = regla.frase(nombre, Number(v.amount).toLocaleString("es-AR") + (unidad ? " " + unidad : ""));
+    if (c.qualifiers && c.qualifiers.P585) texto += ` (dato de ${textoFecha(c.qualifiers.P585[0].datavalue.value)})`;
+  } else if (regla.tipo === "fecha") {
+    texto = regla.frase(nombre, textoFecha(claims[0].mainsnak.datavalue.value));
+  } else if (regla.tipo === "edad") {
+    const n = claims[0].mainsnak.datavalue.value;
+    const [a, m, d] = n.time.slice(1).split("T")[0].split("-").map(Number);
+    const muerte = ent.claims.P570 && mejoresClaims(ent.claims.P570)[0];
+    const fin = muerte ? (() => { const [a2, m2, d2] = muerte.mainsnak.datavalue.value.time.slice(1).split("T")[0].split("-").map(Number); return new Date(a2, m2 - 1, d2 || 1); })() : new Date();
+    let edad = fin.getFullYear() - a; if (fin.getMonth() + 1 < m || (fin.getMonth() + 1 === m && fin.getDate() < (d || 1))) edad--;
+    texto = muerte ? `${nombre} murió a los ${edad} años (nació el ${textoFecha(n)}).` : `${nombre} tiene ${edad} años (nació el ${textoFecha(n)}).`;
+  }
+  if (hallado.description) texto += `\n\n${nombre}: ${hallado.description}.`;
+  return { texto, link, linkTexto: "Ver en Wikidata →", fuente: "Wikidata" };
+}
+
+// ===== WIKCIONARIO: qué significa una palabra =====
+async function buscarWikcionario(original) {
+  const limpio = original.toLowerCase().replace(/[¿?¡!.,"«»]/g, "").trim();   // con tildes: "efímero"
+  const m = limpio.match(/(?:qu[eé] significa|significado de|definici[oó]n de|qu[eé] quiere decir|qu[eé] es la palabra)\s+(?:la palabra\s+)?(.+)/);
+  if (!m) return null;
+  const palabra = quitarArticulo(m[1]).split(" ")[0];
+  if (!palabra) return null;
+  const r = await (await fetch(`https://es.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles=${encodeURIComponent(palabra)}`)).json();
+  const pag = Object.values((r.query && r.query.pages) || {})[0];
+  if (!pag || !pag.extract) return null;
+  const lineas = pag.extract.split("\n").map(l => l.trim()).filter(Boolean);
+  const inicio = lineas.findIndex(l => /^(sustantivo|verbo|adjetivo|adverbio|interjecci|locuci|pronombre)/i.test(l));
+  if (inicio < 0) return null;
+  const defs = lineas.slice(inicio + 1).filter(l => l.length > 12 && !/^(sinónimo|antónimo|véase|relacionado|ejemplo|uso|ámbito|hipónimo|hiperónimo|traducciones|información adicional)/i.test(l)).slice(0, 2);
+  if (!defs.length) return null;
+  return { texto: `«${palabra}» significa:\n\n` + defs.map((d, i) => `${i + 1}. ${d.replace(/^\d+\s*/, "")}`).join("\n"),
+           link: "https://es.wiktionary.org/wiki/" + encodeURIComponent(palabra), linkTexto: "Ver en Wikcionario →", fuente: "Wikcionario" };
+}
+
+// ===== STACK OVERFLOW: preguntas de programación =====
+const ES_PROGRAMACION = /\b(python|javascript|js|java|html|css|c\+\+|c#|php|sql|typescript|react|node|programar|programacion|codigo|funcion|variable|bucle|array|lista|error|excepcion|compilar|github|git)\b/;
+async function buscarStackOverflow(pregunta) {
+  for (const sitio of ["es.stackoverflow", "stackoverflow"]) {
+    const r = await (await fetch(`https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&accepted=True&pagesize=1&site=${sitio}&q=${encodeURIComponent(pregunta)}`)).json();
+    const q = r.items && r.items[0];
+    if (!q || !q.accepted_answer_id) continue;
+    const a = await (await fetch(`https://api.stackexchange.com/2.3/answers/${q.accepted_answer_id}?site=${sitio}&filter=withbody`)).json();
+    const cuerpo = a.items && a.items[0] && a.items[0].body;
+    if (!cuerpo) continue;
+    const bloque = cuerpo.match(/<pre[^>]*><code>([\s\S]*?)<\/code><\/pre>/);
+    const explicacion = sinEtiquetas(cuerpo.replace(/<pre[\s\S]*?<\/pre>/g, "")).slice(0, 400);
+    let texto = `Encontré una pregunta parecida en Stack Overflow${sitio === "stackoverflow" ? " (en inglés)" : ""}:\n«${decodificar(q.title)}»\n\n✅ Respuesta aceptada: ${explicacion}${explicacion.length >= 400 ? "…" : ""}`;
+    if (bloque) texto += "\n\n```\n" + decodificar(bloque[1]).trim().slice(0, 2000) + "\n```";
+    return { texto, link: q.link, linkTexto: "Ver en Stack Overflow →", fuente: "Stack Overflow" };
+  }
+  return null;
+}
+
+// ===== DUCKDUCKGO: respuestas instantáneas =====
+function jsonp(url, ms = 6000) {
+  return new Promise((ok, mal) => {
+    const nombre = "cb_" + Math.random().toString(36).slice(2);
+    const s = document.createElement("script");
+    const limpiar = () => { delete window[nombre]; s.remove(); };
+    window[nombre] = (datos) => { limpiar(); ok(datos); };
+    s.onerror = () => { limpiar(); mal(new Error("sin respuesta")); };
+    setTimeout(() => { if (window[nombre]) { limpiar(); mal(new Error("tardó demasiado")); } }, ms);
+    s.src = url + "&callback=" + nombre;
+    document.head.appendChild(s);
+  });
+}
+async function buscarDuckDuckGo(tema) {
+  const d = await jsonp(`https://api.duckduckgo.com/?q=${encodeURIComponent(tema)}&format=json&no_html=1&skip_disambig=1&no_redirect=1&kl=ar-es`);
+  const texto = d.Answer || d.AbstractText || d.Definition;
+  if (!texto || texto.length < 15) return null;
+  const enIngles = (texto.match(/\b(the|is|of|and|was|which)\b/gi) || []).length >= 3;
+  return { texto: `Esto encontré con DuckDuckGo${enIngles ? " (en inglés)" : ""} 🦆\n\n${texto}`,
+           link: d.AbstractURL || d.DefinitionURL || "https://duckduckgo.com/?q=" + encodeURIComponent(tema),
+           linkTexto: "Ver fuente" + (d.AbstractSource ? " (" + d.AbstractSource + ")" : "") + " →", fuente: "DuckDuckGo" };
+}
+// Intenta una fuente sin que un error corte la búsqueda
+async function probar(fn) { try { return await fn(); } catch (e) { console.log("fuente falló:", e.message); return null; } }
+
 async function wikipedia(p) {
   const pideYT = PALABRAS_YT.test(sinTildes(p)); PALABRAS_YT.lastIndex = 0;
   const tema = sacarTema(p);
@@ -1313,14 +1528,34 @@ async function wikipedia(p) {
 
   if (pideYT) { const r = await intentarYT(); if (r) return r; }       // si preguntás por un youtuber, primero YouTube
 
+  const pn = sinTildes(p.toLowerCase()).replace(/[¿?¡!.,]/g, "").replace(/\s+/g, " ").trim();
+  // Definiciones de palabras -> Wikcionario
+  if (/\b(que significa|significado de|definicion de|que quiere decir|que es la palabra)\b/.test(pn)) {
+    const d = await probar(() => buscarWikcionario(p)); if (d) return guardarYDevolver(d, TTL_WIKI);
+  }
+  // Programación -> Stack Overflow
+  if (ES_PROGRAMACION.test(pn) && /\b(como|por que|que|error|no funciona|hacer)\b/.test(pn)) {
+    const so = await probar(() => buscarStackOverflow(p)); if (so) return guardarYDevolver(so, TTL_WIKI);
+  }
+  // Datos exactos (capital, población, edad, fechas...) -> Wikidata
+  const dato = await probar(() => buscarWikidata(pn)); if (dato) return guardarYDevolver(dato, TTL_DATO);
+
   const temaWiki = tema.replace(PALABRAS_YT, " ").replace(/\s+/g, " ").trim() || tema;
-  const es = await buscarWiki(temaWiki, "es");
+  const desdeArticulo = (r) => guardarYDevolver({ texto: azar(["Encontré esto en el artículo «" + r.titulo + "» de Wikipedia 📚\n\n", "Leí el artículo «" + r.titulo + "» y dice:\n\n"]) + r.extracto +
+      (PREGUNTA_COMPLEJA.test(sinTildes(p)) ? "\n\n📅 Si es un récord o algo que cambia seguido, puede que ya esté desactualizado." : ""),
+    link: r.link, linkTexto: "Ver «" + r.titulo + "» en Wikipedia →", fuente: "Wikipedia (artículo)" }, TTL_WIKI);
+  // Preguntas como "¿cuál fue el avión más vendido?": la respuesta está ADENTRO de un artículo
+  if (PREGUNTA_COMPLEJA.test(sinTildes(p))) { const r = await probar(() => leerWikipedia(temaWiki)); if (r) return desdeArticulo(r); }
+  const es = await probar(() => buscarWiki(temaWiki, "es"));
   if (es) return guardarYDevolver({ texto: azar(["¡Buena pregunta! Mirá lo que encontré:\n\n", "Esto es lo que sé:\n\n", "Busqué y encontré esto 📚\n\n", ""]) + es.extracto,
     link: es.link, linkTexto: "Ver en Wikipedia →", fuente: "Wikipedia" }, TTL_WIKI);
 
-  const en = await buscarWiki(temaWiki, "en");
+  if (!PREGUNTA_COMPLEJA.test(sinTildes(p))) { const r = await probar(() => leerWikipedia(temaWiki)); if (r) return desdeArticulo(r); }
+  const en = await probar(() => buscarWiki(temaWiki, "en"));
   if (en) return guardarYDevolver({ texto: "No lo encontré en español, pero Wikipedia en inglés dice esto 🇬🇧\n\n" + en.extracto,
     link: en.link, linkTexto: "Ver en Wikipedia (inglés) →", fuente: "Wikipedia en inglés" }, TTL_WIKI);
+
+  const dd = await probar(() => buscarDuckDuckGo(temaWiki)); if (dd) return guardarYDevolver(dd, TTL_WIKI);
 
   if (!pideYT) { const r = await intentarYT(); if (r) return r; }
 
