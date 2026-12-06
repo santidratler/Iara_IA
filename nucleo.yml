@@ -1,0 +1,40 @@
+name: Actualizar núcleo de Iara
+
+on:
+  schedule:
+    - cron: "17 6 * * 3,6" # miércoles y sábado 3:17 (hora argentina), después de cada día de entrenamiento
+  workflow_dispatch:         # botón para ejecutarlo a mano
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  nucleo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar herramientas
+        run: npm install --no-save firebase-admin
+
+      - name: Armar el núcleo
+        run: node robot/armar-nucleo.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+
+      - name: Proponer los cambios para que Santi los apruebe
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "Núcleo de Iara actualizado"
+          title: "🧠 Iara aprendió cosas nuevas"
+          body: |
+            El robot revisó los votos 👍/👎 y las preguntas sin respuesta.
+            Mirá los cambios en `nucleo.json` y, si están bien, tocá **Merge pull request**.
+          branch: nucleo-automatico
+          add-paths: nucleo.json
+          delete-branch: true
