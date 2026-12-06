@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi IA</title>
+<title>Iara IA</title>
 <style>
   body { font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 12px; }
   #chat { border: 1px solid #ccc; border-radius: 8px; padding: 8px; height: 65vh; overflow-y: auto; }
@@ -14,18 +14,58 @@
   form { display: flex; gap: 6px; margin-top: 8px; }
   input { flex: 1; padding: 10px; font-size: 16px; }
   button { padding: 10px; font-size: 16px; }
+  #login input { width: 100%; box-sizing: border-box; }
 </style>
 </head>
 <body>
-<h2>Mi IA</h2>
-<div id="chat"></div>
-<form id="form">
-  <input id="pregunta" placeholder="Preguntame algo..." autocomplete="off">
-  <button>Enviar</button>
-</form>
-<button id="borrar" style="margin-top:8px;font-size:12px">Borrar caché</button>
+<h2>Iara IA</h2>
 
-<script>
+<!-- PANTALLA DE INICIO DE SESIÓN -->
+<div id="login">
+  <p>Entrá con tu cuenta o creá una nueva.</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="email"><br><br>
+  <input id="clave" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password"><br><br>
+  <button id="btnEntrar">Entrar</button>
+  <button id="btnCrear">Crear cuenta</button>
+  <p id="errorLogin" style="color:#b91c1c"></p>
+</div>
+
+<!-- PANTALLA DEL CHAT -->
+<div id="app" style="display:none">
+  <div style="font-size:13px;margin-bottom:6px">
+    Conectado como <b id="usuario"></b> · <a href="#" id="salir">Salir</a>
+  </div>
+  <div id="chat"></div>
+  <form id="form">
+    <input id="pregunta" placeholder="Preguntame algo..." autocomplete="off">
+    <button>Enviar</button>
+  </form>
+  <button id="borrar" style="margin-top:8px;font-size:12px">Borrar caché</button>
+</div>
+
+<script type="module">import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, query, orderBy, limit }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ================= FIREBASE: PEGÁ ACÁ TU CONFIGURACIÓN =================
+// (la sacás de la consola de Firebase, ver instrucciones)
+const firebaseConfig = {
+  apiKey: "AIzaSyBpZ4uVVzGVjj08vE4b6DdOvkbw1yHle1A",
+  authDomain: "iara-ia-ce41f.firebaseapp.com",
+  projectId: "iara-ia-ce41f",
+  storageBucket: "iara-ia-ce41f.firebasestorage.app",
+  messagingSenderId: "916705654449",
+  appId: "1:916705654449:web:43e95498ff85a43d209490"
+};
+
+
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+let usuarioActual = null;
+
 // ================= CONFIGURACIÓN =================
 const TTL_CLIMA = 30 * 60 * 1000;            // nivel 2: 30 minutos
 const TTL_WIKI  = 30 * 24 * 60 * 60 * 1000;  // nivel 3: 30 días
@@ -137,6 +177,33 @@ async function responder(preguntaOriginal) {
   return await nivel3(p);
 }
 
+
+// ================= MEMORIA DEL USUARIO (en Firebase) =================
+// Cada usuario tiene su carpeta: usuarios/{su-id}/recuerdos y usuarios/{su-id}/mensajes
+function carpeta(nombre) { return collection(db, "usuarios", usuarioActual.uid, nombre); }
+
+async function memoria(p, original) {
+  // "recordá que ..." / "acordate que ..." -> guarda un recuerdo
+  const m = original.match(/^(record[aá]|acordate|acuérdate|guard[aá])\s+(que\s+)?(.+)/i);
+  if (m) {
+    await addDoc(carpeta("recuerdos"), { texto: m[3].trim(), fecha: Date.now() });
+    return "¡Listo! Lo guardé en tu memoria: \"" + m[3].trim() + "\"";
+  }
+  // "qué sabés de mí" / "qué recordás" -> lista los recuerdos
+  if (/qu[eé] (sab[eé]s|record[aá]s|te acord[aá]s)( de m[ií])?|mis recuerdos|mi memoria/.test(p)) {
+    const snap = await getDocs(query(carpeta("recuerdos"), orderBy("fecha")));
+    if (snap.empty) return "Todavía no tengo nada guardado sobre vos. Decime \"recordá que...\" y lo guardo.";
+    return "Esto es lo que sé de vos:\n" + snap.docs.map(d => "• " + d.data().texto).join("\n");
+  }
+  // "olvidá todo" -> borra los recuerdos
+  if (/olvid[aá] todo|borr[aá] (mi memoria|mis recuerdos)/.test(p)) {
+    const snap = await getDocs(carpeta("recuerdos"));
+    for (const d of snap.docs) await deleteDoc(d.ref);
+    return "Listo, borré todos tus recuerdos.";
+  }
+  return null;
+}
+
 // ================= PANTALLA =================
 const chat = document.getElementById("chat");
 function mostrar(texto, quien, origen) {
@@ -151,6 +218,24 @@ function mostrar(texto, quien, origen) {
   chat.appendChild(d);
   chat.scrollTop = chat.scrollHeight;
 }
+async function guardarMensaje(texto, quien, origen) {
+  try { await addDoc(carpeta("mensajes"), { texto, quien, origen: origen || "", fecha: Date.now() }); }
+  catch (e) { console.log("No se pudo guardar el mensaje", e); }
+}
+async function cargarHistorial() {
+  chat.innerHTML = "";
+  try {
+    const snap = await getDocs(query(carpeta("mensajes"), orderBy("fecha", "desc"), limit(30)));
+    const msgs = snap.docs.map(d => d.data()).reverse();
+    if (msgs.length === 0) {
+      mostrar("¡Hola! Soy Iara. Probá: \"cuánto es 12 por 7\", \"clima en Ushuaia\", \"cuándo voló el Airbus A380\" o \"recordá que me gustan los aviones\".", "ia");
+    }
+    msgs.forEach(m => mostrar(m.texto, m.quien, m.origen));
+  } catch (e) {
+    mostrar("No pude cargar tu historial: " + e.message, "ia");
+  }
+}
+
 document.getElementById("form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const input = document.getElementById("pregunta");
@@ -158,18 +243,60 @@ document.getElementById("form").addEventListener("submit", async (ev) => {
   if (!q) return;
   input.value = "";
   mostrar(q, "yo");
+  guardarMensaje(q, "yo");
   try {
-    const r = await responder(q);
+    const p = q.toLowerCase().trim();
+    const rm = await memoria(p, q);
+    const r = rm ? { texto: rm, origen: "🧠 tu memoria (Firebase)" } : await responder(q);
     mostrar(r.texto, "ia", r.origen);
+    guardarMensaje(r.texto, "ia", r.origen);
   } catch (e) {
-    mostrar("Hubo un error de conexión. Probá de nuevo.", "ia");
+    mostrar("Hubo un error: " + e.message, "ia");
   }
 });
 document.getElementById("borrar").addEventListener("click", () => {
   try { localStorage.removeItem("cache_ia"); } catch (e) {}
   mostrar("Caché borrada.", "ia");
 });
-mostrar("¡Hola! Soy tu IA. Probá: \"cuánto es 12 por 7\", \"clima en Ushuaia\" o \"cuándo voló el Airbus A380\".", "ia");
+
+// ================= CUENTAS =================
+const ERRORES = {
+  "auth/invalid-email": "El email no es válido.",
+  "auth/invalid-credential": "Email o contraseña incorrectos.",
+  "auth/wrong-password": "Contraseña incorrecta.",
+  "auth/user-not-found": "No existe una cuenta con ese email.",
+  "auth/email-already-in-use": "Ya existe una cuenta con ese email. Tocá \"Entrar\".",
+  "auth/weak-password": "La contraseña tiene que tener al menos 6 caracteres.",
+  "auth/unauthorized-domain": "Falta autorizar este dominio en Firebase (Authentication → Settings → Authorized domains).",
+  "auth/too-many-requests": "Demasiados intentos. Esperá un rato y probá de nuevo."
+};
+function errorLogin(e) {
+  document.getElementById("errorLogin").textContent = ERRORES[e.code] || ("Error: " + e.message);
+}
+function datosLogin() {
+  return [document.getElementById("email").value.trim(), document.getElementById("clave").value];
+}
+document.getElementById("btnEntrar").addEventListener("click", async () => {
+  const [email, clave] = datosLogin();
+  try { await signInWithEmailAndPassword(auth, email, clave); } catch (e) { errorLogin(e); }
+});
+document.getElementById("btnCrear").addEventListener("click", async () => {
+  const [email, clave] = datosLogin();
+  try { await createUserWithEmailAndPassword(auth, email, clave); } catch (e) { errorLogin(e); }
+});
+document.getElementById("salir").addEventListener("click", (ev) => { ev.preventDefault(); signOut(auth); });
+
+// Cuando alguien entra o sale, cambia la pantalla
+onAuthStateChanged(auth, (user) => {
+  usuarioActual = user;
+  document.getElementById("login").style.display = user ? "none" : "block";
+  document.getElementById("app").style.display = user ? "block" : "none";
+  if (user) {
+    document.getElementById("usuario").textContent = user.email;
+    document.getElementById("errorLogin").textContent = "";
+    cargarHistorial();
+  }
+});
 </script>
 </body>
 </html>
