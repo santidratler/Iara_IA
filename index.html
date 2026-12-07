@@ -184,6 +184,10 @@
   .comparar .opcion .mono { color: var(--acento); }
   .comparar .saltar { background: none; border: 0; color: var(--tenue); font-size: 12.5px; padding: 4px 0; }
   @media (max-width: 600px) { .comparar .opciones { grid-template-columns: 1fr; } }
+  .imagenMsg { margin: 10px 0 2px; max-width: 440px; border-radius: 12px; overflow: hidden; border: 1px solid var(--borde); background: var(--panel2); }
+  .imagenMsg img { display: block; width: 100%; max-height: 320px; object-fit: cover; cursor: zoom-in; }
+  .imagenMsg figcaption { font-size: 11px; color: var(--tenue); padding: 5px 10px; }
+  .imagenMsg figcaption a { color: var(--tenue) !important; font-weight: 400 !important; }
   .acciones .icono.votado { color: var(--acento); background: color-mix(in srgb, var(--acento) 15%, transparent); }
   .acciones .mono { color: var(--tenue); margin-left: 6px; font-size: 11px; }
   .escribiendo span { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: var(--acento); animation: punto 1s infinite; }
@@ -501,6 +505,13 @@
           <div class="tenue" style="margin-top:16px">Oscurecer el fondo</div>
           <input type="range" id="optOscuro" min="0" max="0.85" step="0.05">
           <div class="fila"><span>Borde brillante animado en el chat</span><label class="switch"><input type="checkbox" id="optBrillos"><span></span></label></div>
+        </div>
+
+        <div class="tarjeta">
+          <div class="cabecera" style="margin:0"><div class="titulo">Búsqueda en internet</div><span class="mono meta">TAVILY</span></div>
+          <div class="fila"><span>Buscar primero en internet</span><label class="switch"><input type="checkbox" id="optInternetPrimero"><span></span></label></div>
+          <p class="tenue" style="line-height:1.55">Prendido: Iara busca primero en internet (más completo y actual). Apagado: usa internet solo cuando sus otras fuentes no encuentran nada. Los datos exactos (capitales, edades) y los significados siempre salen de Wikidata y Wikcionario.</p>
+          <div class="mono tenue" id="usoInternet"></div>
         </div>
 
         <div class="tarjeta">
@@ -1268,7 +1279,7 @@ async function buscarWiki(tema, idioma) {
   const titulo = res.title.replace(/ /g, "_");
   const resumen = await (await fetch(`${base}/api/rest_v1/page/summary/` + encodeURIComponent(titulo))).json();
   if (!resumen.extract || resumen.type === "disambiguation") return null;
-  return { extracto: resumen.extract, link: `${base}/wiki/` + encodeURIComponent(titulo) };
+  return { extracto: resumen.extract, link: `${base}/wiki/` + encodeURIComponent(titulo), imagen: (resumen.thumbnail && resumen.thumbnail.source) || "" };
 }
 
 const formatearNumero = (n) => Number(n).toLocaleString("es-AR");
@@ -1293,7 +1304,8 @@ async function buscarYouTube(tema) {
   if (sn.publishedAt) texto += ` Creó el canal el ${new Date(sn.publishedAt).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })}.`;
   if (sn.country) texto += ` País: ${sn.country}.`;
   const link = sn.customUrl ? "https://www.youtube.com/" + sn.customUrl : "https://www.youtube.com/channel/" + id;
-  return { texto, link, linkTexto: "Ver canal en YouTube →" };
+  const fotos = sn.thumbnails || {};
+  return { texto, link, linkTexto: "Ver canal en YouTube →", imagen: ((fotos.high || fotos.medium || fotos.default || {}).url) || "" };
 }
 
 // ---------- LECTOR: lee artículos completos de Wikipedia y busca la oración que responde ----------
@@ -1362,7 +1374,10 @@ async function leerWikipedia(pregunta, idioma = "es", original = pregunta) {
         if (cobertura < 0.6) return;
         const focoEnOracion = foco.filter(c => variantes(c).some(v => n.includes(v))).length;
         const focoEnSeccion = foco.filter(c => variantes(c).some(v => seccion.includes(v))).length;
-        if (foco.length && !focoEnOracion && !focoEnSeccion) return;   // tiene que hablar de lo que se preguntó
+        // La oración tiene que hablar de LO QUE SE PREGUNTÓ (no alcanza con el título de la sección)
+        if (foco.length && (focoEnOracion + focoEnSeccion * 0.5) / foco.length < 0.5) return;
+        // "el más vendido" -> la oración tiene que decir "más vendido / más entregas / más unidades..." (no "más accidentes")
+        if (superlativo && !variantes(superlativo).some(v => new RegExp("\\b(mas|menos|mayor|menor)( \\w+){0,2} " + v + "|" + v + "\\w* (de la historia|record)|record de " + v).test(n))) return;
         let puntos = cobertura * 10 - posicion * 0.5 + focoEnOracion * 3 + focoEnSeccion * 4;
         if (!seccion && foco.length) puntos -= 2;   // la introducción suele ser la definición general
         if (superlativo && variantes(superlativo).some(v => new RegExp("\\b(mas|menos)( \\w+)? " + v).test(n))) puntos += 6;
@@ -1383,7 +1398,9 @@ async function leerWikipedia(pregunta, idioma = "es", original = pregunta) {
     });
   });
   if (!mejor || mejor.puntos < 6) return null;
-  return { extracto: mejor.oracion, titulo: mejor.titulo, link: `${base}/wiki/` + encodeURIComponent(mejor.titulo.replace(/ /g, "_")) };
+  const imagen = await probar(() => fotoDeArticulo(mejor.titulo, idioma));
+  return { extracto: mejor.oracion, titulo: mejor.titulo, segura: mejor.puntos >= 12, imagen: imagen || "",
+           link: `${base}/wiki/` + encodeURIComponent(mejor.titulo.replace(/ /g, "_")) };
 }
 
 // ---------- MÁS FUENTES GRATIS (sin clave): Wikidata, Wikcionario, Stack Overflow, DuckDuckGo ----------
@@ -1561,6 +1578,21 @@ async function buscarEnInternet(pregunta) {
   return { texto, link: res[0] ? res[0].url : "", linkTexto: "Ver la fuente principal →", fuente: "Internet (Tavily)" };
 }
 
+// ---------- IMÁGENES (gratis, de Wikipedia / Wikimedia Commons) ----------
+async function fotoDeArticulo(titulo, idioma = "es") {
+  const r = await (await fetch(`https://${idioma}.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=640&redirects=1&format=json&origin=*&titles=` + encodeURIComponent(titulo))).json();
+  const pag = Object.values((r.query && r.query.pages) || {})[0];
+  return (pag && pag.thumbnail && pag.thumbnail.source) || null;
+}
+// Busca el artículo del tema y devuelve su foto (solo si el artículo es de verdad sobre ese tema)
+async function imagenDeWikipedia(tema) {
+  const r = await (await fetch(`https://es.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=3&gsrsearch=${encodeURIComponent(tema)}&prop=pageimages|extracts&exintro=1&explaintext=1&exsentences=1&piprop=thumbnail&pithumbsize=640&format=json&origin=*`)).json();
+  const paginas = Object.values((r.query && r.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+  const pag = paginas.find(p => p.thumbnail && esRelevante(tema, p.title, ""));
+  return pag ? { url: pag.thumbnail.source, titulo: pag.title, resumen: pag.extract || "", link: "https://es.wikipedia.org/wiki/" + encodeURIComponent(pag.title.replace(/ /g, "_")) } : null;
+}
+const PIDE_FOTO = /^(?:iara,?\s+)?(?:mostrame|mostra|ensename|pasame|quiero ver|busca(?:me)?|dame)?\s*(?:una |la |unas |las )?(?:foto|fotos|imagen|imagenes|fotografia)s?\s+(?:de|del|de la|de los|de las)\s+(.+)$/;
+
 async function wikipedia(p) {
   const pideYT = PALABRAS_YT.test(sinTildes(p)); PALABRAS_YT.lastIndex = 0;
   const tema = sacarTema(p);
@@ -1569,7 +1601,24 @@ async function wikipedia(p) {
   const guardado = buscarEnCache(clave);
   if (guardado) return { ...guardado, origen: "💾 caché · " + (guardado.fuente || "") };
 
-  const guardarYDevolver = (valor, ttl) => { ponerEnCache(clave, valor, ttl); return { ...valor, origen: "🌐 " + valor.fuente }; };
+  const guardarYDevolver = async (valor, ttl) => {
+    // Si la respuesta no trae foto, busca una en Wikipedia sobre el tema (gratis, no gasta Tavily)
+    if (!valor.imagen && !["Stack Overflow", "Wikcionario"].includes(valor.fuente)) {
+      const temaFoto = tema.replace(PALABRAS_YT, " ").replace(/\s+/g, " ").trim();
+      const f = temaFoto && await probar(() => imagenDeWikipedia(temaFoto));
+      if (f) valor.imagen = f.url;
+    }
+    ponerEnCache(clave, valor, ttl);
+    return { ...valor, origen: "🌐 " + valor.fuente };
+  };
+  // "Mostrame una foto del A320" -> directo a la imagen
+  const pidioFoto = sinTildes(p.toLowerCase()).replace(/[¿?¡!.,]/g, "").trim().match(PIDE_FOTO);
+  if (pidioFoto) {
+    const f = await probar(() => imagenDeWikipedia(quitarArticulo(pidioFoto[1])));
+    if (f) return guardarYDevolver({ texto: azar(["Acá tenés una foto de «" + f.titulo + "» 📷", "Mirá, encontré esta imagen de «" + f.titulo + "» 📷"]) + (f.resumen ? "\n\n" + f.resumen : ""),
+      link: f.link, linkTexto: "Ver «" + f.titulo + "» en Wikipedia →", imagen: f.url, fuente: "Wikipedia (imagen)" }, TTL_WIKI);
+    return { texto: "No encontré una foto de eso 😕 Probá con otro nombre.", origen: "📷 imagen" };
+  }
   const intentarYT = async () => {
     try { const yt = await buscarYouTube(tema); if (yt) return guardarYDevolver({ ...yt, fuente: "YouTube" }, TTL_YT); }
     catch (e) { return { texto: "Quise buscar en YouTube pero " + e.message + " 😕 Probá mañana.", origen: "📺 YouTube" }; }
@@ -1597,24 +1646,33 @@ async function wikipedia(p) {
   if (ES_ACTUAL.test(pn) && internetDisponible()) { const r = await intentarInternet(); if (r && !r.sinGuardar) return r; }
   // Datos exactos (capital, población, edad, fechas...) -> Wikidata
   const dato = await probar(() => buscarWikidata(pn)); if (dato) return guardarYDevolver(dato, TTL_DATO);
+  // "Buscar primero en internet" (Ajustes): Tavily antes que Wikipedia, mientras queden búsquedas del día
+  if (pref("internetPrimero", true) && internetDisponible() && !ES_ACTUAL.test(pn)) { const r = await intentarInternet(); if (r && !r.sinGuardar) return r; }
 
   const temaWiki = tema.replace(PALABRAS_YT, " ").replace(/\s+/g, " ").trim() || tema;
   const desdeArticulo = (r) => guardarYDevolver({ texto: azar(["Encontré esto en el artículo «" + r.titulo + "» de Wikipedia 📚\n\n", "Leí el artículo «" + r.titulo + "» y dice:\n\n"]) + r.extracto +
       (PREGUNTA_COMPLEJA.test(sinTildes(p)) ? "\n\n📅 Si es un récord o algo que cambia seguido, puede que ya esté desactualizado." : ""),
-    link: r.link, linkTexto: "Ver «" + r.titulo + "» en Wikipedia →", fuente: "Wikipedia (artículo)" }, TTL_WIKI);
+    link: r.link, linkTexto: "Ver «" + r.titulo + "» en Wikipedia →", imagen: r.imagen, fuente: "Wikipedia (artículo)" }, TTL_WIKI);
   // Preguntas como "¿cuál fue el avión más vendido?": la respuesta está ADENTRO de un artículo
   const especifica = PREGUNTA_ESPECIFICA.test(pn) && !/^(que es|que son|quien es|quien fue|quienes son)\b/.test(pn);
   // "¿Cómo se forma...?", "¿cuál fue el más...?": la respuesta está ADENTRO del artículo, no en el resumen
-  if (especifica) { const r = await probar(() => leerWikipedia(temaWiki, "es", p)); if (r) return desdeArticulo(r); }
+  let dudosa = null;   // respuesta de Wikipedia que se parece, pero no es seguro que responda
+  if (especifica) {
+    const r = await probar(() => leerWikipedia(temaWiki, "es", p));
+    if (r && r.segura) return desdeArticulo(r);
+    if (r) dudosa = r;
+  }
   if (especifica && internetDisponible()) { const r = await intentarInternet(); if (r && !r.sinGuardar) return r; }
+  if (dudosa) return guardarYDevolver({ texto: "No encontré una respuesta exacta 🤔 Lo más parecido que encontré está en el artículo «" + dudosa.titulo + "»:\n\n" + dudosa.extracto,
+      link: dudosa.link, linkTexto: "Ver «" + dudosa.titulo + "» en Wikipedia →", imagen: dudosa.imagen, fuente: "Wikipedia (parecido)" }, TTL_WIKI);
   const es = await probar(() => buscarWiki(temaWiki, "es"));
   if (es) return guardarYDevolver({ texto: (especifica ? "No encontré la respuesta exacta, pero esto es lo que sé del tema:\n\n" : azar(["¡Buena pregunta! Mirá lo que encontré:\n\n", "Esto es lo que sé:\n\n", "Busqué y encontré esto 📚\n\n", ""])) + es.extracto,
-    link: es.link, linkTexto: "Ver en Wikipedia →", fuente: "Wikipedia" }, TTL_WIKI);
+    link: es.link, linkTexto: "Ver en Wikipedia →", imagen: es.imagen, fuente: "Wikipedia" }, TTL_WIKI);
 
-  if (!especifica) { const r = await probar(() => leerWikipedia(temaWiki, "es", p)); if (r) return desdeArticulo(r); }
+  if (!especifica) { const r = await probar(() => leerWikipedia(temaWiki, "es", p)); if (r && r.segura) return desdeArticulo(r); }
   const en = await probar(() => buscarWiki(temaWiki, "en"));
   if (en) return guardarYDevolver({ texto: "No lo encontré en español, pero Wikipedia en inglés dice esto 🇬🇧\n\n" + en.extracto,
-    link: en.link, linkTexto: "Ver en Wikipedia (inglés) →", fuente: "Wikipedia en inglés" }, TTL_WIKI);
+    link: en.link, linkTexto: "Ver en Wikipedia (inglés) →", imagen: en.imagen, fuente: "Wikipedia en inglés" }, TTL_WIKI);
 
   const dd = await probar(() => buscarDuckDuckGo(temaWiki)); if (dd) return guardarYDevolver(dd, TTL_WIKI);
   if (!especifica && internetDisponible()) { const r = await intentarInternet(); if (r) return r; }
@@ -1845,7 +1903,7 @@ async function abrirChat(id) {
     const snap = await getDocs(query(colMensajes(id), orderBy("fecha"), limit(300)));
     cont.innerHTML = "";
     conversacionCodigo = [];
-    snap.docs.forEach(d => { const m = d.data(); burbuja(m.texto, m.quien, m.origen, m.link, m.fecha, m.linkTexto);
+    snap.docs.forEach(d => { const m = d.data(); burbuja(m.texto, m.quien, m.origen, m.link, m.fecha, m.linkTexto, null, m.imagen);
       if (c.modo === "codigo") conversacionCodigo.push({ role: m.quien === "yo" ? "user" : "assistant", content: m.texto }); });
     bajar();
   } catch (e) { cont.innerHTML = ""; burbuja("No pude cargar este chat: " + e.message, "ia"); }
@@ -2194,7 +2252,7 @@ function actualizarBotonEnviar() {
 // =====================================================================
 const bajar = () => { const v = $("vistaChat"); v.scrollTop = v.scrollHeight; };
 const horaCorta = (ms) => new Date(ms || Date.now()).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
-function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo) {
+function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo, imagen) {
   const partesPrefijo = prefijo || [];
   const d = document.createElement("div"); d.className = "msg " + quien;
   if (quien === "yo") { const t = document.createElement("div"); t.textContent = texto; d.appendChild(t); }
@@ -2204,6 +2262,15 @@ function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo) {
     const n = document.createElement("div"); n.className = "nombre"; n.textContent = "Iara"; cuerpo.appendChild(n);
     const t = document.createElement("div"); if (texto.includes("```")) dibujarRico(t, texto); else t.textContent = texto; cuerpo.appendChild(t);
     if (link) { const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = linkTexto || "Ver fuente →"; a.style.display = "inline-block"; a.style.marginTop = "6px"; cuerpo.appendChild(a); }
+    if (imagen && /^https:\/\//.test(imagen)) {
+      const fig = document.createElement("figure"); fig.className = "imagenMsg";
+      const img = document.createElement("img"); img.src = imagen; img.loading = "lazy"; img.alt = "Imagen relacionada";
+      img.onclick = () => window.open(imagen.replace(/\/thumb\/(.+)\/[^/]+$/, "/$1"), "_blank", "noopener");
+      img.onerror = () => fig.remove();
+      const cap = document.createElement("figcaption");
+      cap.textContent = /ytimg|ggpht|googleusercontent/.test(imagen) ? "Imagen: YouTube" : "Imagen: Wikimedia Commons (licencia libre)";
+      fig.append(img, cap); cuerpo.appendChild(fig);
+    }
     const acc = document.createElement("div"); acc.className = "acciones";
     const oir = document.createElement("button"); oir.className = "icono"; oir.title = "Escuchar"; oir.innerHTML = icono("voz"); oir.onclick = () => hablar(texto, true);
     const cop = document.createElement("button"); cop.className = "icono"; cop.title = "Copiar"; cop.innerHTML = icono("copiar");
@@ -2270,9 +2337,9 @@ async function enviar(q) {
         aviso("¡Gracias! Así aprendo a sonar más humana 🧠");
       }
     }
-    burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto, r.prefijo);
+    burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto, r.prefijo, r.imagen);
     sonido.recibir(); hablar(r.texto);
-    await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link ? { link: r.link, linkTexto: r.linkTexto || "" } : {}) });
+    await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link ? { link: r.link, linkTexto: r.linkTexto || "" } : {}), ...(r.imagen ? { imagen: r.imagen } : {}) });
     tocarChat();
   } catch (e) {
     puntos.remove(); sonido.error();
@@ -2374,6 +2441,7 @@ function mostrarVista(cual) {
   if (cual !== "Chat") $("tituloBarra").textContent = cual === "Inicio" ? "Iara" : cual;
   else if (chatActual) $("tituloBarra").textContent = chatActual.titulo;
   if (cual === "Memoria") actualizarUso();
+  if (cual === "Ajustes") mostrarUsoInternet();
   if (cual === "Chat") { bajar(); if (!esCelu()) setTimeout(() => $("preguntaChat").focus(), 30); }
   $("app").classList.remove("menuAbierto");
 }
@@ -2401,6 +2469,12 @@ $("optVelocidad").onchange = (e) => guardarPref("velocidad", parseFloat(e.target
 $("optTono").onchange = (e) => guardarPref("tono", parseFloat(e.target.value));
 $("optOscuro").oninput = (e) => { document.documentElement.style.setProperty("--oscuro", e.target.value); guardarPref("oscuro", e.target.value); };
 $("optVozNombre").onchange = (e) => guardarPref("vozNombre", e.target.value);
+$("optInternetPrimero").checked = pref("internetPrimero", true);
+$("optInternetPrimero").onchange = (e) => { guardarPref("internetPrimero", e.target.checked); aviso(e.target.checked ? "Iara va a buscar primero en internet" : "Iara va a usar internet solo cuando haga falta"); };
+function mostrarUsoInternet() {
+  const usadas = pref("internet_" + new Date().toLocaleDateString("sv"), 0);
+  $("usoInternet").textContent = internetDisponible() ? `Hoy: ${usadas} de ${LIMITE_INTERNET_DIA} búsquedas en este dispositivo` : "Falta configurar el intermediario (BUSCADOR_URL)";
+}
 $("optModeloCodigo").value = pref("modeloCodigo", "auto");
 $("optModeloCodigo").onchange = (e) => { guardarPref("modeloCodigo", e.target.value); motorCodigo = null; motorCargando = null; aviso("Se usará en el próximo chat de código"); };
 $("borrarModelo").onclick = async () => {
