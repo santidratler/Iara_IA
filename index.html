@@ -1536,6 +1536,31 @@ async function buscarDuckDuckGo(tema) {
 // Intenta una fuente sin que un error corte la búsqueda
 async function probar(fn) { try { return await fn(); } catch (e) { console.log("fuente falló:", e.message); return null; } }
 
+// ---------- BÚSQUEDA EN INTERNET (Tavily, a través del intermediario de Cloudflare) ----------
+// Pegá acá la dirección de tu intermediario (termina en .workers.dev). Si queda así, Iara no busca en internet.
+const BUSCADOR_URL = "https://iara-buscador.santidratler.workers.dev";
+const LIMITE_INTERNET_DIA = 20;   // búsquedas en internet por día en cada dispositivo (cuida los 1.000 créditos del mes)
+const TTL_NOTICIA = 6 * 60 * 60 * 1000;
+const ES_ACTUAL = /\b(hoy|ayer|esta semana|este mes|noticia|noticias|ultim[oa]s?|actual|actualmente|ahora|reciente|recientemente|todavia|sigue|resultado|gano|2026|2027)\b/;
+const internetDisponible = () => BUSCADOR_URL && !BUSCADOR_URL.startsWith("PEGAR");
+
+async function buscarEnInternet(pregunta) {
+  if (!internetDisponible()) return null;
+  const clave = "internet_" + new Date().toLocaleDateString("sv");
+  const usadas = pref(clave, 0);
+  if (usadas >= LIMITE_INTERNET_DIA) return { texto: "Hoy ya usé todas mis búsquedas en internet 😅 Mañana puedo buscar de nuevo.", origen: "🌐 Internet", sinGuardar: true };
+  const r = await fetch(BUSCADOR_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta }) });
+  guardarPref(clave, usadas + 1);
+  const d = await r.json();
+  if (d.error) throw new Error(d.error);
+  const res = d.resultados || [];
+  if (!d.respuesta && !res.length) return null;
+  let texto = "Busqué en internet 🌐\n\n" + (d.respuesta || res[0].texto);
+  const fuentes = res.slice(0, 3).map(x => "• " + x.titulo + " (" + (() => { try { return new URL(x.url).hostname.replace(/^www\./, ""); } catch (e) { return ""; } })() + ")");
+  if (fuentes.length) texto += "\n\nFuentes:\n" + fuentes.join("\n");
+  return { texto, link: res[0] ? res[0].url : "", linkTexto: "Ver la fuente principal →", fuente: "Internet (Tavily)" };
+}
+
 async function wikipedia(p) {
   const pideYT = PALABRAS_YT.test(sinTildes(p)); PALABRAS_YT.lastIndex = 0;
   const tema = sacarTema(p);
@@ -1562,6 +1587,14 @@ async function wikipedia(p) {
   if (ES_PROGRAMACION.test(pn) && /\b(como|por que|que|error|no funciona|hacer)\b/.test(pn)) {
     const so = await probar(() => buscarStackOverflow(p)); if (so) return guardarYDevolver(so, TTL_WIKI);
   }
+  // Cosas actuales (noticias, "hoy", resultados): Wikipedia puede estar desactualizada -> internet primero
+  const intentarInternet = async () => {
+    const r = await probar(() => buscarEnInternet(p));
+    if (!r) return null;
+    if (r.sinGuardar) return r;
+    return guardarYDevolver(r, ES_ACTUAL.test(pn) ? TTL_NOTICIA : TTL_WIKI);
+  };
+  if (ES_ACTUAL.test(pn) && internetDisponible()) { const r = await intentarInternet(); if (r && !r.sinGuardar) return r; }
   // Datos exactos (capital, población, edad, fechas...) -> Wikidata
   const dato = await probar(() => buscarWikidata(pn)); if (dato) return guardarYDevolver(dato, TTL_DATO);
 
@@ -1573,6 +1606,7 @@ async function wikipedia(p) {
   const especifica = PREGUNTA_ESPECIFICA.test(pn) && !/^(que es|que son|quien es|quien fue|quienes son)\b/.test(pn);
   // "¿Cómo se forma...?", "¿cuál fue el más...?": la respuesta está ADENTRO del artículo, no en el resumen
   if (especifica) { const r = await probar(() => leerWikipedia(temaWiki, "es", p)); if (r) return desdeArticulo(r); }
+  if (especifica && internetDisponible()) { const r = await intentarInternet(); if (r && !r.sinGuardar) return r; }
   const es = await probar(() => buscarWiki(temaWiki, "es"));
   if (es) return guardarYDevolver({ texto: (especifica ? "No encontré la respuesta exacta, pero esto es lo que sé del tema:\n\n" : azar(["¡Buena pregunta! Mirá lo que encontré:\n\n", "Esto es lo que sé:\n\n", "Busqué y encontré esto 📚\n\n", ""])) + es.extracto,
     link: es.link, linkTexto: "Ver en Wikipedia →", fuente: "Wikipedia" }, TTL_WIKI);
@@ -1583,11 +1617,12 @@ async function wikipedia(p) {
     link: en.link, linkTexto: "Ver en Wikipedia (inglés) →", fuente: "Wikipedia en inglés" }, TTL_WIKI);
 
   const dd = await probar(() => buscarDuckDuckGo(temaWiki)); if (dd) return guardarYDevolver(dd, TTL_WIKI);
+  if (!especifica && internetDisponible()) { const r = await intentarInternet(); if (r) return r; }
 
   if (!pideYT) { const r = await intentarYT(); if (r) return r; }
 
   anotarSinRespuesta(tema);
-  return { texto: azar([`Busqué "${tema}" en Wikipedia${YOUTUBE_KEY.startsWith("PEGAR") ? "" : " y en YouTube"}, pero no encontré nada 😕 Prefiero decirte que no sé antes que inventar. ¿Probamos con otras palabras?`,
+  return { texto: azar([`Busqué "${tema}" en todas mis fuentes, pero no encontré nada 😕 Prefiero decirte que no sé antes que inventar. ¿Probamos con otras palabras?`,
                         `Mmm, no encontré información sobre "${tema}" 🤔 Si es un youtuber, probá escribiendo "youtuber ${tema}".`]),
            origen: "🔎 búsqueda" };
 }
@@ -1708,6 +1743,10 @@ async function responder(original) {
   const r = await responderUno(partido.principal);
   const inicio = partes.join(" ");
   if (ES_DATO(r.origen)) {
+    if (/^Busqué en internet 🌐\s*\n*/.test(r.texto)) {
+      const c = elegir(["Busqué en internet y encontré esto:", "Me fijé en internet:", "Encontré esto en internet:"]);
+      return { ...r, texto: inicio + " " + c + "\n\n" + r.texto.replace(/^Busqué en internet 🌐\s*\n*/, ""), prefijo: [...partes, c] };
+    }
     const art = r.texto.match(INTRO_ARTICULO);
     if (art) {   // "Encontré esto en el artículo «X»..." -> una sola intro, más natural
       const titulo = art[1] || art[2];
