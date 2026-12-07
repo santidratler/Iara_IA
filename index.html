@@ -1379,6 +1379,16 @@ async function leerWikipedia(pregunta, idioma = "es", original = pregunta) {
         // "el más vendido" -> la oración tiene que decir "más vendido / más entregas / más unidades..." (no "más accidentes")
         if (superlativo && !variantes(superlativo).some(v => new RegExp("\\b(mas|menos|mayor|menor)( \\w+){0,2} " + v + "|" + v + "\\w* (de la historia|record)|record de " + v).test(n))) return;
         let puntos = cobertura * 10 - posicion * 0.5 + focoEnOracion * 3 + focoEnSeccion * 4;
+        // ¿La oración habla de OTRO récord? ("la aeronave con MÁS ACCIDENTES..., pero es la más vendida") -> dudosa
+        let otroRecord = false;
+        if (superlativo) {
+          const IGNORAR = new Set(["de", "que", "del", "o", "y", "tarde", "temprano", "bien", "mal", "alla", "aun", "comercial", "comerciales", "grande", "grandes", "importante", "importantes", "conocido", "conocida", "famoso", "famosa", "popular", "exitoso", "exitosa"]);
+          const records = [...n.matchAll(/\b(?:mas|menos|mayor|menor) (\w+)(?: (\w+))?/g)]
+            .map(m => IGNORAR.has(m[1]) && m[2] ? m[2] : m[1]).filter(w => !IGNORAR.has(w));
+          // el PRIMER récord que nombra la oración es su tema principal
+          otroRecord = records.length > 0 && !variantes(superlativo).some(v => records[0].startsWith(v) || v.startsWith(raiz(records[0])));
+          if (otroRecord) puntos -= 5;
+        }
         if (!seccion && foco.length) puntos -= 2;   // la introducción suele ser la definición general
         if (superlativo && variantes(superlativo).some(v => new RegExp("\\b(mas|menos)( \\w+)? " + v).test(n))) puntos += 6;
         const anios = (o.match(/\b(19|20)\d{2}\b/g) || []).map(Number);
@@ -1392,14 +1402,14 @@ async function leerWikipedia(pregunta, idioma = "es", original = pregunta) {
           if (explicar) {   // para "cómo" y "por qué": sumar las oraciones que siguen en el mismo párrafo
             for (let k = idx + 1; k < oraciones.length && respuesta.length < 550; k++) respuesta += " " + oraciones[k].trim();
           }
-          mejor = { puntos, oracion: respuesta, titulo };
+          mejor = { puntos, oracion: respuesta, titulo, otroRecord };
         }
       });
     });
   });
   if (!mejor || mejor.puntos < 6) return null;
   const imagen = await probar(() => fotoDeArticulo(mejor.titulo, idioma));
-  return { extracto: mejor.oracion, titulo: mejor.titulo, segura: mejor.puntos >= 12, imagen: imagen || "",
+  return { extracto: mejor.oracion, titulo: mejor.titulo, segura: mejor.puntos >= 12 && !mejor.otroRecord, imagen: imagen || "",
            link: `${base}/wiki/` + encodeURIComponent(mejor.titulo.replace(/ /g, "_")) };
 }
 
