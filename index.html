@@ -216,6 +216,23 @@
   #vistaPrevia .barraPrevia { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--borde); }
   #marcoPrevia { flex: 1; border: 0; background: #fff; width: 100%; }
 
+  /* ---------- Centro de monitoreo (staff) ---------- */
+  #staff { position: fixed; inset: 0; overflow-y: auto; background: var(--bg); z-index: 25; }
+  #staff .pagina { max-width: 1120px; }
+  .barraStaff { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 22px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 16px; }
+  .stat .num { font-family: var(--display); font-size: 32px; font-weight: 700; line-height: 1.1; margin: 6px 0 2px; }
+  .tablaStaff { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tablaStaff th { text-align: left; font-family: var(--mono); font-size: 11px; color: var(--tenue); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--borde); }
+  .tablaStaff td { padding: 9px 10px; border-bottom: 1px solid var(--borde); }
+  .tablaStaff tr:last-child td { border-bottom: 0; }
+  .punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--tenue); }
+  .punto.on { background: #10b981; box-shadow: 0 0 8px #10b981; }
+  .dosCol { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .dosCol { grid-template-columns: 1fr; } .tablaStaff .ocultarCelu { display: none; } }
+  @media (max-width: 520px) { .stats { grid-template-columns: 1fr 1fr; gap: 8px; } .stat { padding: 12px; } .stat .num { font-size: 26px; } .stat .mono { font-size: 10px; } }
+
   /* ---------- Memoria / Ajustes ---------- */
   .pagina { max-width: 760px; margin: 0 auto; padding: 8px 28px 40px; }
   .pagina .display { font-size: clamp(30px, 4vw, 44px); margin: 6px 0 8px; }
@@ -353,6 +370,7 @@
       <button class="item" data-vista="Inicio"><svg class="i"><use href="#i-casa"/></svg>Inicio</button>
       <button class="item" data-vista="Memoria"><svg class="i"><use href="#i-cerebro"/></svg>Memoria</button>
       <button class="item" data-vista="Ajustes"><svg class="i"><use href="#i-ajustes"/></svg>Ajustes</button>
+      <button class="item oculto" id="btnPanel"><svg class="i"><use href="#i-chispa"/></svg>Centro de monitoreo</button>
     </div>
     <div class="seccion"><span class="mono tenue">CHATS</span><span class="mono tenue" id="cuentaChats"></span></div>
     <label class="buscador"><svg class="i" style="width:15px;height:15px"><use href="#i-buscar"/></svg><input id="buscarChat" placeholder="Buscar chats"></label>
@@ -543,6 +561,37 @@
   </main>
 </div>
 
+<!-- ========== CENTRO DE MONITOREO (solo staff) ========== -->
+<div id="staff" class="oculto">
+  <div class="pagina">
+    <div class="meta" style="margin-top:22px">Staff · Solo lectura · Sin emails ni contraseñas</div>
+    <h1 class="display">Centro de monitoreo <span class="degrade">IARA</span></h1>
+    <div class="barraStaff">
+      <button class="btn chico" id="staffActualizar"><svg class="i" style="width:15px;height:15px"><use href="#i-enviar"/></svg>Actualizar</button>
+      <button class="btn sec chico" id="staffIrIara"><svg class="i" style="width:15px;height:15px"><use href="#i-chat"/></svg>Ir a Iara</button>
+      <button class="btn peligro chico" id="staffSalir"><svg class="i" style="width:15px;height:15px"><use href="#i-salir"/></svg>Cerrar sesión</button>
+      <span class="mono tenue" id="staffHora"></span>
+    </div>
+    <div class="cabecera"><div class="titulo">Usuarios</div></div>
+    <div class="stats" id="statsUsuarios"></div>
+    <div class="cabecera"><div class="titulo">Memoria y almacenamiento</div></div>
+    <div class="stats" id="statsMemoria"></div>
+    <div class="cabecera"><div class="titulo">Internet este mes</div><span class="tenue" id="staffMes"></span></div>
+    <div class="stats" id="statsInternet"></div>
+    <div class="cabecera"><div class="titulo">Lo que IARA aprendió</div></div>
+    <div class="stats" id="statsAprendizaje"></div>
+    <div class="dosCol">
+      <div class="tarjeta"><div class="cabecera" style="margin:0 0 6px"><div class="titulo">Usuarios registrados</div><span class="mono meta" id="staffCuenta"></span></div>
+        <table class="tablaStaff"><thead><tr><th>NOMBRE</th><th>ÚLTIMO USO</th><th>MENSAJES</th><th class="ocultarCelu">CHATS</th><th class="ocultarCelu">ESPACIO</th></tr></thead><tbody id="staffTabla"></tbody></table>
+      </div>
+      <div class="tarjeta"><div class="cabecera" style="margin:0 0 6px"><div class="titulo">Preguntas sin respuesta</div><span class="mono meta">TOP 8</span></div>
+        <div id="staffPendientes" class="suave" style="line-height:1.7"></div>
+        <p class="tenue" style="margin-top:12px">Agregales respuesta en respuestas.json y corré el robot.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="aviso"></div>
 <div id="vistaPrevia" class="oculto">
   <div class="ventana">
@@ -554,9 +603,9 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, signInWithCustomToken }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, doc, addDoc, getDoc, setDoc, getDocs, deleteDoc, query, orderBy, limit, increment }
+import { getFirestore, collection, collectionGroup, doc, addDoc, getDoc, setDoc, getDocs, deleteDoc, query, orderBy, limit, increment }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // =====================================================================
@@ -897,6 +946,8 @@ const colChats = () => collection(db, "usuarios", usuario.uid, "chats");
 const colMensajes = (chatId) => collection(db, "usuarios", usuario.uid, "chats", chatId, "mensajes");
 const medir = (obj) => new TextEncoder().encode(JSON.stringify(obj)).length + 64;
 
+// Contadores del usuario (el panel de staff lee solo esto, nunca los mensajes)
+function contar(campo, n) { if (!usuario || !n) return; setDoc(docPerfil(), { [campo]: increment(n) }, { merge: true }).catch(() => {}); }
 async function cargarPerfil() {
   const snap = await getDoc(docPerfil());
   if (snap.exists()) perfil = { apodo: "", bytes: 0, ...snap.data() };
@@ -915,7 +966,7 @@ async function liberarEspacio() {
     const snap = await getDocs(query(colMensajes(chatActual.id), orderBy("fecha"), limit(30)));
     if (snap.empty) return false;
     let lib = 0; for (const d of snap.docs) { lib += d.data().bytes || 0; await deleteDoc(d.ref); }
-    await sumarBytes(-lib); return true;
+    await sumarBytes(-lib); contar("mensajes", -snap.size); return true;
   }
   return false;
 }
@@ -927,6 +978,7 @@ async function guardarEn(col, datos, puedeLiberar) {
   }
   const ref = await addDoc(col, datos);
   await sumarBytes(datos.bytes);
+  if (col.id === "mensajes" || col.id === "recuerdos") contar(col.id, 1);
   return ref;
 }
 const guardar = (nombreCarpeta, datos) => guardarEn(carpeta(nombreCarpeta), datos, false);   // usado por los recuerdos
@@ -936,9 +988,12 @@ async function recalcularUso() {
   const sumar = (snap) => snap.forEach(d => total += d.data().bytes || medir(d.data()));
   sumar(await getDocs(carpeta("recuerdos")));
   sumar(await getDocs(carpeta("mensajes")));   // historial de versiones anteriores
-  for (const c of (await getDocs(colChats())).docs) sumar(await getDocs(colMensajes(c.id)));
+  const rec = await getDocs(carpeta("recuerdos"));
+  const listaChats = (await getDocs(colChats())).docs;
+  let mensajes = 0;
+  for (const c of listaChats) { const m = await getDocs(colMensajes(c.id)); mensajes += m.size; sumar(m); }
   perfil.bytes = total;
-  await setDoc(docPerfil(), { bytes: total }, { merge: true });
+  await setDoc(docPerfil(), { bytes: total, mensajes, chats: listaChats.length, recuerdos: rec.size, contadores: 1 }, { merge: true });
   actualizarUso();
 }
 function actualizarUso() {
@@ -967,6 +1022,7 @@ async function agregarRecuerdo(texto) {
 async function borrarRecuerdo(r) {
   await deleteDoc(r.ref);
   await sumarBytes(-(r.bytes || 0));
+  contar("recuerdos", -1);
   recuerdos = recuerdos.filter(x => x.id !== r.id);
   dibujarRecuerdos();
 }
@@ -1582,6 +1638,9 @@ async function buscarEnInternet(pregunta) {
   guardarPref(clave, usadas + 1);
   const d = await r.json();
   if (d.error) throw new Error(d.error);
+  const proveedor = String(d.proveedor || "tavily").toLowerCase().replace(/[^a-z]/g, "");
+  setDoc(doc(db, "aprendizaje", "datos", "estadisticas", new Date().toISOString().slice(0, 7)),
+    { busquedas: increment(1), [proveedor]: increment(1) }, { merge: true }).catch(() => {});
   const res = d.resultados || [];
   if (!d.respuesta && !res.length) return null;
   let texto = "Busqué en internet 🌐\n\n" + (d.respuesta || res[0].texto);
@@ -2010,6 +2069,7 @@ async function crearChat(primerMensaje) {
   const titulo = primerMensaje.replace(/\s+/g, " ").trim().slice(0, 48) + (primerMensaje.length > 48 ? "…" : "");
   const datos = { titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1), creado: Date.now(), actualizado: Date.now(), modo: modoNuevo };
   const ref = await addDoc(colChats(), datos);
+  contar("chats", 1);
   chatActual = { id: ref.id, ...datos };
   chats.unshift(chatActual);
   dibujarChats();
@@ -2045,6 +2105,7 @@ async function borrarChat(id, silencioso = false) {
   for (const d of snap.docs) { lib += d.data().bytes || 0; await deleteDoc(d.ref); }
   await deleteDoc(doc(colChats(), id));
   await sumarBytes(-lib);
+  contar("mensajes", -snap.size); contar("chats", -1);
   chats = chats.filter(c => c.id !== id);
   if (chatActual && chatActual.id === id && !silencioso) nuevoChat();
   dibujarChats();
@@ -2667,11 +2728,96 @@ $("btnComenzar").onclick = async () => {
   entro = true; mostrarPantalla();
   if (usuario) setTimeout(() => hablar(conNombre(azar(["¡Hola{n}! Qué bueno verte.", "¡Hola{n}! ¿En qué te ayudo hoy?"]))), 600);
 };
+let esStaff = false, verPanel = false;
 function mostrarPantalla() {
   if (!entro) return;
   $("login").classList.toggle("oculto", !!usuario);
-  $("app").classList.toggle("oculto", !usuario);
+  $("app").classList.toggle("oculto", !usuario || verPanel);
+  $("staff").classList.toggle("oculto", !usuario || !verPanel);
+  $("btnPanel").classList.toggle("oculto", !esStaff);
 }
+
+// =====================================================================
+// CENTRO DE MONITOREO (solo staff: las reglas de Firestore bloquean a cualquier otro)
+// =====================================================================
+const LIMITES_INTERNET = { tavily: 1000, exa: 2500 };
+function tarjetaStat(etiqueta, numero, detalle) {
+  const d = document.createElement("div"); d.className = "stat";
+  const a = document.createElement("div"); a.className = "mono tenue"; a.textContent = etiqueta.toUpperCase();
+  const b = document.createElement("div"); b.className = "num"; b.textContent = numero;
+  const c = document.createElement("div"); c.className = "tenue"; c.textContent = detalle || "";
+  d.append(a, b, c); return d;
+}
+const haceCuanto = (ms) => {
+  if (!ms) return "nunca";
+  const min = Math.round((Date.now() - ms) / 60000);
+  return min < 2 ? "ahora" : min < 60 ? `hace ${min} min` : min < 1440 ? `hace ${Math.round(min / 60)} h` : `hace ${Math.round(min / 1440)} días`;
+};
+const tamano = (b) => b < 1024 * 1024 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(2) + " MB";
+async function cargarPanel() {
+  $("staffHora").textContent = "Cargando...";
+  try {
+    const [perfiles, votos, sinResp, est] = await Promise.all([
+      getDocs(collectionGroup(db, "perfil")),
+      getDocs(collection(db, "aprendizaje", "datos", "votos")),
+      getDocs(collection(db, "aprendizaje", "datos", "sinRespuesta")),
+      getDoc(doc(db, "aprendizaje", "datos", "estadisticas", new Date().toISOString().slice(0, 7)))
+    ]);
+    const lista = perfiles.docs.map(d => ({ ...d.data() })).sort((a, b) => (b.ultimaVez || 0) - (a.ultimaVez || 0));
+    const ahora = Date.now(), dia = 86400000;
+    const activosHoy = lista.filter(u => u.ultimaVez && ahora - u.ultimaVez < dia).length;
+    const activos7 = lista.filter(u => u.ultimaVez && ahora - u.ultimaVez < 7 * dia).length;
+    const suma = (k) => lista.reduce((t, u) => t + (Number(u[k]) || 0), 0);
+
+    const U = $("statsUsuarios"); U.innerHTML = "";
+    U.append(tarjetaStat("Usuarios registrados", lista.length, "cuentas creadas"),
+             tarjetaStat("Activos hoy", activosHoy, "últimas 24 horas"),
+             tarjetaStat("Activos esta semana", activos7, "últimos 7 días"));
+    const M = $("statsMemoria"); M.innerHTML = "";
+    M.append(tarjetaStat("Mensajes guardados", suma("mensajes").toLocaleString("es-AR"), "en todos los chats"),
+             tarjetaStat("Chats", suma("chats").toLocaleString("es-AR"), "conversaciones"),
+             tarjetaStat("Recuerdos", suma("recuerdos").toLocaleString("es-AR"), "cosas que Iara recuerda"),
+             tarjetaStat("Espacio usado", tamano(suma("bytes")), "de " + tamano(lista.length * LIMITE_BYTES) + " posibles"));
+    const e = est.exists() ? est.data() : {};
+    $("staffMes").textContent = new Date().toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+    const I = $("statsInternet"); I.innerHTML = "";
+    const quedanT = Math.max(0, LIMITES_INTERNET.tavily - (e.tavily || 0)), quedanE = Math.max(0, LIMITES_INTERNET.exa - (e.exa || 0));
+    I.append(tarjetaStat("Búsquedas usadas", (e.busquedas || 0).toLocaleString("es-AR"), "este mes (sin contar caché)"),
+             tarjetaStat("Quedan en Tavily", quedanT.toLocaleString("es-AR"), "de " + LIMITES_INTERNET.tavily + " por mes"),
+             tarjetaStat("Quedan en Exa", "≈ " + quedanE.toLocaleString("es-AR"), "aprox., según su crédito"),
+             tarjetaStat("Total disponible", (quedanT + quedanE).toLocaleString("es-AR"), "búsquedas hasta fin de mes"));
+    const vs = votos.docs.map(d => d.data());
+    const A = $("statsAprendizaje"); A.innerHTML = "";
+    A.append(tarjetaStat("Votos recibidos", vs.reduce((t, v) => t + (v.positivos || 0) + (v.negativos || 0), 0).toLocaleString("es-AR"),
+                         "👍 " + vs.reduce((t, v) => t + (v.positivos || 0), 0) + " · 👎 " + vs.reduce((t, v) => t + (v.negativos || 0), 0)),
+             tarjetaStat("Frases favoritas", (NUCLEO.favoritos || []).length, "en el núcleo"),
+             tarjetaStat("Frases a evitar", (NUCLEO.evitar || []).length, "en el núcleo"),
+             tarjetaStat("Respuestas enseñadas", Object.keys(NUCLEO.respuestas || {}).length, "desde respuestas.json"),
+             tarjetaStat("Sin respuesta", sinResp.size, "preguntas anotadas"));
+    $("staffCuenta").textContent = lista.length + " USUARIOS";
+    const T = $("staffTabla"); T.innerHTML = "";
+    for (const u of lista) {
+      const tr = document.createElement("tr");
+      const activo = u.ultimaVez && ahora - u.ultimaVez < dia;
+      const celdas = [u.apodo || "Sin nombre", haceCuanto(u.ultimaVez), (u.mensajes || 0).toLocaleString("es-AR"), u.chats || 0, tamano(u.bytes || 0)];
+      celdas.forEach((v, i) => { const td = document.createElement("td"); if (i >= 3) td.className = "ocultarCelu";
+        if (i === 0) { const p = document.createElement("span"); p.className = "punto" + (activo ? " on" : ""); td.appendChild(p); }
+        td.appendChild(document.createTextNode(String(v))); tr.appendChild(td); });
+      T.appendChild(tr);
+    }
+    const P = $("staffPendientes"); P.innerHTML = "";
+    const top = sinResp.docs.map(d => d.data()).sort((a, b) => (b.veces || 0) - (a.veces || 0)).slice(0, 8);
+    if (!top.length) P.textContent = "Nada pendiente 🎉";
+    top.forEach(x => { const d = document.createElement("div"); d.textContent = "• " + x.tema + "  (" + (x.veces || 1) + "×)"; P.appendChild(d); });
+    $("staffHora").textContent = "Actualizado " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+  } catch (err) {
+    $("staffHora").textContent = "Error: " + err.message + " (¿publicaste las reglas nuevas?)";
+  }
+}
+$("staffActualizar").onclick = cargarPanel;
+$("btnPanel").onclick = () => { verPanel = true; mostrarPantalla(); cargarPanel(); };
+$("staffIrIara").onclick = () => { verPanel = false; mostrarPantalla(); };
+$("staffSalir").onclick = () => signOut(auth);
 const ERRORES = {
   "auth/invalid-email": "El email no es válido.", "auth/invalid-credential": "Email o contraseña incorrectos.",
   "auth/wrong-password": "Contraseña incorrecta.", "auth/user-not-found": "No existe una cuenta con ese email.",
@@ -2681,7 +2827,21 @@ const ERRORES = {
 };
 function errorLogin(e) { sonido.error(); $("errorLogin").textContent = ERRORES[e.code] || ("Error: " + e.message); }
 const datosLogin = () => [$("email").value.trim(), $("clave").value];
-$("btnEntrar").onclick = async () => { const [e, c] = datosLogin(); try { await signInWithEmailAndPassword(auth, e, c); } catch (err) { errorLogin(err); } };
+let pidioStaff = false;
+$("btnEntrar").onclick = async () => {
+  const [e, c] = datosLogin();
+  // ¿Token de staff? (6 caracteres: números y MAYÚSCULAS). Lo verifica el intermediario: el token NO está en esta página.
+  if (/^[A-Z0-9]{6}$/.test(c) && internetDisponible()) {
+    $("errorLogin").textContent = "Verificando...";
+    try {
+      const r = await fetch(BUSCADOR_URL.replace(/\/$/, "") + "/staff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: e, token: c }) });
+      const d = await r.json();
+      if (d.pase) { pidioStaff = true; await signInWithCustomToken(auth, d.pase); $("errorLogin").textContent = ""; return; }
+    } catch (err) { console.log("staff:", err.message); }
+    $("errorLogin").textContent = "";
+  }
+  try { await signInWithEmailAndPassword(auth, e, c); } catch (err) { errorLogin(err); }
+};
 $("btnCrear").onclick = async () => { const [e, c] = datosLogin(); try { await createUserWithEmailAndPassword(auth, e, c); } catch (err) { errorLogin(err); } };
 $("clave").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnEntrar").click(); });
 
@@ -2689,13 +2849,20 @@ onAuthStateChanged(auth, async (user) => {
   usuario = user; authListo();
   if (user) {
     $("errorLogin").textContent = ""; $("usuarioEmail").textContent = user.email;
-    try { await cargarPerfil(); $("apodo").value = perfil.apodo || ""; actualizarUso(); await cargarRecuerdos(); }
+    try {
+      await cargarPerfil(); $("apodo").value = perfil.apodo || ""; actualizarUso(); await cargarRecuerdos();
+      setDoc(docPerfil(), { ultimaVez: Date.now() }, { merge: true }).catch(() => {});
+      if (!perfil.contadores) recalcularUso().catch(() => {});   // primera vez: cuenta lo que ya tenía
+    }
     catch (e) { aviso("Error con la base de datos: " + e.message); }
     actualizarUsuario(); cargarVoces(); actualizarSaludo(); climaInicio(); $("datoDia").textContent = azar(DATOS);
     nuevoChat();
     try { await cargarChats(); } catch (e) { aviso("No pude cargar tus chats: " + e.message); }
+    try { esStaff = !!(await user.getIdTokenResult()).claims.staff; } catch (e) { esStaff = false; }
+    if (esStaff && pidioStaff) { verPanel = true; cargarPanel(); }
   } else {
     perfil = { apodo: "", bytes: 0 }; recuerdos = []; chats = []; chatActual = null; $("mensajes").innerHTML = "";
+    esStaff = false; verPanel = false; pidioStaff = false;
   }
   mostrarPantalla();
 });
