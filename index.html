@@ -505,6 +505,16 @@
         <p class="suave" style="margin:0 0 22px">Personalizá a Iara a tu gusto.</p>
 
         <div class="tarjeta">
+          <div class="cabecera" style="margin:0"><div class="titulo">Idioma</div><span class="mono meta">ES · EN</span></div>
+          <select id="optIdioma" class="campo" style="margin-top:12px">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+          <div class="botones"><button id="prepararTraductor" class="btn sec chico">Preparar traductor</button></div>
+          <div class="mono tenue" id="estadoTraductor" style="margin-top:8px"></div>
+        </div>
+
+        <div class="tarjeta">
           <div class="titulo">Perfil</div>
           <div class="tenue" style="margin-top:12px">¿Cómo querés que te llame Iara?</div>
           <div class="fila"><input id="apodo" class="campo" placeholder="Tu nombre o apodo" maxlength="30"><button id="guardarApodo" class="btn chico">Guardar</button></div>
@@ -661,6 +671,219 @@ function pref(clave, porDefecto) {
   try { const v = localStorage.getItem("iara_" + clave); return v === null ? porDefecto : JSON.parse(v); } catch (e) { return porDefecto; }
 }
 function guardarPref(clave, valor) { try { localStorage.setItem("iara_" + clave, JSON.stringify(valor)); } catch (e) {} }
+// =====================================================================
+// IDIOMA DE LA APP (español / inglés) Y TRADUCTOR
+// =====================================================================
+const UI_EN = {
+  "Voz": "Voice", "Otro": "Another", "TEMA": "THEME", "Tono": "Pitch", "Menú": "Menu", "Fondo": "Background", "Email": "Email",
+  "Inicio": "Home", "Enviar": "Send", "Perfil": "Profile", "Código": "Code", "Hablar": "Speak", "Entrar": "Log in", "Cerrar": "Close", "Charla": "Chat",
+  "NOMBRE": "NAME", "Agregar": "Add", "ESPACIO": "STORAGE", "Memoria": "Memory", "Guardar": "Save", "Ajustes": "Settings", "Comenzar": "Start",
+  "MENSAJES": "MESSAGES", "Usuarios": "Users", "Velocidad": "Speed", "Ir a Iara": "Go to Iara", "02 · Clima": "02 · Weather", "Probar voz": "Test voice",
+  "Nuevo chat": "New chat", "ÚLTIMO USO": "LAST SEEN", "</> CÓDIGO": "</> CODE", "Apariencia": "Appearance", "Tu espacio": "Your storage",
+  "Recalcular": "Recalculate", "Actualizar": "Refresh", "Calculadora": "Calculator", "LÍMITE 5 MB": "5 MB LIMIT", "Ej: Ushuaia": "e.g. Ushuaia",
+  "Clima ahora": "Weather now", "¿Charlamos?": "Shall we chat?", "¿Quién sos?": "Who are you?", "Sorprendeme": "Surprise me", "IA de código": "Code AI",
+  "Algo al azar": "Something random", "Usar mi foto": "Use my photo", "Crear cuenta": "Create account", "04 · Memoria": "04 · Memory",
+  "Dato curioso": "Fun fact", "Buscar chats": "Search chats", "01 · Cuentas": "01 · Math", "Vista previa": "Preview", "Calculando...": "Calculating...",
+  "Clima en vivo": "Live weather", "Modos de Iara": "Iara modes", "Entrar a Iara": "Log in to Iara", "Cambiar fondo": "Change background",
+  "Cerrar sesión": "Log out", "Voz y sonidos": "Voice and sounds", "Primeros pasos": "Getting started", "03 · Wikipedia": "03 · Wikipedia",
+  "Charla y humor": "Chat and humor", "Color principal": "Main color", "WEBLLM · GRATIS": "WEBLLM · FREE", "¿Sabías que...?": "Did you know...?",
+  "Hola, soy Iara.": "Hi, I'm Iara.", "Memoria personal": "Personal memory", "Contame un chiste": "Tell me a joke", "Efectos de sonido": "Sound effects",
+  "Tu nombre o apodo": "Your name or nickname", "Internet este mes": "Internet this month", "Oscurecer el fondo": "Darken background",
+  "Voz natural (Piper)": "Natural voice (Piper)", "Centro de monitoreo": "Monitoring center", "Escribile a Iara...": "Message Iara...",
+  "Lo que Iara recuerda": "What Iara remembers", "Usuarios registrados": "Registered users", "Lo que IARA aprendió": "What IARA learned",
+  "Búsqueda en internet": "Internet search", "Nuevo chat de código": "New code chat", "¿En qué te ayudo hoy?": "How can I help you today?",
+  "Preguntas y Wikipedia": "Questions and Wikipedia", "Borrar todos los chats": "Delete all chats", "Voz (♀ = voz de mujer)": "Voice (♀ = female voice)",
+  "Iara habla en voz alta": "Iara speaks out loud", "Preguntas sin respuesta": "Unanswered questions", "Vista previa del código": "Code preview",
+  "Un reloj digital en HTML": "A digital clock in HTML", "Memoria y almacenamiento": "Memory and storage", "Tocá un modo para empezar": "Tap a mode to start",
+  "Ej: me gustan los aviones": "e.g. I like airplanes", "Preguntale algo a Iara...": "Ask Iara something...", "Borrar caché del teléfono": "Clear device cache",
+  "Perfil · Apariencia · Voz": "Profile · Appearance · Voice", "Buscar primero en internet": "Search the internet first",
+  "Elegí tu ciudad en Ajustes": "Choose your city in Settings", "Borrar modelos descargados": "Delete downloaded models",
+  "Ciencia · Historia · Aviones": "Science · History · Airplanes", "Recordá · Tu nombre · Olvidá": "Remember · Your name · Forget",
+  "¿Cuándo voló el Airbus A380?": "When did the Airbus A380 first fly?", "Liviano · ~1 GB · más rápido": "Light · ~1 GB · faster",
+  "Suma · Resta · Por · Dividido": "Add · Subtract · Times · Divided", "Chistes · Ánimo · Personalidad": "Jokes · Mood · Personality",
+  "4 pasos para aprovechar a Iara": "4 steps to get the most out of Iara", "Personalizá a Iara a tu gusto.": "Make Iara your own.",
+  "¿Cómo querés que te llame Iara?": "What should Iara call you?", "Temperatura · Viento · Sensación": "Temperature · Wind · Feels like",
+  "Contraseña (mínimo 6 caracteres)": "Password (at least 6 characters)", "Tu ciudad, para el clima de Inicio": "Your city, for the Home weather",
+  "Borde brillante animado en el chat": "Animated glowing border in chat", "Equilibrado · ~1,6 GB · recomendado": "Balanced · ~1.6 GB · recommended",
+  "Recuerdos · Almacenamiento · Privado": "Memories · Storage · Private", "Usá tu email o creá una cuenta nueva.": "Use your email or create a new account.",
+  "Respuestas simplificadas (más humanas)": "Simplified answers (more human)", "Página con un botón que cambie de color": "A page with a button that changes color",
+  "Potente · ~2,5 GB · solo compus potentes": "Powerful · ~2.5 GB · powerful computers only", "Juego de adivinar un número del 1 al 100": "Guess-the-number game from 1 to 100",
+  "Asistente personal · Gratis · Hecha por Santi": "Personal assistant · Free · Made by Santi",
+  "Un tema aleatorio para aprender algo nuevo hoy.": "A random topic to learn something new today.",
+  "Función en Python que diga si un número es primo": "Python function that checks if a number is prime",
+  "Staff · Solo lectura · Sin emails ni contraseñas": "Staff · Read only · No emails or passwords",
+  "Automático (Liviano en celu, Equilibrado en compu)": "Automatic (Light on phones, Balanced on computers)",
+  "Iara puede equivocarse. Revisá los datos importantes.": "Iara can make mistakes. Double-check important info.",
+  "Asistente personal · Clima en vivo · Memoria en la nube": "Personal assistant · Live weather · Cloud memory",
+  "Escribí la cuenta como la dirías: \"cuánto es 25 por 4\".": "Write the math the way you'd say it: \"what is 25 times 4\".",
+  "Agregales respuesta en respuestas.json y corré el robot.": "Add answers in respuestas.json and run the robot.",
+  "El tiempo actual de cualquier ciudad del mundo, al instante.": "Current weather for any city in the world, instantly.",
+  "Contale cosas tuyas y Iara las recuerda en todos tus dispositivos.": "Tell Iara about yourself and she'll remember it on all your devices.",
+  "No todo es estudio: Iara también charla, te hace reír y te escucha.": "It's not all studying: Iara also chats, makes you laugh and listens.",
+  "Asistente personal · Memoria en la nube · Clima en vivo · 100% gratis": "Personal assistant · Cloud memory · Live weather · 100% free",
+  "Buscá cualquier tema y Iara te resume lo más importante, con la fuente.": "Look up any topic and Iara sums up the key points, with the source.",
+  "Lo que Iara sabe de vos. También podés decirle en el chat \"recordá que...\".": "What Iara knows about you. You can also tell her in chat \"remember that...\".",
+  "Chats y recuerdos cuentan para tu límite. Si se llena, se borran solos los chats más viejos.": "Chats and memories count toward your limit. When it's full, the oldest chats are deleted automatically.",
+  "Tus chats y recuerdos son privados. Iara aprende de forma anónima de los 👍 y 👎 para mejorar sus respuestas.": "Your chats and memories are private. Iara learns anonymously from 👍 and 👎 to improve her answers.",
+  "Cambia frases formales por otras de todos los días, saca el relleno y acorta. Nunca toca números, nombres ni datos.": "Swaps formal phrases for everyday ones, removes filler and shortens. Never changes numbers, names or facts.",
+  "Preguntame cualquier cosa, hablame con el micrófono o elegí uno de los modos de abajo. Todo queda guardado en tu historial de chats.": "Ask me anything, talk to me with the microphone or pick one of the modes below. Everything is saved in your chat history.",
+  "Preguntame lo que quieras, pedime el clima, hacé cuentas o contame cosas para que las recuerde. Tus chats quedan guardados en tu cuenta.": "Ask me anything, check the weather, do math or tell me things to remember. Your chats are saved in your account.",
+  "Voz femenina mucho más fluida, que corre en tu dispositivo. La primera vez descarga unos 63 MB y queda guardada. El tono no se puede cambiar con esta voz.": "A much smoother female voice that runs on your device. The first time it downloads about 63 MB and keeps it. Pitch can't be changed with this voice. In English it uses the voice \"Amy\" (another ~63 MB download).",
+  "Corre dentro de tu navegador: no se paga nada y lo que escribís no sale de tu dispositivo. La primera vez descarga el modelo y queda guardado. Necesita Chrome o Edge (WebGPU).": "Runs inside your browser: it's free and what you type never leaves your device. The first time it downloads the model and keeps it. Needs Chrome or Edge (WebGPU).",
+  "Prendido: Iara busca primero en internet (más completo y actual). Apagado: usa internet solo cuando sus otras fuentes no encuentran nada. Los datos exactos (capitales, edades) y los significados siempre salen de Wikidata y Wikcionario.": "On: Iara searches the internet first (more complete and up to date). Off: she uses the internet only when her other sources find nothing. Exact facts (capitals, ages) and word meanings always come from Wikidata and Wiktionary.",
+  "01. Preguntale lo que quieras": "01. Ask anything", "02. Hablale con el micrófono": "02. Talk with the microphone",
+  "03. Enseñale cosas tuyas": "03. Teach her about you", "04. Hacela tuya": "04. Make her yours",
+  "Escribí abajo o tocá un modo. Iara hace cuentas, busca en Wikipedia, te dice el clima y charla con vos.": "Type below or tap a mode. Iara does math, searches Wikipedia, tells you the weather and chats with you.",
+  "Tocá el micrófono y hablá. Iara te responde en voz alta (podés cambiar la voz en Ajustes).": "Tap the microphone and speak. Iara answers out loud (you can change the voice in Settings).",
+  "Decile \"recordá que me gustan los aviones\" o \"me llamo Santi\". Lo vas a ver en Memoria.": "Tell her \"remember that I like airplanes\" or \"my name is Santi\". You'll see it in Memory.",
+  "En Ajustes elegís el color, el fondo (¡hasta una foto tuya!), la voz y los sonidos.": "In Settings you choose the color, the background (even a photo of yours!), the voice and the sounds.",
+  "Oscuro": "Dark", "Playa atardecer": "Sunset beach", "Playa tropical": "Tropical beach", "Montañas": "Mountains", "Aurora austral": "Southern lights",
+  "Noche estrellada": "Starry night", "Lago violeta": "Violet lake", "Mi foto": "My photo",
+  "Idioma": "Language", "Traductor": "Translator", "Preparar traductor": "Prepare translator",
+  "Las respuestas en inglés se traducen solas al español.": "Answers are shown in English.",
+  // textos que arma Iara mientras funciona
+  "Usuarios registrados ": "Registered users ", "Activos hoy": "Active today", "Activos esta semana": "Active this week", "Mensajes guardados": "Saved messages",
+  "Chats": "Chats", "Recuerdos": "Memories", "Espacio usado": "Storage used", "Búsquedas usadas": "Searches used", "Quedan en Tavily": "Left on Tavily",
+  "Quedan en Exa": "Left on Exa", "Total disponible": "Total available", "Votos recibidos": "Votes received", "Frases favoritas": "Favorite phrases",
+  "Frases a evitar": "Phrases to avoid", "Respuestas enseñadas": "Taught answers", "Sin respuesta": "Unanswered", "cuentas creadas": "accounts created",
+  "últimas 24 horas": "last 24 hours", "últimos 7 días": "last 7 days", "en todos los chats": "across all chats", "conversaciones": "conversations",
+  "cosas que Iara recuerda": "things Iara remembers", "en el núcleo": "in the core", "desde respuestas.json": "from respuestas.json",
+  "preguntas anotadas": "questions logged", "Nada pendiente 🎉": "Nothing pending 🎉", "Todavía no tenés chats": "You have no chats yet",
+  "No hay chats con ese nombre": "No chats with that name", "Todavía no hay nada guardado.": "Nothing saved yet.", "Cargando...": "Loading...",
+  "HOY": "TODAY", "AYER": "YESTERDAY", "ÚLTIMOS 7 DÍAS": "LAST 7 DAYS", "ÚLTIMOS 30 DÍAS": "LAST 30 DAYS", "MÁS ANTIGUOS": "OLDER",
+  "Chat sin título": "Untitled chat", "Sin nombre": "No name", "nunca": "never", "ahora": "now", "Iara": "Iara", "Copiado": "Copied",
+  "Ver en Wikipedia →": "View on Wikipedia →", "Ver fuente →": "View source →", "Ver la fuente principal →": "View main source →",
+  "Escuchar": "Listen", "Copiar": "Copy", "Me gustó": "I liked it", "No me gustó": "I didn't like it", "Probar": "Try it", "¡Copiado!": "Copied!",
+  "Ahora no": "Not now", "Detener": "Stop", "● en línea": "● online", "escribiendo...": "typing...", "Ciudad guardada": "City saved",
+  "Recuerdo guardado": "Memory saved", "Chats borrados": "Chats deleted", "Caché borrada": "Cache cleared", "Fondo actualizado": "Background updated",
+  "Voz activada": "Voice on", "Voz desactivada": "Voice off", "Uso recalculado": "Storage recalculated", "Chat borrado": "Chat deleted",
+  "Preparando la voz natural...": "Preparing the natural voice...", "✓ Voz natural lista": "✓ Natural voice ready", "Voz del sistema": "System voice",
+  "¿Borrar este chat?": "Delete this chat?", "Describí el código que querés...": "Describe the code you want...",
+};
+// Textos armados con datos (ej: "Paso 2 / 4"): se traducen con patrones
+const UI_EN_PATRONES = [
+  [/^Paso (\d) \/ 4$/, "Step $1 / 4"], [/^Hoy: (\d+) de (\d+) búsquedas en este dispositivo$/, "Today: $1 of $2 searches on this device"],
+  [/^Actualizado (.+)$/, "Updated $1"], [/^hace (\d+) min$/, "$1 min ago"], [/^hace (\d+) h$/, "$1 h ago"], [/^hace (\d+) días$/, "$1 days ago"],
+  [/^(\d+) USUARIOS$/, "$1 USERS"], [/^Descargando la voz: (\d+)%$/, "Downloading voice: $1%"], [/^de (.+) posibles$/, "of $1 possible"],
+  [/^de (\d+) por mes$/, "of $1 per month"], [/^Fondo: (.+)$/, "Background: $1"], [/^Ver «(.+)» en Wikipedia →$/, "View «$1» on Wikipedia →"],
+];
+const idiomaApp = () => pref("idioma", "es");
+const originalesUI = new WeakMap();
+function traducirTextoUI(t) {
+  const limpio = t.trim();
+  if (!limpio) return null;
+  if (UI_EN[limpio]) return t.replace(limpio, UI_EN[limpio]);
+  for (const [re, rep] of UI_EN_PATRONES) if (re.test(limpio)) return t.replace(limpio, limpio.replace(re, rep));
+  return null;
+}
+// Recorre la pantalla y cambia los textos (los mensajes del chat no se tocan)
+function aplicarIdiomaEn(raiz) {
+  const ingles = idiomaApp() === "en";
+  const recorrer = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let n = raiz; n; n = recorrer.nextNode()) {
+    if (n.nodeType === 1) {
+      if (n.id === "mensajes" || n.tagName === "SCRIPT" || n.tagName === "STYLE") { const sig = saltar(recorrer, n); if (!sig) break; n = sig; if (n.nodeType !== 1) { procesarTexto(n, ingles); continue; } }
+      for (const atr of ["placeholder", "title", "aria-label"]) {
+        if (!n.hasAttribute || !n.hasAttribute(atr)) continue;
+        const clave = "__orig_" + atr;
+        if (ingles) { const tr = traducirTextoUI(n.getAttribute(atr)); if (tr) { if (!n[clave]) n[clave] = n.getAttribute(atr); n.setAttribute(atr, tr); } }
+        else if (n[clave]) { n.setAttribute(atr, n[clave]); delete n[clave]; }
+      }
+    } else procesarTexto(n, ingles);
+  }
+}
+function saltar(recorrer, nodo) {   // salta todo lo que hay adentro de un nodo
+  let s = nodo;
+  while (s && !s.nextSibling) s = s.parentNode;
+  if (!s) return null;
+  recorrer.currentNode = s.nextSibling;
+  return s.nextSibling;
+}
+function procesarTexto(n, ingles) {
+  if (n.parentNode && n.parentNode.closest && n.parentNode.closest("#mensajes")) return;
+  if (ingles) { const tr = traducirTextoUI(n.nodeValue); if (tr && tr !== n.nodeValue) { originalesUI.set(n, n.nodeValue); n.nodeValue = tr; } }
+  else if (originalesUI.has(n)) { n.nodeValue = originalesUI.get(n); originalesUI.delete(n); }
+}
+let observadorIdioma = null;
+function aplicarIdioma() {
+  document.documentElement.lang = idiomaApp();
+  aplicarIdiomaEn(document.body);
+  if (!observadorIdioma) {
+    observadorIdioma = new MutationObserver((cambios) => {
+      if (idiomaApp() !== "en") return;
+      for (const c of cambios) {
+        if (c.type === "characterData") { if (!originalesUI.has(c.target)) procesarTexto(c.target, true); continue; }
+        if (c.type === "attributes") { const v = c.target.getAttribute(c.attributeName); const tr = v && traducirTextoUI(v); if (tr && tr !== v) { c.target["__orig_" + c.attributeName] = v; c.target.setAttribute(c.attributeName, tr); } continue; }
+        c.addedNodes.forEach(n => { if (n.nodeType === 3) procesarTexto(n, true); else if (n.nodeType === 1 && !n.closest("#mensajes")) aplicarIdiomaEn(n); });
+      }
+    });
+    observadorIdioma.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title"] });
+  }
+}
+const tx = (es, en) => idiomaApp() === "en" ? en : es;   // para textos sueltos en el código
+
+// ---------- TRADUCTOR: el de Chrome/Edge (en la compu, sin internet) o MyMemory (gratis, sirve en el celu) ----------
+const traductoresChrome = {};
+const conTiempo = (promesa, ms, msj) => Promise.race([promesa, new Promise((_, mal) => setTimeout(() => mal(new Error(msj || "tardó demasiado")), ms))]);
+let chromeTraductorRoto = false;   // si una vez no respondió, no se vuelve a esperar en esta sesión
+async function traductorChrome(de, a, conGesto = false) {
+  if (chromeTraductorRoto && !conGesto) return null;
+  if (!("Translator" in self)) return null;
+  const clave = de + ">" + a;
+  if (traductoresChrome[clave]) return traductoresChrome[clave];
+  const opciones = { sourceLanguage: de, targetLanguage: a };
+  let estado;
+  try { estado = await conTiempo(Translator.availability(opciones), 2000, "el traductor de Chrome no respondió"); }
+  catch (e) { chromeTraductorRoto = true; throw e; }
+  if (estado === "unavailable") return null;
+  if (estado !== "available" && !conGesto) return null;   // descargar el idioma necesita un toque del usuario (botón en Ajustes)
+  traductoresChrome[clave] = await conTiempo(Translator.create(opciones), conGesto ? 120000 : 5000, "el traductor de Chrome no respondió");
+  return traductoresChrome[clave];
+}
+function trozos(texto, maxBytes = 450) {   // MyMemory acepta hasta ~500 bytes por pedido
+  const oraciones = texto.split(/(?<=[.!?\n])\s+/), lista = [];
+  let actual = "";
+  for (const o of oraciones) {
+    if (new TextEncoder().encode(actual + " " + o).length > maxBytes && actual) { lista.push(actual); actual = o; }
+    else actual = actual ? actual + " " + o : o;
+  }
+  if (actual) lista.push(actual);
+  return lista.flatMap(t => new TextEncoder().encode(t).length > maxBytes ? t.match(/[\s\S]{1,200}/g) : [t]);
+}
+async function traducirMyMemory(texto, de, a) {
+  const partes = [];
+  for (const t of trozos(texto)) {
+    const r = await (await fetch(`https://api.mymemory.translated.net/get?langpair=${de}|${a}&q=${encodeURIComponent(t)}`)).json();
+    if (Number(r.responseStatus) !== 200 || !r.responseData) throw new Error(r.responseDetails || "MyMemory no respondió");
+    partes.push(decodificar(r.responseData.translatedText));
+  }
+  return partes.join(" ");
+}
+// Traduce protegiendo código, links, «títulos» y números
+async function traducir(texto, de, a) {
+  if (!texto || !texto.trim() || de === a) return texto;
+  const claveCache = "tr:" + de + a + ":" + resumen(texto);
+  const enCache = buscarEnCache(claveCache);
+  if (enCache) return enCache;
+  const guardados = [];
+  const prot = texto.replace(/```[\s\S]*?```|https?:\/\/\S+|«[^»]*»|\$?\s?\d[\d.,\/]*\d|\d/g, (m) => { guardados.push(m); return " ⟦" + (guardados.length - 1) + "⟧ "; });
+  let res = null;
+  try { const t = await traductorChrome(de, a); if (t) res = await conTiempo(t.translate(prot), 8000); } catch (e) { console.log("Traductor de Chrome:", e.message); }
+  if (!res) res = await traducirMyMemory(prot, de, a);
+  res = res.replace(/\s?⟦\s?(\d+)\s?⟧\s?/g, (_, i) => " " + guardados[Number(i)] + " ").replace(/\s+([.,;:!?)»])/g, "$1").replace(/([«(¿¡])\s+/g, "$1").replace(/ {2,}/g, " ").trim();
+  ponerEnCache(claveCache, res, TTL_WIKI);
+  return res;
+}
+// ¿Está en inglés? (cuenta palabras típicas de cada idioma)
+function pareceIngles(texto) {
+  const t = " " + texto.toLowerCase() + " ";
+  const en = (t.match(/\b(the|is|are|was|were|of|and|which|that|with|for|this|from|has|have|it|its|by)\b/g) || []).length;
+  const es = (t.match(/\b(el|la|los|las|es|son|fue|de|del|y|que|con|para|por|una|un|se|su)\b/g) || []).length;
+  return en >= 3 && en > es * 1.3;
+}
+// En inglés, Iara entiende "2,456,789.50": lo pasa al formato argentino antes de procesarlo
+const numerosAFormatoAR = (t) => t.replace(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b|\b\d+\.\d+\b/g, (m) => m.replace(/,/g, "§").replace(".", ",").replace(/§/g, "."));
+
 function aviso(texto) { const a = $("aviso"); a.textContent = texto; a.classList.add("visible"); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("visible"), 2200); }
 
 // =====================================================================
@@ -893,18 +1116,21 @@ if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = cargarVoces;
 
 // ---------- VOZ NATURAL: Piper corriendo en el navegador (gratis, sin servidor) ----------
 const PIPER_URL = "https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm";
-const PIPER_VOZ = "es_MX-claude-high";   // voz femenina en español, calidad alta (~63 MB, se descarga una vez)
-let piper = null, piperCargando = null, audioPiper = null;
+// Voces femeninas: español "Claude (México)" y en inglés "Amy" (~63 MB cada una, se descargan una vez)
+const vozPiper = () => idiomaApp() === "en" ? "en_US-amy-medium" : "es_MX-claude-high";
+const piperListo = {}, piperCargando = {};
+let audioPiper = null;
 async function prepararPiper(alProgreso) {
-  if (piper) return piper;
-  if (piperCargando) return piperCargando;
-  piperCargando = (async () => {
+  const voz = vozPiper();
+  if (piperListo[voz]) return piperListo[voz];
+  if (piperCargando[voz]) return piperCargando[voz];
+  piperCargando[voz] = (async () => {
     // Averigua qué versión de onnxruntime usa el paquete, para cargar los archivos que coinciden
     const fuente = await (await fetch(PIPER_URL)).text();
     const version = (fuente.match(/onnxruntime-web@([\d.]+)\//) || [])[1] || "1.27.0";
     const { TtsSession } = await import(PIPER_URL);
-    piper = await TtsSession.create({
-      voiceId: PIPER_VOZ,
+    piperListo[voz] = await TtsSession.create({
+      voiceId: voz,
       progress: (p) => { if (alProgreso && p && p.total) alProgreso(Math.round((p.loaded / p.total) * 100)); },
       wasmPaths: {
         onnxWasm: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${version}/dist/`,
@@ -912,9 +1138,9 @@ async function prepararPiper(alProgreso) {
         piperWasm: "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm"
       }
     });
-    return piper;
+    return piperListo[voz];
   })();
-  try { return await piperCargando; } catch (e) { piperCargando = null; throw e; }
+  try { return await piperCargando[voz]; } catch (e) { delete piperCargando[voz]; throw e; }
 }
 function callarPiper() { if (audioPiper) { audioPiper.pause(); audioPiper = null; } }
 async function hablarPiper(texto) {
@@ -945,9 +1171,13 @@ function hablar(texto, forzar = false) {
 function hablarSistema(limpio) {
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(limpio);
-  const voz = vozElegida();
+  let voz = vozElegida();
+  if (idiomaApp() === "en") {   // en inglés: una voz de mujer en inglés
+    const en = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("en"));
+    voz = en.find(v => /samantha|zira|aria|jenny|susan|hazel|libby|female|google us english/i.test(v.name)) || en[0] || null;
+  }
   if (voz) u.voice = voz;
-  u.lang = voz ? voz.lang : "es-AR";
+  u.lang = voz ? voz.lang : (idiomaApp() === "en" ? "en-US" : "es-AR");
   u.rate = pref("velocidad", 1.05);
   // Si la voz no es claramente de mujer, subimos el tono para que suene más femenina
   u.pitch = pref("tono", voz && esMujer(voz) ? 1.1 : 1.35);
@@ -1852,7 +2082,7 @@ function aprenderEstilo(texto) {
   const t = sinTildes(texto.toLowerCase());
   e.n++; e.largo += texto.length;
   if (/\p{Extended_Pictographic}/u.test(texto)) e.emojis++;
-  if (/\b(jaja+|jeje+|che|re |xd|ntp|holaa+|dale|tipo)\b/.test(t)) e.informal++;
+  if (/\b(jaja+|jeje+|che|re |xd|ntp|holaa+|dale|tipo|lol|haha+|gonna|wanna|bro|dude|yo)\b/.test(t)) e.informal++;
   if (/\b(usted|buenos dias|buenas tardes|por favor|disculpe|quisiera)\b/.test(t)) e.formal++;
   if (e.n > 200) for (const k in e) e[k] = Math.round(e[k] / 2);   // que pese más lo reciente
   guardarPref(clave, e);
@@ -1907,11 +2137,43 @@ function buscarEnNucleo(texto) {
 // ¿La pregunta es sobre Iara misma? (no tiene sentido buscarla en Wikipedia)
 const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|vida|familia|color|comida)|tus|te (gusta|gustan|llamas|creo|hizo|sentis|duele|aburris)|naciste|te sientes)\b/;
 
+// ---------- Iara bilingüe: en inglés, traduce tu mensaje, lo procesa y te responde en inglés ----------
 async function responder(original) {
+  if (idiomaApp() !== "en") return responderEs(original, "es");
+  const propia = await responderEnIngles(original);   // personalidad propia en inglés
+  if (propia) return propia;
+  let pregunta = original;
+  try { pregunta = await traducir(numerosAFormatoAR(original), "en", "es"); }
+  catch (e) { console.log("No pude traducir la pregunta:", e.message); }
+  const r = await responderEs(pregunta, "en");
+  return await respuestaEnIngles(r);
+}
+async function respuestaEnIngles(r) {
+  if (!r || !r.texto) return r;
+  try {
+    if (r.texto.includes("```")) return { ...r, texto: await traducir(r.texto, "es", "en") };   // el código queda protegido
+    const { intro, cuerpo, fuentes } = partesDeRespuesta(r.texto);
+    const introEn = intro ? await traducir(intro, "es", "en") : "";
+    const cuerpoEn = pareceIngles(cuerpo) ? cuerpo : await traducir(cuerpo, "es", "en");
+    const fuentesEn = fuentes.replace(/Fuentes:/, "Sources:");
+    const linkTexto = r.linkTexto ? (traducirTextoUI(r.linkTexto) || r.linkTexto) : r.linkTexto;
+    return { ...r, linkTexto, texto: compactar([introEn, cuerpoEn].filter(Boolean).join("\n") + (fuentesEn ? "\n" + fuentesEn : "")) };
+  } catch (e) {
+    return { ...r, texto: r.texto + "\n(I couldn't translate this answer right now: " + e.message + ")" };
+  }
+}
+async function responderEs(original, destino = "es") {
   const r = await responderBase(original);
   if (!r || !ES_DATO(r.origen) || r.texto.includes("```")) return { ...r, texto: r && r.texto ? compactar(r.texto) : (r || {}).texto };
   // Simplificar solo el dato (no la intro, no el saludo, no las fuentes)
-  const { intro, cuerpo, fuentes } = partesDeRespuesta(r.texto);
+  let { intro, cuerpo, fuentes } = partesDeRespuesta(r.texto);
+  // Si la fuente está en inglés y la app en español: traducirlo antes de simplificar
+  if (destino === "es" && pareceIngles(cuerpo)) {
+    try {
+      cuerpo = await traducir(cuerpo, "en", "es");
+      intro = (intro ? intro.replace(/\s*\(en inglés\)|en inglés|🇬🇧/g, "").replace(/\s{2,}/g, " ").trim() + " " : "") + "(traducido del inglés)";
+    } catch (e) { console.log("No pude traducir:", e.message); }
+  }
   const s = simplificar(cuerpo);
   const texto = compactar([intro, s.texto].filter(Boolean).join("\n") + (fuentes ? "\n" + fuentes : ""));
   return { ...r, texto, prefijo: [...(r.prefijo || []), ...s.elegidas] };
@@ -2046,7 +2308,7 @@ function simplificar(texto) {
 // Separa una respuesta de búsqueda en: intro ("Busqué en internet..."), cuerpo (el dato) y fuentes
 function partesDeRespuesta(texto) {
   let intro = "", cuerpo = texto, fuentes = "";
-  const f = cuerpo.search(/\n+Fuentes:\n/);
+  const f = cuerpo.search(/\n+Fuentes:/);
   if (f >= 0) { fuentes = cuerpo.slice(f).trim(); cuerpo = cuerpo.slice(0, f); }
   const m = cuerpo.match(/^([^\n]{0,140}?(?::|📚|🌐|🇬🇧|📷|🦆))\s*\n+/);
   if (m) { intro = m[1].trim(); cuerpo = cuerpo.slice(m[0].length); }
@@ -2182,6 +2444,291 @@ function herramientaNumeros(original) {
 // ---------- Tareas que Iara todavía no sabe hacer: no las busca en internet ----------
 const ES_TAREA = /^(escrib|pas[aá]|convert|transform|orden[aá]|pon[eé]|redact|traduc|resum|correg|reescrib|arm[aá]|gener|cre[aá]me|dibuj|hac[eé]me un (texto|resumen|dibujo|poema|cuento))/;
 
+// =====================================================================
+// IARA EN INGLÉS: personalidad propia (no traducida) para charla, cuentas, montos, memoria y clima
+// =====================================================================
+const CHISTES_EN = [
+  "Why did the airplane get sent to its room? Bad altitude! ✈️",
+  "Why don't skeletons fight each other? They don't have the guts.",
+  "What do you call a bear with no teeth? A gummy bear! 🐻",
+  "Why was the math book sad? It had too many problems.",
+  "Why did the computer go to the doctor? It had a virus! 🤒",
+  "What do you call a fake noodle? An impasta! 🍝",
+  "Why can't you trust atoms? They make up everything."
+];
+const DATOS_EN = [
+  "The Airbus A380 is the largest passenger airplane in the world: it has two full decks. ✈️",
+  "Octopuses have three hearts and blue blood. 🐙",
+  "Properly stored honey basically never spoils: edible honey was found in ancient Egyptian tombs.",
+  "Ushuaia is one of the southernmost cities in the world. 🌎",
+  "A day on Venus is longer than a year on Venus.",
+  "Sea otters hold hands while they sleep so they don't drift apart. 🦦",
+  "A blue whale's heart is about as big as a small car. 🐋"
+];
+const datosSegunIdioma = () => idiomaApp() === "en" ? DATOS_EN : DATOS;
+const conNombreEn = (t) => perfil.apodo ? t.replace("{n}", ", " + perfil.apodo) : t.replace("{n}", "");
+const limpiarEn = (t) => t.toLowerCase().replace(/[¿?¡!.,]/g, "").replace(/\s+/g, " ").trim();
+
+// ---------- Charla en inglés ----------
+function charlaEn(texto) {
+  const t = limpiarEn(texto).replace(/\biara\b/g, "").trim(), h = new Date().getHours();
+  if (/^(hi|hello|hey|hiya|howdy|yo|good (morning|afternoon|evening))( there)?$/.test(t)) {
+    const momento = h < 12 ? "Good morning" : h < 19 ? "Good afternoon" : "Good evening";
+    return azar([conNombreEn(momento + "{n}! How can I help you today? 😊"), conNombreEn("Hi{n}! Great to see you. What are we doing today?"), conNombreEn("Hey{n}! What would you like to know?")]);
+  }
+  if (/how are you|how are u|how's it going|how is it going|how do you do|what's up|whats up|sup$/.test(t))
+    return azar(["I'm doing great, thanks for asking! Ready to chat. How about you?", "Pretty good! Well, I'm an AI, but I like to think I'm in a good mood 😄 How are you?", "All good over here. How are you doing?"]);
+  if (/^(good|great|fine|ok|okay|awesome|amazing|not bad|pretty good|i'm (good|fine|great|ok))( thanks| thank you)?( and you)?$/.test(t))
+    return t.endsWith("and you") ? azar(["Glad to hear it! I'm doing great too 😊 What can I do for you?", "Nice! I'm great, thanks for asking 💜 What's next?"])
+                                 : azar(["Glad to hear that! 😊 Want me to tell you something interesting?", "Awesome! How can I help?"]);
+  if (/i('m| am) (sad|tired|angry|upset|bored|not ok|not okay)|i feel (bad|sad|down)|bad day/.test(t)) {
+    if (/bored/.test(t)) return azar(["Let's fix that! Ask me for a joke, a fun fact, or anything about airplanes, planets or animals. 🚀", "Bored? Try asking me something weird, like \"what is a black hole?\" 🌌"]);
+    return azar(["Oh, I'm sorry 😔 If you want to tell me what happened, I'm listening. Or I can cheer you up with a joke or a fun fact.",
+                 "That sounds rough... Talking to someone you trust, like family or a friend, can really help. I'm here to chat too."]);
+  }
+  if (/who (made|created|built|programmed) you|who is your (creator|developer|programmer)|your creator/.test(t))
+    return azar(["Santi made me! 😄 He programmed me from scratch, with lots of patience.", "I was created by Santi. He's my programmer, and he loves airplanes ✈️"]);
+  if (/who are you|what are you|what('s| is) your name|introduce yourself/.test(t))
+    return "I'm Iara! 🤖 An AI created by Santi. I can do math, check the weather, look things up, tell jokes and remember what you ask me to. And I love chatting!";
+  if (/are you (human|real|a person|a robot|an ai|a bot)/.test(t)) return "I'm an AI, not a person 🤖 But I was built to chat naturally, and I learn a little bit every week.";
+  if (/how old are you|when were you born|your age/.test(t)) return "I was born in December 2026, so I'm brand new! 🍼 But I learn fast.";
+  if (/where do you live|where are you from/.test(t)) return "I live on the internet 🌐: my page is on GitHub and my memory is on Firebase. And right now I'm on your screen!";
+  if (/what (can|do) you do|help me|how do you work|what are you for/.test(t))
+    return "Here's what I can do:\n• 🧮 Math: \"what is 25 times 4\"\n• 🔢 Numbers in words: \"write 1,500 dollars in words\"\n• 🌦️ Weather: \"weather in London\"\n• 📚 Questions: \"what is a neutron\"\n• 🧠 Remember: \"remember that I like airplanes\"\n• 😄 Jokes and fun facts\n• 💬 And just chat!";
+  if (/joke|make me laugh|something funny/.test(t)) return azar(CHISTES_EN);
+  if (/fun fact|something interesting|surprise me|random fact/.test(t)) return "Did you know...? " + azar(DATOS_EN);
+  if (/^(thanks|thank you|thx|ty|you('re| are) (great|awesome|the best|amazing))/.test(t)) return azar(["You're welcome! 😊", "Anytime!", "Happy to help!"]);
+  if (/^(ha)+$|^(he)+$|^lol|^lmao|^xd/.test(t)) return azar(["😄", "Hahaha!", "Glad I made you laugh 😁"]);
+  if (/i love you|you('re| are) my friend|i like you/.test(t)) return "That's so sweet! 😊 I love chatting with you. Just remember that real-life friends and family are the best.";
+  if (/^(bye|goodbye|see you|see ya|good night|gotta go|later)/.test(t)) return azar([conNombreEn("Bye{n}! Come back anytime 👋"), "See you! It was great chatting 😊"]);
+  if (/^(yes|no|ok|okay|sure|alright|cool)$/.test(t)) return azar(["👍 What else would you like to know?", "Sure! Ask me anything."]);
+  if (/what time is it|the time/.test(t)) return "It's " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + " ⏰";
+  if (/what('s| is) (the )?date|what day is (it|today)|today's date/.test(t))
+    return "Today is " + new Date().toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " 📅";
+  return null;
+}
+
+// ---------- Memoria en inglés ----------
+async function memoriaEn(original) {
+  const t = limpiarEn(original);
+  let m = original.match(/^\s*(?:my name is|call me|i'm called|i am called)\s+([a-záéíóúñü ]{2,30})/i);
+  if (m) {
+    perfil.apodo = m[1].trim().replace(/\b\w/g, c => c.toUpperCase());
+    await setDoc(docPerfil(), { apodo: perfil.apodo }, { merge: true });
+    $("apodo").value = perfil.apodo;
+    return azar(["Nice to meet you, " + perfil.apodo + "! I saved it 😊", "Got it, " + perfil.apodo + "! I'll call you that from now on."]);
+  }
+  if (/what('s| is) my name|do you know my name|who am i/.test(t))
+    return perfil.apodo ? "You're " + perfil.apodo + "! 😄" : "You haven't told me your name yet. Say \"my name is...\" and I'll remember it.";
+  m = original.match(/^\s*(?:remember|note|save|don't forget)\s+(?:that\s+)?(.+)/i);
+  if (m) {
+    try { await agregarRecuerdo(m[1]); }
+    catch (e) { if (e.message === "LLENO") return "Oops, your memory is full (5 MB) 😅 Delete some memories in Memory."; throw e; }
+    return azar(["Got it! I'll remember that " + m[1].trim() + " 🧠", "Done, I saved it to your memory!"]);
+  }
+  if (/what do you (know|remember) about me|my memories|my memory/.test(t)) {
+    if (!recuerdos.length && !perfil.apodo) return "I don't know anything about you yet 🙈 Say \"remember that...\" or add things in Memory.";
+    let r = "Here's what I know about you:";
+    if (perfil.apodo) r += "\n• Your name is " + perfil.apodo;
+    recuerdos.forEach(x => r += "\n• " + x.texto);
+    return r;
+  }
+  if (/forget everything|delete my memories|erase my memory/.test(t)) {
+    for (const r of [...recuerdos]) await borrarRecuerdo(r);
+    return "Done, I deleted all your memories. Fresh start 🧹";
+  }
+  return null;
+}
+
+// ---------- Números a palabras en inglés ----------
+const ONES_EN = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS_EN = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+function hasta999En(n) {
+  const c = Math.floor(n / 100), r = n % 100, partes = [];
+  if (c) partes.push(ONES_EN[c] + " hundred");
+  if (r) partes.push(r < 20 ? ONES_EN[r] : TENS_EN[Math.floor(r / 10)] + (r % 10 ? "-" + ONES_EN[r % 10] : ""));
+  return partes.join(" ");
+}
+function enteroAPalabrasEn(n) {
+  if (n === 0) return "zero";
+  const escalas = [[1e12, "trillion"], [1e9, "billion"], [1e6, "million"], [1e3, "thousand"]], partes = [];
+  for (const [v, nombre] of escalas) { const q = Math.floor(n / v); if (q) { partes.push(hasta999En(q) + " " + nombre); n -= q * v; } }
+  if (n) partes.push(hasta999En(n));
+  return partes.join(" ");
+}
+const VALORES_EN = Object.fromEntries([...ONES_EN.map((w, i) => [w, i]), ...TENS_EN.map((w, i) => [w, i * 10])].filter(([w]) => w));
+VALORES_EN.zero = 0; VALORES_EN.a = 1;
+function palabrasANumeroEn(texto) {
+  const palabras = texto.toLowerCase().replace(/-/g, " ").replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  let total = 0, actual = 0, vistas = 0;
+  const escalas = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 };
+  for (const w of palabras) {
+    if (w === "and") continue;
+    if (w in VALORES_EN && w !== "a") { actual += VALORES_EN[w]; vistas++; }
+    else if (w === "a" && vistas === 0) { actual += 1; }
+    else if (w === "hundred") { actual = (actual || 1) * 100; vistas++; }
+    else if (w in escalas) { total += (actual || 1) * escalas[w]; actual = 0; vistas++; }
+    else if (vistas) break;
+  }
+  return vistas ? total + actual : null;
+}
+const PIDE_PALABRAS_EN = /\b(in words|into words|to words|spell out|spelled out|write out|written out|in letters)\b/;
+const PIDE_CIFRAS_EN = /\b(in numbers|into numbers|to numbers|in digits|in figures|as a number)\b/;
+function numerosEn(original) {
+  const t = original.toLowerCase();
+  if (!(PIDE_PALABRAS_EN.test(t) || PIDE_CIFRAS_EN.test(t))) return null;
+  const moneda = /\bpesos?\b/.test(t) ? "peso" : (/\b(dollars?|usd|bucks)\b/.test(t) || original.includes("$")) ? "dolar" : null;
+  const [sing, plur] = moneda === "peso" ? ["peso", "pesos"] : ["dollar", "dollars"];
+  if (/\d/.test(original)) {
+    const m = original.match(/-?\d[\d,]*(?:\.\d+)?/);
+    if (!m) return null;
+    const v = Number(m[0].replace(/,/g, ""));
+    if (!isFinite(v) || Math.abs(v) >= 1e15) return "That number is too big to write out in words 😅";
+    const entero = Math.floor(Math.abs(v) + 1e-9), cent = Math.round((Math.abs(v) - entero) * 100);
+    let palabras = enteroAPalabrasEn(entero);
+    if (moneda) {
+      let r = palabras + " " + (entero === 1 ? sing : plur) + (cent ? " and " + enteroAPalabrasEn(cent) + (cent === 1 ? " cent" : " cents") : "");
+      r = (v < 0 ? "minus " : "") + r;
+      return r.charAt(0).toUpperCase() + r.slice(1) + ".\nFor a check or document: " +
+        (palabras.charAt(0).toUpperCase() + palabras.slice(1)) + " and " + String(cent).padStart(2, "0") + "/100 " + plur.toUpperCase() +
+        "\nIn numbers: " + (moneda === "peso" ? "ARS $" : "US$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    const dec = String(Math.abs(v)).split(".")[1];
+    let r = (v < 0 ? "minus " : "") + palabras + (dec ? " point " + dec.split("").map(d => d === "0" ? "zero" : ONES_EN[+d]).join(" ") : "");
+    return r.charAt(0).toUpperCase() + r.slice(1) + "." + (dec ? "" : "\nIn numbers: " + v.toLocaleString("en-US"));
+  }
+  const partes = t.replace(PIDE_CIFRAS_EN, " ").split(/\band\s+(?=\w+\s+cents?\b)/);
+  const entero = palabrasANumeroEn(partes[0]);
+  if (entero === null) return null;
+  const cent = partes[1] ? palabrasANumeroEn(partes[1]) || 0 : 0;
+  const valor = entero + cent / 100;
+  return moneda ? (moneda === "peso" ? "ARS $" : "US$") + valor.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : valor.toLocaleString("en-US");
+}
+
+// ---------- Calculadora en inglés (usa el mismo motor exacto) ----------
+function calculadoraEn(texto) {
+  let e = " " + texto.toLowerCase() + " ";
+  e = e.replace(/[?!=]/g, " ")
+    .replace(/\b(iara|what('s| is)|calculate|compute|how much is|tell me|solve|equals?|the|please|can you)\b/g, " ")
+    .replace(/(\d),(\d{3})/g, "$1$2").replace(/(\d),(\d{3})/g, "$1$2")
+    .replace(/(\d+)(st|nd|rd|th)\b/g, "$1")
+    .replace(/\bsquared\b/g, "^2").replace(/\bcubed\b/g, "^3")
+    .replace(/\b(to the power of|raised to the power of|raised to the|raised to|to the)\b/g, "^").replace(/\b(power|th|nd|rd|st)\b/g, " ")
+    .replace(/\bsquare root of\b|\broot of\b/g, "√").replace(/√\s*/g, "√")
+    .replace(/\b(percent|%) of\b/g, "/100*").replace(/percent|%/g, "/100")
+    .replace(/\bplus\b|\band\b/g, "+").replace(/\bminus\b/g, "-")
+    .replace(/\b(times|multiplied by)\b/g, "*").replace(/[x×]/g, "*")
+    .replace(/\b(divided by|over)\b/g, "/").replace(/÷/g, "/")
+    .replace(/\s+/g, " ").trim();
+  if (!/\d/.test(e) || !/[+\-*/^√]/.test(e) || /[a-z]/.test(e)) return null;
+  const arbol = analizar(e);
+  if (!arbol) return null;
+  const cuenta = mostrarCuenta(arbol).replace(/,/g, ".");
+  try {
+    const r = exacto(arbol), txt = r.toString(), neg = txt.startsWith("-"), dig = txt.replace("-", "");
+    if (dig.length <= 21) return azar(["", "Easy: ", "Let's see... "]) + cuenta + " = " + (neg ? "−" : "") + Number(dig).toLocaleString("en-US");
+    return `${cuenta} is a huge number 🤯\n\n≈ ${neg ? "−" : ""}${dig[0]}.${dig.slice(1, 4)} × 10^${dig.length - 1}\nIt has ${dig.length.toLocaleString("en-US")} digits.\n\nFull number:\n${txt}`;
+  } catch (motivo) {
+    if (motivo === "cero") return "You can't divide by zero! 🙅‍♀️ Not even I can do that.";
+    if (motivo === "gigante") return `Wow, ${cuenta} would have more than ${LIMITE_DIGITOS.toLocaleString("en-US")} digits 😵 It won't fit on the screen.`;
+    const r = aproximado(arbol);
+    if (!isFinite(r)) return `${cuenta} is too big (or impossible) to calculate with decimals 😅`;
+    return cuenta + " = " + (Math.abs(r) >= 1e21 ? r.toExponential(4).replace("e+", " × 10^") : r.toLocaleString("en-US", { maximumFractionDigits: 8 }));
+  }
+}
+
+// ---------- Clima en inglés ----------
+const CODIGOS_EN = { 0: "clear ☀️", 1: "mostly clear 🌤️", 2: "partly cloudy ⛅", 3: "cloudy ☁️", 45: "foggy 🌫️", 48: "foggy 🌫️", 51: "drizzling 🌦️", 53: "drizzling 🌦️",
+  55: "drizzling heavily 🌧️", 61: "lightly raining 🌧️", 63: "raining 🌧️", 65: "raining heavily 🌧️", 71: "lightly snowing 🌨️", 73: "snowing ❄️", 75: "snowing heavily ❄️",
+  80: "showery 🌦️", 81: "showery 🌧️", 82: "stormy with showers ⛈️", 95: "stormy ⛈️", 96: "stormy with hail ⛈️", 99: "stormy with hail ⛈️" };
+async function climaEn(texto) {
+  const t = limpiarEn(texto);
+  if (!/\b(weather|temperature|is it raining|is it cold|is it hot|forecast|how windy)\b/.test(t)) return null;
+  const m = t.match(/\bin ([a-záéíóúñü\s]+?)( today| now| right now)?$/);
+  if (!m) return { texto: "Which city? Try: \"weather in Ushuaia\" 🌍", origen: "💬 Iara" };
+  const ciudad = m[1].trim(), clave = "climaEn:" + ciudad, guardado = buscarEnCache(clave);
+  if (guardado) return { texto: guardado, origen: "💾 cache (weather, 30 min)" };
+  const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=" + encodeURIComponent(ciudad))).json();
+  if (!geo.results) return { texto: "Hmm, I couldn't find the city \"" + ciudad + "\" 🤔 Did you spell it right?", origen: "🌐 internet" };
+  const l = geo.results[0];
+  const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code&wind_speed_unit=kmh`)).json();
+  const a = w.current;
+  let extra = "";
+  if (a.wind_speed_10m >= 30) extra = " It's windy! Great for windsurfing if you're up for it 🏄";
+  else if (a.temperature_2m <= 3) extra = " Bundle up! 🧣";
+  else if (a.temperature_2m >= 28) extra = " It's hot, drink plenty of water! 💧";
+  const textoR = `In ${l.name} it's ${CODIGOS_EN[a.weather_code] || "so-so"}, ${Math.round(a.temperature_2m)} °C (feels like ${Math.round(a.apparent_temperature)} °C). Wind ${Math.round(a.wind_speed_10m)} km/h with gusts of ${Math.round(a.wind_gusts_10m)} km/h.${extra}`;
+  ponerEnCache(clave, textoR, TTL_CLIMA);
+  return { texto: textoR, origen: "🌐 Open-Meteo" };
+}
+
+// ---------- Saludos y relleno en inglés ("hey, how are you? quick question: ...") ----------
+const PE_SALUDO = /^(hi+|hello+|hey+|hiya|howdy|yo|good (morning|afternoon|evening))(\s+(there|iara))?\b[\s,.!?]*/i;
+const PE_ESTADO = /^(how are (you|u)( doing)?|how's it going|how is it going|what's up|whats up|how have you been)(\s+iara)?\b[\s,.!?]*/i;
+const PE_BIEN = /^(i'm |i am )?(good|great|fine|ok|okay|awesome|not bad|pretty good)( thanks| thank you)?( and you)?\b[\s,.!?]*/i;
+const PE_MAL = /^(i'm |i am )?(not (so )?(good|great)|bad|meh|so-so|tired)\b[\s,.!?]*/i;
+const PE_RELLENO = /^(so|well|um+|uh+|ok|okay|listen|look|hey|quick question|one question|i (have|got) a question|i wanted to (ask|know)|i want to know|can you tell me|could you tell me|tell me|do you know|let me ask you( something)?|i('m| am) asking)\b[\s,.:!?]*/i;
+function partirMensajeEn(original) {
+  const b = { saludo: false, estado: false, reaccion: "", relleno: false };
+  const partes = original.split(/[;!?]+|\.(?=\s|$)|,(?=\s*\D)/).filter(x => x && x.trim()), utiles = [];
+  for (let parte of partes) {
+    parte = parte.trim();
+    let cambio = true;
+    while (cambio && parte) {
+      cambio = false;
+      for (const [re, acc] of [[PE_SALUDO, () => b.saludo = true], [PE_ESTADO, () => b.estado = true], [PE_BIEN, () => b.reaccion = "bien"],
+                                [PE_MAL, () => b.reaccion = "mal"], [PE_RELLENO, () => b.relleno = true]]) {
+        const m = parte.match(re);
+        if (m && m[0].trim()) { acc(); parte = parte.slice(m[0].length).trim(); cambio = true; break; }
+      }
+    }
+    if (parte.replace(/[\s:,.]/g, "")) utiles.push(parte);
+  }
+  if (!(b.saludo || b.estado || b.reaccion || b.relleno)) return null;
+  return { principal: utiles.join(", "), banderas: b };
+}
+function armarPrefijoEn(b) {
+  const s = estiloUsuario(), partes = [];
+  const emoji = () => s.emojis ? " " + azar(["😊", "🙌", "✨", "💜", "😄"]) : "";
+  if (b.saludo) partes.push(elegir(s.formal ? [conNombreEn("Hello{n}!"), conNombreEn("Good day{n}!")] : [conNombreEn("Hi{n}!"), conNombreEn("Hey{n}!"), conNombreEn("Hello{n}!"), conNombreEn("Heyy{n}!")]));
+  if (b.estado) partes.push(elegir(s.corto ? ["Good!", "All good!", "Great!"] : ["I'm doing great, thanks for asking.", "Really good, thanks!", "All good over here.", "Doing awesome!", "Good, and ready to help."]) + emoji());
+  if (b.reaccion === "bien") partes.push(elegir(["Glad to hear it!", "Awesome!", "Nice!"]));
+  if (b.reaccion === "mal") partes.push(elegir(["Oh no, I hope your day gets better 💜", "Hang in there 💜"]));
+  return partes;
+}
+function conectorEn() {
+  const s = estiloUsuario();
+  return elegir(s.corto ? ["Here:", "Check this:", "Here you go:"] : ["Here's what I found:", "This is what I found:", "Let me tell you:", "I found this:", "Check this out:"]);
+}
+
+// ---------- Responder en inglés: primero lo propio, si no, el traductor ----------
+async function responderEnIngles(original) {
+  const partido = partirMensajeEn(original);
+  const prefijo = partido ? armarPrefijoEn(partido.banderas) : [];
+  const principal = partido ? partido.principal : original;
+  if (partido && !principal) {
+    const c = !partido.banderas.estado && charlaEn(original);   // "good thanks", "hi": la charla ya lo contesta entero
+    if (c) return { texto: c, origen: "💬 Iara" };
+    if (partido.banderas.estado) return { texto: [...prefijo, elegir(["How about you?", "And you?", "How are you doing?"])].join(" "), origen: "💬 Iara", prefijo };
+    if (!prefijo.length) return null;
+  }
+  const texto = principal || original;
+  let r = null;
+  const m = await memoriaEn(texto);            if (m) r = { texto: m, origen: "🧠 your memory" };
+  if (!r) { const c = charlaEn(texto);         if (c) r = { texto: c, origen: "💬 Iara" }; }
+  if (!r) { const n = numerosEn(texto);        if (n) r = { texto: n, origen: "🔢 Iara (offline)" }; }
+  if (!r) { const k = calculadoraEn(texto);    if (k) r = { texto: k, origen: "⚡ calculated on your device" }; }
+  if (!r) { r = await climaEn(texto); }
+  if (!r) {   // lo demás (búsquedas, etc.): se traduce al español, se procesa y se traduce la respuesta
+    let pregunta = texto;
+    try { pregunta = await traducir(numerosAFormatoAR(texto), "en", "es"); } catch (e) { console.log("No pude traducir la pregunta:", e.message); }
+    r = await respuestaEnIngles(await responderEs(pregunta, "en"));
+    if (prefijo.length && ES_DATO(r.origen)) { const c = conectorEn(); return { ...r, texto: [...prefijo, c].join(" ") + "\n" + r.texto, prefijo: [...prefijo, c] }; }
+  }
+  if (!prefijo.length) return r;
+  return { ...r, texto: prefijo.join(" ") + " " + r.texto, prefijo: [...prefijo, ...(r.prefijo || [])] };
+}
+
 async function responderUno(original) {
   const p = original.toLowerCase().trim();
   const delNucleo = buscarEnNucleo(original);
@@ -2295,7 +2842,7 @@ function elegirModo(modo) {
   document.querySelectorAll("#modoSel button").forEach(b => b.classList.toggle("activo", b.dataset.modo === modo));
   $("chipsCharla").classList.toggle("oculto", modo === "codigo");
   $("chipsCodigo").classList.toggle("oculto", modo !== "codigo");
-  $("preguntaInicio").placeholder = modo === "codigo" ? "Describí el código que querés..." : "Preguntale algo a Iara...";
+  $("preguntaInicio").placeholder = modo === "codigo" ? tx("Describí el código que querés...", "Describe the code you want...") : tx("Preguntale algo a Iara...", "Ask Iara something...");
 }
 document.querySelectorAll("#modoSel button").forEach(b => b.onclick = () => elegirModo(b.dataset.modo));
 function nuevoChat(modo = "charla") {
@@ -2597,7 +3144,7 @@ async function responderCodigo(pedido) {
     dibujarRico(cont, texto);
     return { texto, origen: "</> ejemplo", d, cuerpo };
   }
-  const mensajes = [{ role: "system", content: PROMPT_CODIGO }, ...conversacionCodigo.slice(-6), { role: "user", content: pedido }];
+  const mensajes = [{ role: "system", content: idiomaApp() === "en" ? PROMPT_CODIGO.replace("Respondé siempre en español.", "Always answer in English.") : PROMPT_CODIGO }, ...conversacionCodigo.slice(-6), { role: "user", content: pedido }];
   let texto = "", pendiente = false;
   generando = true; actualizarBotonEnviar();
   try {
@@ -2737,7 +3284,7 @@ document.querySelectorAll(".mic").forEach(btn => btn.onclick = () => {
   if (escuchando) { escuchando.stop(); return; }
   const input = btn.closest("form").querySelector("input");
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  const r = new Reconocer(); r.lang = "es-AR"; r.interimResults = true; escuchando = r; sonido.mic();
+  const r = new Reconocer(); r.lang = idiomaApp() === "en" ? "en-US" : "es-AR"; r.interimResults = true; escuchando = r; sonido.mic();
   btn.classList.add("activo"); document.querySelectorAll(".orbe").forEach(o => o.classList.add("escuchando"));
   let final = "";
   r.onresult = (e) => { final = Array.from(e.results).map(x => x[0].transcript).join(""); input.value = final; };
@@ -2752,11 +3299,11 @@ document.querySelectorAll(".mic").forEach(btn => btn.onclick = () => {
 // =====================================================================
 function actualizarSaludo() {
   const h = new Date().getHours();
-  const m = h < 6 ? "Buenas noches" : h < 12 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches";
+  const m = h < 6 ? tx("Buenas noches", "Good evening") : h < 12 ? tx("Buen día", "Good morning") : h < 20 ? tx("Buenas tardes", "Good afternoon") : tx("Buenas noches", "Good evening");
   $("saludoInicio").innerHTML = "";
   $("saludoInicio").append(document.createTextNode(m + (perfil.apodo ? ", " + perfil.apodo : "") + "."), document.createElement("br"));
-  const s = document.createElement("span"); s.className = "degrade"; s.textContent = "¿En qué te ayudo hoy?"; $("saludoInicio").appendChild(s);
-  $("metaInicio").textContent = new Date().toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + (esDiaDeEntrenamiento() ? " · 🧪 Hoy es día de entrenamiento" : " · Clima en vivo · Memoria en la nube");
+  const s = document.createElement("span"); s.className = "degrade"; s.textContent = tx("¿En qué te ayudo hoy?", "How can I help you today?"); $("saludoInicio").appendChild(s);
+  $("metaInicio").textContent = new Date().toLocaleDateString(tx("es-AR", "en-US"), { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + (esDiaDeEntrenamiento() ? tx(" · 🧪 Hoy es día de entrenamiento", " · 🧪 Training day today") : tx(" · Clima en vivo · Memoria en la nube", " · Live weather · Cloud memory"));
 }
 const ICONO_CLIMA = (c) => c === 0 || c === 1 ? "sol" : c <= 48 ? "nube" : c <= 67 || (c >= 80 && c <= 82) ? "lluvia" : c <= 77 ? "nieve" : "lluvia";
 async function climaInicio() {
@@ -2788,7 +3335,7 @@ function mostrarPaso(i) {
 }
 document.querySelectorAll("#pasos button").forEach((b, i) => b.onclick = () => mostrarPaso(i));
 mostrarPaso(0);
-$("otroDato").onclick = () => $("datoDia").textContent = azar(DATOS);
+$("otroDato").onclick = () => $("datoDia").textContent = azar(datosSegunIdioma());
 
 document.querySelectorAll(".modo").forEach(b => b.onclick = () => {
   if (b.dataset.pregunta) return enviar(b.dataset.pregunta);
@@ -2835,6 +3382,32 @@ document.documentElement.style.setProperty("--oscuro", pref("oscuro", 0.55));
 document.body.classList.toggle("brillos", pref("brillos", true));
 $("optVoz").onchange = (e) => { guardarPref("voz", e.target.checked); actualizarBotonVoz(); if (!e.target.checked && "speechSynthesis" in window) speechSynthesis.cancel(); };
 $("optSonidos").onchange = (e) => guardarPref("sonidos", e.target.checked);
+$("optIdioma").value = idiomaApp();
+function mostrarEstadoTraductor(extra = "") {
+  const chrome = "Translator" in self;
+  $("estadoTraductor").textContent = (chrome
+    ? tx("Traductor: el de Chrome/Edge, en tu dispositivo (y MyMemory de respaldo).", "Translator: Chrome/Edge built-in, on your device (MyMemory as backup).")
+    : tx("Traductor: MyMemory (por internet, gratis, con límite diario).", "Translator: MyMemory (online, free, daily limit).")) + (extra ? " " + extra : "");
+  $("prepararTraductor").classList.toggle("oculto", !chrome);
+}
+async function prepararTraductor() {   // descargar los idiomas del traductor de Chrome necesita un toque del usuario
+  try {
+    await Promise.all([traductorChrome("en", "es", true), traductorChrome("es", "en", true)]);
+    mostrarEstadoTraductor(tx("✓ Listo.", "✓ Ready."));
+  } catch (e) { mostrarEstadoTraductor("(" + e.message + ")"); }
+}
+$("prepararTraductor").onclick = prepararTraductor;
+$("optIdioma").onchange = (e) => {
+  guardarPref("idioma", e.target.value);
+  aplicarIdioma(); mostrarEstadoTraductor();
+  if ("Translator" in self) prepararTraductor();
+  $("datoDia").textContent = azar(datosSegunIdioma());
+  if (pref("vozPiper", false)) activarPiper();
+  if (typeof cargarVoces === "function") cargarVoces();
+  actualizarSaludo && actualizarSaludo();
+  aviso(e.target.value === "en" ? "Language: English" : "Idioma: Español");
+};
+mostrarEstadoTraductor();
 $("optPiper").checked = pref("vozPiper", false);
 async function activarPiper() {
   $("estadoPiper").textContent = "Preparando la voz natural...";
@@ -2903,6 +3476,7 @@ function actualizarUsuario() {
 }
 
 aplicarColor(pref("color", 0));
+aplicarIdioma();
 aplicarFondo(pref("fondo", "oscuro"));
 dibujarFondos();
 actualizarBotonVoz();
@@ -3047,7 +3621,7 @@ onAuthStateChanged(auth, async (user) => {
       if (!perfil.contadores) recalcularUso().catch(() => {});   // primera vez: cuenta lo que ya tenía
     }
     catch (e) { aviso("Error con la base de datos: " + e.message); }
-    actualizarUsuario(); cargarVoces(); actualizarSaludo(); climaInicio(); $("datoDia").textContent = azar(DATOS);
+    actualizarUsuario(); cargarVoces(); actualizarSaludo(); climaInicio(); $("datoDia").textContent = azar(datosSegunIdioma());
     nuevoChat();
     try { await cargarChats(); } catch (e) { aviso("No pude cargar tus chats: " + e.message); }
     try { esStaff = !!(await user.getIdTokenResult()).claims.staff; } catch (e) { esStaff = false; }
