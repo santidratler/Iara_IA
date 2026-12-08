@@ -511,6 +511,8 @@
           <div class="cabecera" style="margin:0"><div class="titulo">Búsqueda en internet</div><span class="mono meta">TAVILY + EXA</span></div>
           <div class="fila"><span>Buscar primero en internet</span><label class="switch"><input type="checkbox" id="optInternetPrimero"><span></span></label></div>
           <p class="tenue" style="line-height:1.55">Prendido: Iara busca primero en internet (más completo y actual). Apagado: usa internet solo cuando sus otras fuentes no encuentran nada. Los datos exactos (capitales, edades) y los significados siempre salen de Wikidata y Wikcionario.</p>
+          <div class="fila"><span>Respuestas simplificadas (más humanas)</span><label class="switch"><input type="checkbox" id="optSimplificar"><span></span></label></div>
+          <p class="tenue" style="line-height:1.55">Cambia frases formales por otras de todos los días, saca el relleno y acorta. Nunca toca números, nombres ni datos.</p>
           <div class="mono tenue" id="usoInternet"></div>
         </div>
 
@@ -1799,6 +1801,15 @@ function buscarEnNucleo(texto) {
 const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|vida|familia|color|comida)|tus|te (gusta|gustan|llamas|creo|hizo|sentis|duele|aburris)|naciste|te sientes)\b/;
 
 async function responder(original) {
+  const r = await responderBase(original);
+  if (!r || !ES_DATO(r.origen) || r.texto.includes("```")) return { ...r, texto: r && r.texto ? compactar(r.texto) : (r || {}).texto };
+  // Simplificar solo el dato (no la intro, no el saludo, no las fuentes)
+  const { intro, cuerpo, fuentes } = partesDeRespuesta(r.texto);
+  const s = simplificar(cuerpo);
+  const texto = compactar([intro, s.texto].filter(Boolean).join("\n") + (fuentes ? "\n" + fuentes : ""));
+  return { ...r, texto, prefijo: [...(r.prefijo || []), ...s.elegidas] };
+}
+async function responderBase(original) {
   const partido = partirMensaje(original);
   if (!partido) return responderUno(original);
   const partes = armarPrefijo(partido.banderas);
@@ -1828,6 +1839,116 @@ async function responder(original) {
     return { ...r, texto: inicio + " " + r.texto, prefijo: partes };   // intros con información ("en inglés", el artículo...) se dejan
   }
   return { ...r, texto: inicio + " " + r.texto, prefijo: partes };
+}
+
+// ---------- MOTOR DE SIMPLIFICACIÓN: hace las respuestas más humanas sin tocar los datos ----------
+// Cada frase formal tiene varias opciones de todos los días. Los números, nombres y términos no se tocan.
+const FRASES_SIMPLES = [
+  [/\bequivale exactamente a\b/gi, ["es exactamente", "es igual a"]],
+  [/\bequivalen exactamente a\b/gi, ["son exactamente", "son iguales a"]],
+  [/\bequivale a\b/gi, ["es igual a", "es"]],
+  [/\bequivalen a\b/gi, ["son iguales a", "son"]],
+  [/\baproximadamente\b/gi, ["más o menos", "alrededor de", "unos"]],
+  [/\bes crucial para\b/gi, ["es clave para", "es muy importante para"]],
+  [/\bes fundamental para\b/gi, ["es clave para", "es muy importante para"]],
+  [/\bse diferencia de\b/gi, ["es distinta de", "no es lo mismo que"]],
+  [/\ben la actualidad\b/gi, ["hoy", "hoy en día"]],
+  [/\bactualmente\b/gi, ["hoy", "ahora"]],
+  [/\bsin embargo,?/gi, ["pero", "igual,"]],
+  [/\bno obstante,?/gi, ["pero", "igual,"]],
+  [/\bpor lo tanto,?/gi, ["así que", "por eso"]],
+  [/\ben consecuencia,?/gi, ["por eso", "así que"]],
+  [/\bdebido a\b/gi, ["por", "a causa de"]],
+  [/\bcon el fin de\b/gi, ["para"]],
+  [/\ba fin de\b/gi, ["para"]],
+  [/\bfinalizar\b/gi, ["terminar"]],
+  [/\butilizar\b/gi, ["usar"]],
+  [/\butiliza\b/gi, ["usa"]],
+  [/\butilizan\b/gi, ["usan"]],
+  [/\butilizado\b/gi, ["usado"]],
+  [/\butilizada\b/gi, ["usada"]],
+  [/\bposee\b/gi, ["tiene"]],
+  [/\bposeen\b/gi, ["tienen"]],
+  [/\brealizar\b/gi, ["hacer"]],
+  [/\brealiza\b/gi, ["hace"]],
+  [/\bobtener\b/gi, ["conseguir", "sacar"]],
+  [/\bproporciona\b/gi, ["da"]],
+  [/\bproporcionan\b/gi, ["dan"]],
+  [/\ben su totalidad\b/gi, ["entero", "completo"]],
+  [/\bun gran número de\b/gi, ["muchos", "un montón de"]],
+  [/\buna gran cantidad de\b/gi, ["mucho", "un montón de"]],
+  [/\bde manera significativa\b/gi, ["bastante", "mucho"]],
+  [/\bsignificativamente\b/gi, ["bastante", "mucho"]],
+  [/\bcomúnmente\b/gi, ["normalmente", "por lo general"]],
+  [/\bfrecuentemente\b/gi, ["seguido", "muchas veces"]],
+  [/\bprincipalmente\b/gi, ["sobre todo"]],
+  [/\bdiversos\b/gi, ["varios", "distintos"]],
+  [/\bdiversas\b/gi, ["varias", "distintas"]],
+];
+// Relleno de robot que se borra
+const RELLENO_ROBOT = [
+  /,?\s*seg[uú]n (las|los) (fuentes|resultados|datos)( proporcionad[oa]s| disponibles| consultad[oa]s)?/gi,
+  /,?\s*de acuerdo con (las|los) (fuentes|resultados|datos)( proporcionad[oa]s| disponibles)?/gi,
+  /\b(cabe (destacar|mencionar|se[nñ]alar) que|es importante (mencionar|destacar|se[nñ]alar|notar) que|vale la pena (mencionar|destacar) que)\s*/gi,
+  /\b(en resumen|en conclusi[oó]n|para resumir),?\s*/gi
+];
+
+function conMayuscula(original, reemplazo) {
+  return original[0] === original[0].toUpperCase() && original[0] !== original[0].toLowerCase()
+    ? reemplazo.charAt(0).toUpperCase() + reemplazo.slice(1) : reemplazo;
+}
+// Devuelve { texto, elegidas } — "elegidas" son las frases que usó (para aprender de los 👍/👎)
+function simplificar(texto) {
+  if (!pref("simplificar", true) || !texto) return { texto, elegidas: [] };
+  const estilo = estiloUsuario();
+  const elegidas = [];
+  // 1) Proteger lo que no se toca: comillas «», "", código y cosas entre paréntesis con números
+  const guardados = [];
+  let t = texto.replace(/```[\s\S]*?```|«[^»]*»|"[^"]*"|\([^)]*\d[^)]*\)/g, (m) => { guardados.push(m); return "\u0000" + (guardados.length - 1) + "\u0000"; });
+  // 2) Sacar relleno de robot
+  for (const re of RELLENO_ROBOT) t = t.replace(re, "");
+  // 3) Frases formales -> de todos los días (siempre la misma opción dentro de una respuesta)
+  for (const [re, opciones] of FRASES_SIMPLES) {
+    let elegida = null;
+    t = t.replace(re, (m) => {
+      if (!elegida) { elegida = elegir(opciones); elegidas.push(elegida); }
+      return conMayuscula(m, elegida);
+    });
+  }
+  // 3b) Mayúscula al empezar cada oración (si se borró "Cabe destacar que...", quedaba en minúscula)
+  t = t.replace(/([.!?]\s+)([a-záéíóúñ])/g, (_, a, b) => a + b.toUpperCase());
+  // 4) Largo justo: toda la información necesaria en unos 4 a 6 renglones (~600 caracteres; ~420 si escribís corto)
+  const presupuesto = estilo.corto ? 420 : 600;
+  const oraciones = t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡\u0000])/);
+  const elegidasOr = [];
+  let largo = 0;
+  for (const o of oraciones) {
+    const tieneDato = /\d/.test(o);   // las oraciones con números o fechas tienen prioridad
+    if (elegidasOr.length >= 2 && largo + o.length > presupuesto && !(tieneDato && largo + o.length <= presupuesto + 200)) break;
+    elegidasOr.push(o); largo += o.length + 1;
+  }
+  t = elegidasOr.join(" ");
+  // 5) Limpiar espacios y comas sueltas que pudo dejar el borrado
+  t = t.replace(/\s+,/g, ",").replace(/,\s*\./g, ".").replace(/\s{2,}/g, " ").replace(/^\s*,\s*/, "").trim();
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  // 6) Devolver lo protegido
+  t = t.replace(/\u0000(\d+)\u0000/g, (_, i) => guardados[Number(i)]);
+  return { texto: t, elegidas };
+}
+
+// Separa una respuesta de búsqueda en: intro ("Busqué en internet..."), cuerpo (el dato) y fuentes
+function partesDeRespuesta(texto) {
+  let intro = "", cuerpo = texto, fuentes = "";
+  const f = cuerpo.search(/\n+Fuentes:\n/);
+  if (f >= 0) { fuentes = cuerpo.slice(f).trim(); cuerpo = cuerpo.slice(0, f); }
+  const m = cuerpo.match(/^([^\n]{0,140}?(?::|📚|🌐|🇬🇧|📷|🦆))\s*\n+/);
+  if (m) { intro = m[1].trim(); cuerpo = cuerpo.slice(m[0].length); }
+  return { intro, cuerpo: cuerpo.trim(), fuentes };
+}
+// Junta todo: intro pegada al dato y las fuentes justo abajo, sin renglones vacíos
+function compactar(texto) {
+  if (texto.includes("```")) return texto;   // los mensajes con código se dejan como están
+  return texto.replace(/:[ \t]*\n+(?=\S)/, ": ").replace(/\n{2,}/g, "\n").trim();
 }
 
 async function responderUno(original) {
@@ -2479,6 +2600,8 @@ $("optVelocidad").onchange = (e) => guardarPref("velocidad", parseFloat(e.target
 $("optTono").onchange = (e) => guardarPref("tono", parseFloat(e.target.value));
 $("optOscuro").oninput = (e) => { document.documentElement.style.setProperty("--oscuro", e.target.value); guardarPref("oscuro", e.target.value); };
 $("optVozNombre").onchange = (e) => guardarPref("vozNombre", e.target.value);
+$("optSimplificar").checked = pref("simplificar", true);
+$("optSimplificar").onchange = (e) => guardarPref("simplificar", e.target.checked);
 $("optInternetPrimero").checked = pref("internetPrimero", true);
 $("optInternetPrimero").onchange = (e) => { guardarPref("internetPrimero", e.target.checked); aviso(e.target.checked ? "Iara va a buscar primero en internet" : "Iara va a usar internet solo cuando haga falta"); };
 function mostrarUsoInternet() {
