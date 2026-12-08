@@ -508,7 +508,7 @@
         </div>
 
         <div class="tarjeta">
-          <div class="cabecera" style="margin:0"><div class="titulo">Búsqueda en internet</div><span class="mono meta">TAVILY</span></div>
+          <div class="cabecera" style="margin:0"><div class="titulo">Búsqueda en internet</div><span class="mono meta">TAVILY + EXA</span></div>
           <div class="fila"><span>Buscar primero en internet</span><label class="switch"><input type="checkbox" id="optInternetPrimero"><span></span></label></div>
           <p class="tenue" style="line-height:1.55">Prendido: Iara busca primero en internet (más completo y actual). Apagado: usa internet solo cuando sus otras fuentes no encuentran nada. Los datos exactos (capitales, edades) y los significados siempre salen de Wikidata y Wikcionario.</p>
           <div class="mono tenue" id="usoInternet"></div>
@@ -1566,7 +1566,7 @@ async function probar(fn) { try { return await fn(); } catch (e) { console.log("
 // ---------- BÚSQUEDA EN INTERNET (Tavily, a través del intermediario de Cloudflare) ----------
 // Pegá acá la dirección de tu intermediario (termina en .workers.dev). Si queda así, Iara no busca en internet.
 const BUSCADOR_URL = "https://iara-buscador.santidratler.workers.dev";
-const LIMITE_INTERNET_DIA = 20;   // búsquedas en internet por día en cada dispositivo (cuida los 1.000 créditos del mes)
+const LIMITE_INTERNET_DIA = 40;   // búsquedas en internet por día en cada dispositivo (Tavily + Exa: unas 3.500 por mes en total)
 const TTL_NOTICIA = 6 * 60 * 60 * 1000;
 const ES_ACTUAL = /\b(hoy|ayer|esta semana|este mes|noticia|noticias|ultim[oa]s?|actual|actualmente|ahora|reciente|recientemente|todavia|sigue|resultado|gano|2026|2027)\b/;
 const internetDisponible = () => BUSCADOR_URL && !BUSCADOR_URL.startsWith("PEGAR");
@@ -1585,7 +1585,7 @@ async function buscarEnInternet(pregunta) {
   let texto = "Busqué en internet 🌐\n\n" + (d.respuesta || res[0].texto);
   const fuentes = res.slice(0, 3).map(x => "• " + x.titulo + " (" + (() => { try { return new URL(x.url).hostname.replace(/^www\./, ""); } catch (e) { return ""; } })() + ")");
   if (fuentes.length) texto += "\n\nFuentes:\n" + fuentes.join("\n");
-  return { texto, link: res[0] ? res[0].url : "", linkTexto: "Ver la fuente principal →", fuente: "Internet (Tavily)" };
+  return { texto, link: res[0] ? res[0].url : "", linkTexto: "Ver la fuente principal →", fuente: "Internet (" + (d.proveedor || "Tavily") + ")" };
 }
 
 // ---------- IMÁGENES (gratis, de Wikipedia / Wikimedia Commons) ----------
