@@ -550,6 +550,9 @@
           <div class="cabecera" style="margin:0"><div class="titulo">Voz y sonidos</div><span class="mono meta">AUDIO</span></div>
           <div class="fila"><span>Iara habla en voz alta</span><label class="switch"><input type="checkbox" id="optVoz"><span></span></label></div>
           <div class="fila"><span>Efectos de sonido</span><label class="switch"><input type="checkbox" id="optSonidos"><span></span></label></div>
+          <div class="fila"><span>Voz natural (Piper)</span><label class="switch"><input type="checkbox" id="optPiper"><span></span></label></div>
+          <p class="tenue" style="line-height:1.55">Voz femenina mucho más fluida, que corre en tu dispositivo. La primera vez descarga unos 63 MB y queda guardada. El tono no se puede cambiar con esta voz.</p>
+          <div class="mono tenue" id="estadoPiper"></div>
           <div class="tenue">Voz (♀ = voz de mujer)</div>
           <select id="optVozNombre" class="campo" style="margin-top:8px"></select>
           <div class="tenue" style="margin-top:14px">Velocidad</div><input type="range" id="optVelocidad" min="0.7" max="1.5" step="0.05">
@@ -888,14 +891,59 @@ function cargarVoces() {
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = cargarVoces;
 
+// ---------- VOZ NATURAL: Piper corriendo en el navegador (gratis, sin servidor) ----------
+const PIPER_URL = "https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm";
+const PIPER_VOZ = "es_MX-claude-high";   // voz femenina en español, calidad alta (~63 MB, se descarga una vez)
+let piper = null, piperCargando = null, audioPiper = null;
+async function prepararPiper(alProgreso) {
+  if (piper) return piper;
+  if (piperCargando) return piperCargando;
+  piperCargando = (async () => {
+    // Averigua qué versión de onnxruntime usa el paquete, para cargar los archivos que coinciden
+    const fuente = await (await fetch(PIPER_URL)).text();
+    const version = (fuente.match(/onnxruntime-web@([\d.]+)\//) || [])[1] || "1.27.0";
+    const { TtsSession } = await import(PIPER_URL);
+    piper = await TtsSession.create({
+      voiceId: PIPER_VOZ,
+      progress: (p) => { if (alProgreso && p && p.total) alProgreso(Math.round((p.loaded / p.total) * 100)); },
+      wasmPaths: {
+        onnxWasm: `https://cdn.jsdelivr.net/npm/onnxruntime-web@${version}/dist/`,
+        piperData: "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.data",
+        piperWasm: "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.wasm"
+      }
+    });
+    return piper;
+  })();
+  try { return await piperCargando; } catch (e) { piperCargando = null; throw e; }
+}
+function callarPiper() { if (audioPiper) { audioPiper.pause(); audioPiper = null; } }
+async function hablarPiper(texto) {
+  const motor = await prepararPiper();
+  const wav = await motor.predict(texto);
+  callarPiper();
+  const url = URL.createObjectURL(wav);
+  const a = new Audio(url); audioPiper = a;
+  a.playbackRate = Math.min(1.5, Math.max(0.7, pref("velocidad", 1.05)));
+  const orbes = document.querySelectorAll(".orbe");
+  a.onplay = () => orbes.forEach(o => o.classList.add("hablando"));
+  a.onended = a.onpause = a.onerror = () => { orbes.forEach(o => o.classList.remove("hablando")); URL.revokeObjectURL(url); };
+  await a.play();
+}
+
 function hablar(texto, forzar = false) {
-  if (!("speechSynthesis" in window)) return;
   if (!forzar && !pref("voz", true)) return;
-  speechSynthesis.cancel();
+  callarPiper();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
   let limpio = texto.replace(/https?:\/\/\S+/g, "").replace(/```[\s\S]*?(```|$)/g, " ").replace(/Fuente:.*$/s, "").replace(/Número completo:.*$/s, "")
     .replace(/\p{Extended_Pictographic}/gu, "").replace(/[•*_#]/g, "").replace(/×/g, " por ").replace(/÷/g, " dividido ").trim();
   if (limpio.length > 260) { const corte = limpio.slice(0, 260).lastIndexOf(". "); limpio = limpio.slice(0, corte > 80 ? corte + 1 : 260); }
   if (!limpio) return;
+  // Voz natural (Piper): si está activada y lista, habla con ella; si falla, usa la voz del sistema
+  if (pref("vozPiper", false)) { hablarPiper(limpio).catch((e) => { console.log("Piper:", e.message); hablarSistema(limpio); }); return; }
+  hablarSistema(limpio);
+}
+function hablarSistema(limpio) {
+  if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(limpio);
   const voz = vozElegida();
   if (voz) u.voice = voz;
@@ -2656,6 +2704,19 @@ document.documentElement.style.setProperty("--oscuro", pref("oscuro", 0.55));
 document.body.classList.toggle("brillos", pref("brillos", true));
 $("optVoz").onchange = (e) => { guardarPref("voz", e.target.checked); actualizarBotonVoz(); if (!e.target.checked && "speechSynthesis" in window) speechSynthesis.cancel(); };
 $("optSonidos").onchange = (e) => guardarPref("sonidos", e.target.checked);
+$("optPiper").checked = pref("vozPiper", false);
+async function activarPiper() {
+  $("estadoPiper").textContent = "Preparando la voz natural...";
+  try {
+    await prepararPiper((pct) => { $("estadoPiper").textContent = "Descargando la voz: " + pct + "%"; });
+    $("estadoPiper").textContent = "✓ Voz natural lista";
+  } catch (e) {
+    $("estadoPiper").textContent = "No se pudo cargar la voz natural (" + e.message + "). Se usa la voz del sistema.";
+    guardarPref("vozPiper", false); $("optPiper").checked = false;
+  }
+}
+$("optPiper").onchange = (e) => { guardarPref("vozPiper", e.target.checked); if (e.target.checked) activarPiper(); else $("estadoPiper").textContent = ""; };
+if (pref("vozPiper", false)) setTimeout(() => prepararPiper().then(() => $("estadoPiper").textContent = "✓ Voz natural lista").catch(() => {}), 2500);
 $("optBrillos").onchange = (e) => { guardarPref("brillos", e.target.checked); document.body.classList.toggle("brillos", e.target.checked); };
 $("optVelocidad").onchange = (e) => guardarPref("velocidad", parseFloat(e.target.value));
 $("optTono").onchange = (e) => guardarPref("tono", parseFloat(e.target.value));
