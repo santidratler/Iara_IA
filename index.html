@@ -2058,14 +2058,145 @@ function compactar(texto) {
   return texto.replace(/:[ \t]*\n+(?=\S)/, ": ").replace(/\n{2,}/g, "\n").trim();
 }
 
+// =====================================================================
+// HERRAMIENTAS LOCALES: tareas que Iara resuelve sola, sin buscar en internet
+// =====================================================================
+// ---------- Números a letras (castellano, con las reglas de montos) ----------
+const UNIDADES_L = ["", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince",
+  "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis",
+  "veintisiete", "veintiocho", "veintinueve"];
+const DECENAS_L = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
+const CENTENAS_L = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"];
+function hasta999(n) {
+  if (n === 0) return "";
+  if (n === 100) return "cien";
+  const c = Math.floor(n / 100), r = n % 100;
+  let t = CENTENAS_L[c];
+  if (r) t += (t ? " " : "") + (r < 30 ? UNIDADES_L[r] : DECENAS_L[Math.floor(r / 10)] + (r % 10 ? " y " + UNIDADES_L[r % 10] : ""));
+  return t;
+}
+// "uno" -> "un" delante de mil, millón, pesos... ("veintiuno" -> "veintiún")
+const apocope = (t) => t.replace(/veintiuno$/, "veintiún").replace(/(^|\s)uno$/, "$1un");
+function enteroALetras(n) {
+  if (n === 0) return "cero";
+  const partes = [];
+  const billones = Math.floor(n / 1e12), millones = Math.floor((n % 1e12) / 1e6), miles = Math.floor((n % 1e6) / 1000), resto = n % 1000;
+  // billones (y miles de millones dentro de cada grupo)
+  const grupo = (num, singular, plural) => {
+    if (!num) return;
+    const mil = Math.floor(num / 1000), r = num % 1000;
+    let t = (mil ? (mil === 1 ? "mil" : apocope(hasta999(mil)) + " mil") : "") + (r ? (mil ? " " : "") + apocope(hasta999(r)) : "");
+    partes.push(num === 1 ? "un " + singular : t + " " + plural);
+  };
+  grupo(billones, "billón", "billones");
+  grupo(millones, "millón", "millones");
+  if (miles) partes.push(miles === 1 ? "mil" : apocope(hasta999(miles)) + " mil");
+  if (resto) partes.push(hasta999(resto));
+  return partes.join(" ");
+}
+// Lee un número escrito como "2.456.789", "2.456.789,50", "$ 1500", "1,5"
+function leerNumero(texto) {
+  const m = texto.match(/-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|-?\d+(?:,\d+)?(?:\.\d+)?/);
+  if (!m) return null;
+  let s = m[0];
+  if (/\.\d{3}(\.|,|$)/.test(s) && !/^\d+\.\d{1,2}$/.test(s)) s = s.replace(/\./g, "");   // puntos de miles
+  s = s.replace(",", ".");
+  const v = Number(s);
+  return isFinite(v) ? v : null;
+}
+function numeroALetras(valor, moneda) {
+  const neg = valor < 0; valor = Math.abs(valor);
+  const entero = Math.floor(valor + 1e-9), cent = Math.round((valor - entero) * 100);
+  if (entero >= 1e15) return null;
+  let t = enteroALetras(entero);
+  if (moneda) {
+    const [sing, plur] = moneda === "dolar" ? ["dólar", "dólares"] : ["peso", "pesos"];
+    if (entero === 1) t = "un " + sing;
+    else {
+      t = apocope(t);
+      if (entero > 0 && entero % 1e6 === 0) t += " de";   // "un millón de pesos"
+      t += " " + plur;
+    }
+    if (cent) t += " con " + (cent === 1 ? "un centavo" : apocope(enteroALetras(cent)) + " centavos");
+  } else if (cent || /\.\d/.test(String(valor))) {
+    const dec = String(valor).split(".")[1] || "";
+    t += " coma " + (dec.startsWith("0") ? dec.split("").map(d => d === "0" ? "cero" : UNIDADES_L[+d]).join(" ") : enteroALetras(Number(dec)));
+  }
+  return (neg ? "menos " : "") + t;
+}
+// ---------- Letras a números ----------
+const VALORES_L = { cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12,
+  trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiun: 21, veintiuno: 21, veintiuna: 21,
+  veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30,
+  cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90, cien: 100, ciento: 100, doscientos: 200, doscientas: 200,
+  trescientos: 300, trescientas: 300, cuatrocientos: 400, cuatrocientas: 400, quinientos: 500, quinientas: 500, seiscientos: 600, seiscientas: 600,
+  setecientos: 700, setecientas: 700, ochocientos: 800, ochocientas: 800, novecientos: 900, novecientas: 900 };
+function letrasANumero(texto) {
+  const palabras = sinTildes(texto.toLowerCase()).replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  let total = 0, actual = 0, vistas = 0;
+  for (const w of palabras) {
+    if (w === "y" || w === "de") continue;
+    if (w in VALORES_L) { actual += VALORES_L[w]; vistas++; }
+    else if (w === "mil") { actual = (actual || 1) * 1000; vistas++; }
+    else if (w === "millon" || w === "millones") { total += (actual || 1) * 1e6; actual = 0; vistas++; }
+    else if (w === "billon" || w === "billones") { total = (total + (actual || 1)) * 1e12; actual = 0; vistas++; }
+    else if (vistas) break;   // terminó el número
+  }
+  return vistas ? total + actual : null;
+}
+const formatoAR = (v, dec = 0) => v.toLocaleString("es-AR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const mayusInicial = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+// ---------- ¿El mensaje es una tarea de números/letras? ----------
+const PIDE_LETRAS = /\b(en letras|a letras|con letras|en palabras|como se escribe|como se dice|pasa\w* a letras|escrib\w*( el (numero|monto|importe))?( en)? letras?)\b/;
+const PIDE_NUMEROS = /\b(en numeros|a numeros|con numeros|en cifras|a cifras|en digitos)\b/;
+function herramientaNumeros(original) {
+  const t = sinTildes(original.toLowerCase());
+  const tieneDigitos = /\d/.test(original);
+  if (!(PIDE_LETRAS.test(t) || PIDE_NUMEROS.test(t))) return null;
+  const moneda = /\b(dolar|dolares|usd|u\$s|us\$)\b/.test(t) ? "dolar" : /\b(peso|pesos|monto|importe|plata|dinero|cheque|pagare|factura|\$)/.test(t) || original.includes("$") ? "peso" : null;
+  if (tieneDigitos) {   // tiene cifras -> las escribe en letras
+    const v = leerNumero(original.replace(/\$\s*/g, ""));
+    if (v === null) return null;
+    const letras = numeroALetras(v, moneda);
+    if (!letras) return "Ese número es demasiado grande para escribirlo en letras 😅";
+    const tieneCent = Math.round((Math.abs(v) % 1) * 100) !== 0;
+    let r = mayusInicial(letras) + ".";
+    if (moneda) {
+      const entero = Math.floor(Math.abs(v)), cent = Math.round((Math.abs(v) - entero) * 100);
+      const formal = `SON ${moneda === "dolar" ? "DÓLARES" : "PESOS"} ${enteroALetras(entero).toUpperCase()} CON ${String(cent).padStart(2, "0")}/100.-`;   // en documentos: "PESOS UNO", "PESOS VEINTIUNO"
+      r += `\nPara un documento o cheque: ${formal}\nEn números: ${moneda === "dolar" ? "U$S" : "$"} ${formatoAR(Math.abs(v), 2)}`;
+    } else if (!tieneCent) r += `\nEn números: ${formatoAR(v)}`;
+    return r;
+  }
+  // sin cifras -> pasa las palabras a número
+  const sacado = t.replace(PIDE_NUMEROS, " ").replace(/\b(escrib\w*|pasa\w*|converti\w*|el|la|numero|monto|importe|de|en|a|me|por favor)\b/g, " ");
+  const partes = sacado.split(/\bcon\b/);
+  const entero = letrasANumero(partes[0]);
+  if (entero === null) return null;
+  const cent = partes[1] ? letrasANumero(partes[1]) : 0;
+  const valor = entero + (cent ? cent / 100 : 0);
+  return moneda ? `${moneda === "dolar" ? "U$S" : "$"} ${formatoAR(valor, 2)}` : formatoAR(valor, cent ? 2 : 0);
+}
+
+// ---------- Tareas que Iara todavía no sabe hacer: no las busca en internet ----------
+const ES_TAREA = /^(escrib|pas[aá]|convert|transform|orden[aá]|pon[eé]|redact|traduc|resum|correg|reescrib|arm[aá]|gener|cre[aá]me|dibuj|hac[eé]me un (texto|resumen|dibujo|poema|cuento))/;
+
 async function responderUno(original) {
   const p = original.toLowerCase().trim();
   const delNucleo = buscarEnNucleo(original);
   if (delNucleo) return { texto: delNucleo, origen: "🧠 núcleo de Iara" };
   const m = await memoria(original);  if (m) return { texto: m, origen: "🧠 tu memoria" };
+  const h = herramientaNumeros(original);   if (h) return { texto: h, origen: "🔢 Iara (sin internet)" };
   const c = charla(p);                if (c) return { texto: c, origen: "💬 Iara" };
   const k = calculadora(p);           if (k) return { texto: k, origen: "⚡ calculado en tu teléfono" };
   const w = await clima(p);           if (w) return w;
+  // Tareas (escribí, pasá, traducí...) que todavía no sabe hacer: no gasta búsquedas de internet
+  const pt = sinTildes(p).replace(/^(iara,?\s+)?(por favor\s+)?/, "");
+  if (ES_TAREA.test(pt) && !/\b(foto|fotos|imagen|imagenes)\b/.test(pt)) {
+    anotarSinRespuesta(p);
+    return { texto: azar(["Eso todavía no sé hacerlo 😅 Pero ya lo anoté para aprenderlo.", "Mmm, esa tarea todavía no la sé hacer. La guardé para que Santi me la enseñe 🧠"]), origen: "💬 Iara" };
+  }
   if (SOBRE_IARA.test(sinTildes(p))) {
     anotarSinRespuesta(p);   // Santi la ve en "pendientes" y le puede agregar respuesta
     return { texto: azar(["Mmm, esa pregunta sobre mí todavía no sé cómo responderla 🤔 Pero ya la anoté para aprenderla.",
