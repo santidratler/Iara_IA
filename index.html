@@ -4,7 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
-<title>Iara</title>
+<meta name="description" content="Iara, la asistente de IA gratuita creada por Santi.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Iara">
+<title>Iara, Asistente semi/autónomo de IA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -138,11 +145,6 @@
   .modo p { margin: 2px 0 0; color: var(--suave); font-size: 13.5px; line-height: 1.5; }
   .tarjeta { background: color-mix(in srgb, var(--panel) 90%, transparent); border: 1px solid var(--borde); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
   .tarjeta .titulo { font-size: 17px; }
-  .pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--bg); border: 1px solid var(--borde); border-radius: 10px; padding: 4px; margin: 16px 0 14px; }
-  .pasos button { border: 0; background: transparent; border-radius: 7px; padding: 8px 0; color: var(--suave); font-family: var(--mono); font-size: 13px; }
-  .pasos button.activo { background: var(--acento); color: #0b0d12; font-weight: 600; }
-  #pasoTexto b { font-family: var(--display); font-size: 16px; display: block; margin-bottom: 6px; }
-  #pasoTexto p { margin: 0; color: var(--suave); line-height: 1.6; font-size: 14px; }
   .climaFila { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
   #climaTemp { font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1; }
   #climaIcono svg { width: 44px; height: 44px; color: var(--acento); stroke-width: 1.6; }
@@ -449,11 +451,6 @@
               </div>
             </div>
             <div class="tarjeta">
-              <div class="cabecera" style="margin:0"><div><div class="titulo">Primeros pasos</div><div class="tenue">4 pasos para aprovechar a Iara</div></div><span class="mono meta" id="pasoNum">Paso 1 / 4</span></div>
-              <div class="pasos" id="pasos"><button class="activo">01</button><button>02</button><button>03</button><button>04</button></div>
-              <div id="pasoTexto"></div>
-            </div>
-            <div class="tarjeta">
               <div class="cabecera" style="margin:0 0 8px"><div class="titulo">¿Sabías que...?</div><button class="btn sec chico" id="otroDato">Otro</button></div>
               <div class="suave" id="datoDia" style="line-height:1.6"></div>
             </div>
@@ -503,6 +500,13 @@
         <div class="meta">Perfil · Apariencia · Voz</div>
         <h1 class="display">Ajustes</h1>
         <p class="suave" style="margin:0 0 22px">Personalizá a Iara a tu gusto.</p>
+
+        <div class="tarjeta">
+          <div class="cabecera" style="margin:0"><div class="titulo">Instalar Iara</div><span class="mono meta" id="versionIara">WINDOWS · ANDROID</span></div>
+          <p class="tenue">Instalala como una app: con su ícono, en su propia ventana, abre aunque no haya internet y se actualiza sola desde GitHub.</p>
+          <div class="botones"><button id="btnInstalar" class="btn chico">Instalar Iara</button><button id="btnBuscarAct" class="btn sec chico">Buscar actualizaciones</button></div>
+          <p class="tenue" id="estadoInstalar" style="margin-bottom:0"></p>
+        </div>
 
         <div class="tarjeta">
           <div class="cabecera" style="margin:0"><div class="titulo">Idioma</div><span class="mono meta">ES · EN</span></div>
@@ -675,6 +679,8 @@ function guardarPref(clave, valor) { try { localStorage.setItem("iara_" + clave,
 // IDIOMA DE LA APP (español / inglés) Y TRADUCTOR
 // =====================================================================
 const UI_EN = {
+  "Instalar Iara": "Install Iara", "Buscar actualizaciones": "Check for updates",
+  "Instalala como una app: con su ícono, en su propia ventana, abre aunque no haya internet y se actualiza sola desde GitHub.": "Install it as an app: with its own icon, in its own window, it opens even offline and updates itself from GitHub.",
   "Voz": "Voice", "Otro": "Another", "TEMA": "THEME", "Tono": "Pitch", "Menú": "Menu", "Fondo": "Background", "Email": "Email",
   "Inicio": "Home", "Enviar": "Send", "Perfil": "Profile", "Código": "Code", "Hablar": "Speak", "Entrar": "Log in", "Cerrar": "Close", "Charla": "Chat",
   "NOMBRE": "NAME", "Agregar": "Add", "ESPACIO": "STORAGE", "Memoria": "Memory", "Guardar": "Save", "Ajustes": "Settings", "Comenzar": "Start",
@@ -739,6 +745,8 @@ const UI_EN = {
   "En Ajustes elegís el color, el fondo (¡hasta una foto tuya!), la voz y los sonidos.": "In Settings you choose the color, the background (even a photo of yours!), the voice and the sounds.",
   "Oscuro": "Dark", "Playa atardecer": "Sunset beach", "Playa tropical": "Tropical beach", "Montañas": "Mountains", "Aurora austral": "Southern lights",
   "Noche estrellada": "Starry night", "Lago violeta": "Violet lake", "Mi foto": "My photo",
+  "Desierto": "Desert", "Bosque": "Forest", "Ciudad de noche": "City at night", "Sobre las nubes": "Above the clouds", "Glaciar": "Glacier",
+  "Nebulosa": "Nebula", "Olas y velas": "Waves and sails", "Degradé coral": "Coral gradient", "Degradé menta": "Mint gradient", "Degradé medianoche": "Midnight gradient",
   "Idioma": "Language", "Traductor": "Translator", "Preparar traductor": "Prepare translator",
   "Las respuestas en inglés se traducen solas al español.": "Answers are shown in English.",
   // textos que arma Iara mientras funciona
@@ -1023,7 +1031,103 @@ const PAISAJES = {
     <rect y="640" width="1920" height="440" fill="url(#r)" opacity=".9"/>
     <path d="M0 640 L220 810 L380 720 L560 870 L760 700 L960 850 L1160 690 L1380 830 L1600 700 L1780 800 L1920 720 V640Z" fill="#2e1065" opacity=".55"/>
     <circle cx="700" cy="720" r="110" fill="#ffd1e8" opacity=".25"/>
-    ${Array.from({length: 8}, (_, i) => `<rect x="${560 + (i % 2) * 30}" y="${660 + i * 18}" width="${280 - i * 25}" height="3" rx="2" fill="#fff" opacity="${.5 - i * .05}"/>`).join("")}` }
+    ${Array.from({length: 8}, (_, i) => `<rect x="${560 + (i % 2) * 30}" y="${660 + i * 18}" width="${280 - i * 25}" height="3" rx="2" fill="#fff" opacity="${.5 - i * .05}"/>`).join("")}` },
+  desierto: { nombre: "Desierto", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b1d5e"/><stop offset=".5" stop-color="#e2557a"/><stop offset="1" stop-color="#ffc07a"/></linearGradient>
+      <linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a35e"/><stop offset="1" stop-color="#b8582f"/></linearGradient>
+      <linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9773f"/><stop offset="1" stop-color="#7a2f1d"/></linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    ${estrellas(50, 260, 5)}
+    <circle cx="1320" cy="560" r="130" fill="#ffe2a8" opacity=".95"/>
+    <path d="M0 700 Q300 560 640 660 T1300 640 T1920 620 V1080 H0Z" fill="url(#d1)"/>
+    <path d="M0 820 Q420 700 900 800 Q1300 880 1920 760 V1080 H0Z" fill="url(#d2)"/>
+    <path d="M0 960 Q600 880 1100 950 T1920 930 V1080 H0Z" fill="#5c2416"/>
+    <g fill="#2a1020"><path d="M330 900 v-150 q0 -22 20 -22 q20 0 20 22 v150Z"/><path d="M330 820 h-40 v-50 q0 -15 14 -15 q14 0 14 15 v30 h12Z"/><path d="M370 840 h40 v-60 q0 -15 -14 -15 q-14 0 -14 15 v40 h-12Z"/></g>` },
+  bosque: { nombre: "Bosque", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3d0"/><stop offset=".6" stop-color="#e8f3d6"/><stop offset="1" stop-color="#f7e9c4"/></linearGradient>
+      <filter id="b"><feGaussianBlur stdDeviation="14"/></filter>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <circle cx="1500" cy="260" r="200" fill="#fffbe0" opacity=".7" filter="url(#b)"/>
+    ${[["#7fae93", 640, 1.0], ["#4d8a6a", 760, 1.25], ["#2c6148", 880, 1.5], ["#163d2c", 1000, 1.9]].map(([col, base, e], k) =>
+      `<g fill="${col}">` + Array.from({length: 16}, (_, i) => { const x = i * 130 + (k % 2) * 65 - 40, h = (150 + ((i * 37 + k * 53) % 90)) * e;
+        return `<path d="M${x} ${base} L${x + 45 * e} ${base - h} L${x + 90 * e} ${base}Z"/>`; }).join("") + `<rect y="${base - 2}" width="1920" height="${1082 - base}"/></g>`).join("")}` },
+  ciudad: { nombre: "Ciudad de noche", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05021a"/><stop offset=".65" stop-color="#2a0f55"/><stop offset="1" stop-color="#d9468f"/></linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    ${estrellas(160, 500, 17)}
+    <circle cx="420" cy="260" r="60" fill="#ffe9f3" opacity=".9"/>
+    ${[[0.55, "#1d0d3d", 620], [1, "#0b0420", 760]].map(([o, col, base], k) => Array.from({length: 26}, (_, i) => {
+      const w = 60 + ((i * 29 + k * 11) % 50), h = 120 + ((i * 71 + k * 37) % 260), x = i * 76 + k * 30 - 20, y = base - h + k * 220;
+      let v = ""; if (k) for (let f = y + 16; f < 1080; f += 26) for (let c2 = x + 10; c2 < x + w - 10; c2 += 18) if ((f * 7 + c2 * 3) % 5 < 2) v += `<rect x="${c2}" y="${f}" width="7" height="10" fill="#ffd36e" opacity=".8"/>`;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${1080 - y}" fill="${col}" opacity="${k ? 1 : .9}"/>` + v; }).join("")).join("")}` },
+  nubes: { nombre: "Sobre las nubes", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b4fa8"/><stop offset=".6" stop-color="#7fb6f0"/><stop offset="1" stop-color="#ffd9b0"/></linearGradient>
+      <filter id="b"><feGaussianBlur stdDeviation="10"/></filter>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <circle cx="1600" cy="640" r="110" fill="#fff4d6"/><circle cx="1600" cy="640" r="220" fill="#fff4d6" opacity=".3" filter="url(#b)"/>
+    <g fill="#fff" filter="url(#b)">${Array.from({length: 22}, (_, i) => `<ellipse cx="${i * 95 - 40}" cy="${760 + (i % 4) * 22}" rx="${140 + (i % 3) * 40}" ry="${70 + (i % 2) * 25}"/>`).join("")}<rect y="820" width="1920" height="260"/></g>
+    <g fill="#ffeede" opacity=".75" filter="url(#b)">${Array.from({length: 12}, (_, i) => `<ellipse cx="${i * 180}" cy="${930 + (i % 3) * 30}" rx="200" ry="70"/>`).join("")}</g>
+    <g transform="translate(560 330) rotate(-8)" fill="#13284f">
+      <path d="M0 0 L420 -6 Q470 -4 470 8 Q470 18 420 20 L0 16 Q-20 8 0 0Z"/>
+      <path d="M170 4 L270 -140 L305 -140 L250 6Z"/><path d="M170 14 L260 120 L292 120 L245 14Z"/>
+      <path d="M10 2 L-30 -70 L0 -70 L45 4Z"/><path d="M10 12 L-14 44 L8 44 L40 12Z"/>
+    </g>
+    <path d="M150 360 L560 330" stroke="#fff" stroke-width="4" opacity=".55" stroke-linecap="round"/>` },
+  glaciar: { nombre: "Glaciar", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc8f0"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient>
+      <linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#7fc4e8"/></linearGradient>
+      <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7fae"/><stop offset="1" stop-color="#0d3a5c"/></linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <path d="M0 520 L200 360 L380 460 L600 260 L820 470 L1040 300 L1260 480 L1480 330 L1700 450 L1920 380 V640 H0Z" fill="#b7d7ec"/>
+    <path d="M600 260 L660 330 L630 325 L600 350 L570 320 L545 325Z M1040 300 L1100 370 L1070 365 L1040 390 L1010 360 L985 365Z" fill="#fff"/>
+    <path d="M0 640 L1920 640 L1920 560 L1700 600 L1540 540 L1380 600 L1200 520 L1020 590 L860 530 L700 600 L520 540 L360 600 L180 550 L0 600Z" fill="url(#h)"/>
+    ${Array.from({length: 18}, (_, i) => `<path d="M${i * 110 + 20} 640 L${i * 110 + 40} ${560 + (i % 3) * 18} L${i * 110 + 60} 640" fill="#6fb6dc" opacity=".45"/>`).join("")}
+    <rect y="640" width="1920" height="440" fill="url(#m)"/>
+    <path d="M300 760 L380 720 L470 735 L520 770Z M1300 820 L1360 790 L1450 800 L1490 830Z" fill="#e6f5ff"/>
+    ${Array.from({length: 8}, (_, i) => `<path d="M${i * 260 - 60} ${700 + (i % 3) * 60} q60 -10 120 0 t120 0" stroke="#bfe6ff" stroke-width="2" fill="none" opacity=".35"/>`).join("")}` },
+  nebulosa: { nombre: "Nebulosa", svg: () => `
+    <defs><filter id="b"><feGaussianBlur stdDeviation="60"/></filter><filter id="b2"><feGaussianBlur stdDeviation="25"/></filter></defs>
+    <rect width="1920" height="1080" fill="#05030f"/>
+    <g filter="url(#b)"><ellipse cx="700" cy="460" rx="520" ry="260" fill="#7c3aed" opacity=".7"/><ellipse cx="1200" cy="600" rx="480" ry="230" fill="#ec4899" opacity=".55"/>
+      <ellipse cx="980" cy="420" rx="300" ry="160" fill="#22d3ee" opacity=".45"/><ellipse cx="1500" cy="300" rx="260" ry="140" fill="#f59e0b" opacity=".3"/></g>
+    <g filter="url(#b2)"><ellipse cx="900" cy="520" rx="200" ry="70" fill="#fff" opacity=".25" transform="rotate(-15 900 520)"/></g>
+    ${estrellas(500, 1080, 29)}
+    <circle cx="1330" cy="250" r="5" fill="#fff"/><circle cx="1330" cy="250" r="22" fill="#fff" opacity=".2"/>` },
+  olas: { nombre: "Olas y velas", svg: () => `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb07a"/><stop offset=".5" stop-color="#ffd6a0"/><stop offset="1" stop-color="#bfe8f0"/></linearGradient>
+      <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2aa7c0"/><stop offset="1" stop-color="#0b4f78"/></linearGradient>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <circle cx="400" cy="520" r="90" fill="#fff1d0"/>
+    <rect y="560" width="1920" height="520" fill="url(#m)"/>
+    ${Array.from({length: 7}, (_, k) => `<path d="M0 ${620 + k * 70} ${Array.from({length: 9}, (_, i) => `q${60 + k * 10} -${18 + k * 4} ${120 + k * 20} 0 t${120 + k * 20} 0`).join(" ")}" stroke="#e6fbff" stroke-width="${2 + k * .6}" fill="none" opacity="${.25 + k * .08}"/>`).join("")}
+    ${[[1150, 600, 1], [1500, 640, .7], [820, 590, .55]].map(([x, y, e]) => `<g transform="translate(${x} ${y}) scale(${e})">
+      <path d="M0 0 Q20 -150 10 -300 Q120 -170 130 -10Z" fill="${e === 1 ? "#ff4d6d" : e > .6 ? "#ffd23f" : "#7c3aed"}"/><path d="M5 0 L5 -300" stroke="#222" stroke-width="5"/>
+      <path d="M-40 10 L170 10 L150 26 L-30 26Z" fill="#f8f8f8"/></g>`).join("")}` },
+  degrade1: { nombre: "Degradé coral", svg: () => `
+    <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a88"/><stop offset=".5" stop-color="#ff99ac"/><stop offset="1" stop-color="#6a5af9"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="80"/></filter></defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <g filter="url(#b)"><circle cx="400" cy="300" r="300" fill="#ffd56a" opacity=".55"/><circle cx="1500" cy="800" r="380" fill="#3b82f6" opacity=".5"/></g>` },
+  degrade2: { nombre: "Degradé menta", svg: () => `
+    <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset=".5" stop-color="#34d399"/><stop offset="1" stop-color="#a7f3d0"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="80"/></filter></defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <g filter="url(#b)"><circle cx="1500" cy="250" r="320" fill="#22d3ee" opacity=".55"/><circle cx="300" cy="900" r="360" fill="#064e3b" opacity=".6"/></g>` },
+  degrade3: { nombre: "Degradé medianoche", svg: () => `
+    <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset=".6" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="90"/></filter></defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    <g filter="url(#b)"><circle cx="1400" cy="300" r="330" fill="#a855f7" opacity=".45"/><circle cx="400" cy="850" r="300" fill="#06b6d4" opacity=".35"/></g>` }
+
 };
 
 const svgUrl = (clave) => "url(\"data:image/svg+xml;charset=utf-8," +
@@ -1079,7 +1183,11 @@ $("btnFondo").onclick = () => {
 };
 
 const COLORES = [["Violeta", "#a78bfa", "#22d3ee"], ["Ámbar", "#ffa31a", "#ffd166"], ["Cian", "#22d3ee", "#4ade80"],
-                 ["Rosa", "#f472b6", "#fb923c"], ["Verde", "#4ade80", "#22d3ee"], ["Azul", "#60a5fa", "#e879f9"]];
+                 ["Rosa", "#f472b6", "#fb923c"], ["Verde", "#4ade80", "#22d3ee"], ["Azul", "#60a5fa", "#e879f9"],
+                 ["Rojo", "#f87171", "#fbbf24"], ["Lima", "#a3e635", "#34d399"], ["Dorado", "#facc15", "#fb923c"],
+                 ["Coral", "#fb7185", "#c084fc"], ["Índigo", "#818cf8", "#38bdf8"], ["Turquesa", "#2dd4bf", "#a78bfa"],
+                 ["Lavanda", "#c4b5fd", "#f9a8d4"], ["Fucsia", "#e879f9", "#22d3ee"], ["Menta", "#6ee7b7", "#fde68a"],
+                 ["Hielo", "#e0f2fe", "#7dd3fc"]];
 function aplicarColor(i) {
   const c = COLORES[i] || COLORES[0];
   document.documentElement.style.setProperty("--acento", c[1]); document.documentElement.style.setProperty("--acento2", c[2]);
@@ -2853,6 +2961,7 @@ function nuevoChat(modo = "charla") {
   $("mensajes").innerHTML = "";
   $("tituloBarra").textContent = "Iara";
   mostrarVista("Inicio");
+  actualizarSaludo();   // cada vez que volvés al inicio, una frase distinta
   dibujarChats();
   setTimeout(() => !esCelu() && $("preguntaInicio").focus(), 50);
 }
@@ -3297,12 +3406,28 @@ document.querySelectorAll(".mic").forEach(btn => btn.onclick = () => {
 // =====================================================================
 // INICIO
 // =====================================================================
+// Frases de bienvenida que van cambiando: {m} = buenos días/tardes/noches, {n} = ", Santi"
+const SALUDO_L1 = {
+  es: ["{m}{n}.", "{m}{n}.", "Hola{n}, un gusto ayudarte.", "¡Qué bueno verte{n}!", "¡Hola de nuevo{n}!", "¡Ey{n}! Acá estoy.", "{m}{n}, ¿todo bien?", "¡Qué alegría tenerte acá{n}!"],
+  en: ["{m}{n}.", "{m}{n}.", "Hi{n}, happy to help.", "Great to see you{n}!", "Hello again{n}!", "Hey{n}! I'm right here.", "{m}{n}, how's it going?", "Welcome back{n}!"]
+};
+const SALUDO_L2 = {
+  es: ["¿En qué te ayudo hoy?", "El escenario es tuyo.", "¿Qué querés descubrir hoy?", "Preguntame lo que quieras.", "¿Por dónde arrancamos?",
+       "Tu curiosidad, mi misión.", "¿Qué aprendemos hoy?", "Contame, te escucho.", "Hoy podemos con todo.", "¿Qué se te ocurrió?"],
+  en: ["How can I help you today?", "The stage is yours.", "What do you want to discover today?", "Ask me anything.", "Where do we start?",
+       "Your curiosity, my mission.", "What are we learning today?", "Tell me, I'm listening.", "We can do anything today.", "What's on your mind?"]
+};
+let ultimoSaludo = "";
 function actualizarSaludo() {
-  const h = new Date().getHours();
+  const h = new Date().getHours(), idioma = idiomaApp() === "en" ? "en" : "es";
   const m = h < 6 ? tx("Buenas noches", "Good evening") : h < 12 ? tx("Buen día", "Good morning") : h < 20 ? tx("Buenas tardes", "Good afternoon") : tx("Buenas noches", "Good evening");
+  let l1, l2, n = 0;
+  do { l1 = azar(SALUDO_L1[idioma]); l2 = azar(SALUDO_L2[idioma]); } while (l1 + l2 === ultimoSaludo && ++n < 10);   // que no repita la misma
+  ultimoSaludo = l1 + l2;
+  l1 = l1.replace("{m}", m).replace("{n}", perfil.apodo ? ", " + perfil.apodo : "");
   $("saludoInicio").innerHTML = "";
-  $("saludoInicio").append(document.createTextNode(m + (perfil.apodo ? ", " + perfil.apodo : "") + "."), document.createElement("br"));
-  const s = document.createElement("span"); s.className = "degrade"; s.textContent = tx("¿En qué te ayudo hoy?", "How can I help you today?"); $("saludoInicio").appendChild(s);
+  $("saludoInicio").append(document.createTextNode(l1), document.createElement("br"));
+  const s = document.createElement("span"); s.className = "degrade"; s.textContent = l2; $("saludoInicio").appendChild(s);
   $("metaInicio").textContent = new Date().toLocaleDateString(tx("es-AR", "en-US"), { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + (esDiaDeEntrenamiento() ? tx(" · 🧪 Hoy es día de entrenamiento", " · 🧪 Training day today") : tx(" · Clima en vivo · Memoria en la nube", " · Live weather · Cloud memory"));
 }
 const ICONO_CLIMA = (c) => c === 0 || c === 1 ? "sol" : c <= 48 ? "nube" : c <= 67 || (c >= 80 && c <= 82) ? "lluvia" : c <= 77 ? "nieve" : "lluvia";
@@ -3321,21 +3446,64 @@ async function climaInicio() {
     $("climaDetalle").textContent = `Sensación ${Math.round(a.apparent_temperature)}° · Viento ${Math.round(a.wind_speed_10m)} km/h`;
   } catch (e) { $("climaDetalle").textContent = "Sin conexión"; }
 }
-const PASOS = [
-  ["01. Preguntale lo que quieras", "Escribí abajo o tocá un modo. Iara hace cuentas, busca en Wikipedia, te dice el clima y charla con vos."],
-  ["02. Hablale con el micrófono", "Tocá el micrófono y hablá. Iara te responde en voz alta (podés cambiar la voz en Ajustes)."],
-  ["03. Enseñale cosas tuyas", "Decile \"recordá que me gustan los aviones\" o \"me llamo Santi\". Lo vas a ver en Memoria."],
-  ["04. Hacela tuya", "En Ajustes elegís el color, el fondo (¡hasta una foto tuya!), la voz y los sonidos."]
-];
-function mostrarPaso(i) {
-  document.querySelectorAll("#pasos button").forEach((b, j) => b.classList.toggle("activo", i === j));
-  $("pasoNum").textContent = `Paso ${i + 1} / 4`;
-  $("pasoTexto").innerHTML = ""; const b = document.createElement("b"); b.textContent = PASOS[i][0]; const p = document.createElement("p"); p.textContent = PASOS[i][1];
-  $("pasoTexto").append(b, p);
-}
-document.querySelectorAll("#pasos button").forEach((b, i) => b.onclick = () => mostrarPaso(i));
-mostrarPaso(0);
 $("otroDato").onclick = () => $("datoDia").textContent = azar(datosSegunIdioma());
+
+// =====================================================================
+// APP INSTALABLE (PWA) Y ACTUALIZACIONES
+// Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
+// =====================================================================
+const VERSION_IARA = 29;
+let pedidoInstalar = null;
+const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function estadoInstalacion() {
+  $("versionIara").textContent = tx("VERSIÓN ", "VERSION ") + VERSION_IARA;
+  const ua = navigator.userAgent, e = $("estadoInstalar"), b = $("btnInstalar");
+  b.classList.toggle("oculto", esInstalada() || !pedidoInstalar);
+  if (esInstalada()) e.textContent = tx("✓ Estás usando Iara instalada.", "✓ You're using the installed Iara.");
+  else if (pedidoInstalar) e.textContent = tx("Tocá \"Instalar Iara\" y confirmá.", "Tap \"Install Iara\" and confirm.");
+  else if (/iPhone|iPad/.test(ua)) e.textContent = tx("En iPhone: abrila en Safari, tocá Compartir ⬆️ y \"Agregar a inicio\".", "On iPhone: open it in Safari, tap Share ⬆️ and \"Add to Home Screen\".");
+  else if (/Android/.test(ua)) e.textContent = tx("En Android: abrila en Chrome, tocá el menú ⋮ y \"Instalar app\" (o \"Agregar a la pantalla principal\").", "On Android: open it in Chrome, tap the ⋮ menu and \"Install app\".");
+  else e.textContent = tx("En Windows: abrila en Chrome o Edge y tocá el ícono de instalar ⊕ a la derecha de la barra de direcciones (o menú ⋮ → \"Instalar Iara\").", "On Windows: open it in Chrome or Edge and click the install icon ⊕ on the right of the address bar (or ⋮ menu → \"Install Iara\").");
+}
+addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); pedidoInstalar = ev; estadoInstalacion(); });
+addEventListener("appinstalled", () => { pedidoInstalar = null; estadoInstalacion(); aviso(tx("¡Iara instalada! 🎉 Buscala en tu menú de apps.", "Iara installed! 🎉 Find it in your apps.")); });
+$("btnInstalar").onclick = async () => {
+  if (!pedidoInstalar) return estadoInstalacion();
+  pedidoInstalar.prompt();
+  const { outcome } = await pedidoInstalar.userChoice;
+  if (outcome === "accepted") pedidoInstalar = null;
+  estadoInstalacion();
+};
+// Aviso de versión nueva (barra arriba con botón "Actualizar")
+function avisarVersionNueva(v) {
+  if ($("barraActualizar")) return;
+  const d = document.createElement("div"); d.id = "barraActualizar";
+  d.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--acento);box-shadow:0 10px 30px rgba(0,0,0,.4);font-size:14px;max-width:calc(100vw - 24px)";
+  const t = document.createElement("span"); t.textContent = tx("✨ Hay una versión nueva de Iara (" + v + ")", "✨ A new version of Iara is available (" + v + ")");
+  const b = document.createElement("button"); b.className = "btn chico"; b.textContent = tx("Actualizar", "Update");
+  b.onclick = () => location.reload();
+  d.append(t, b); document.body.appendChild(d);
+}
+async function buscarActualizacion(manual) {
+  try {
+    const html = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text();
+    const m = html.match(/const VERSION_IARA = (\d+);/);
+    if (m && Number(m[1]) > VERSION_IARA) return avisarVersionNueva(m[1]);
+    if (manual) aviso(tx("Ya tenés la última versión ✓", "You already have the latest version ✓"));
+  } catch (e) { if (manual) aviso(tx("Sin conexión: no pude buscar actualizaciones", "Offline: couldn't check for updates")); }
+}
+$("btnBuscarAct").onclick = () => buscarActualizacion(true);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") buscarActualizacion(false); });
+setInterval(() => buscarActualizacion(false), 30 * 60 * 1000);
+// "Iara se actualizó" después de actualizar
+(() => {
+  const antes = Number(localStorage.getItem("iara_version") || 0);
+  if (antes && antes < VERSION_IARA) setTimeout(() => aviso(tx("✨ Iara se actualizó a la versión ", "✨ Iara was updated to version ") + VERSION_IARA), 1500);
+  localStorage.setItem("iara_version", VERSION_IARA);
+})();
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(e => console.log("Service worker:", e.message));
+estadoInstalacion();
+
 
 document.querySelectorAll(".modo").forEach(b => b.onclick = () => {
   if (b.dataset.pregunta) return enviar(b.dataset.pregunta);
@@ -3401,6 +3569,7 @@ $("optIdioma").onchange = (e) => {
   guardarPref("idioma", e.target.value);
   aplicarIdioma(); mostrarEstadoTraductor();
   if ("Translator" in self) prepararTraductor();
+  estadoInstalacion();
   $("datoDia").textContent = azar(datosSegunIdioma());
   if (pref("vozPiper", false)) activarPiper();
   if (typeof cargarVoces === "function") cargarVoces();
