@@ -2260,6 +2260,173 @@ function conector() {
 // Intros genéricas de las búsquedas que se reemplazan por el conector (los datos no se tocan)
 const INTRO_GENERICA = /^(¡Buena pregunta! Mirá lo que encontré:|Esto es lo que sé:|Busqué y encontré esto 📚)\s*\n*/;
 const INTRO_ARTICULO = /^(?:Encontré esto en el artículo «([^»]+)» de Wikipedia 📚|Leí el artículo «([^»]+)» y dice:)\s*\n*/;
+
+// =====================================================================
+// VIAJES: "nos vamos a Bariloche en diciembre, opciones de camping/hoteles..."
+// Saca lo importante del mensaje (saludo, lugar, mes, tipo de alojamiento), reacciona como una persona
+// y busca alojamientos reales en OpenStreetMap (gratis, sin clave). Los precios: links a Booking, TripAdvisor, etc.
+// =====================================================================
+const MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const TIPOS_ALOJ = [
+  { k: "camping",  re: /camping|acampar|carpa|motorhome|casa rodante/, titulo: "🏕️ Campings",           es: (t) => /^(camp_site|caravan_site)$/.test(t.tourism) && !/glamping/i.test(t.name) && t.glamping !== "yes" },
+  { k: "glamping", re: /glamping|domo/,                                titulo: "⛺ Glamping",             es: (t) => /glamping|domo/i.test(t.name) || t.glamping === "yes" },
+  { k: "resort",   re: /resort|spa\b|all inclusive/,                   titulo: "🌟 Resorts y spa",        es: (t) => t.leisure === "resort" || (t.tourism === "hotel" && /resort|spa\b/i.test(t.name)) },
+  { k: "hotel",    re: /hotel|hoteles/,                                titulo: "🏨 Hoteles",              es: (t) => t.tourism === "hotel" && !/resort|spa\b/i.test(t.name) },
+  { k: "cabana",   re: /caba[ñn]as?|chalet|bungalow/,                  titulo: "🏡 Cabañas",              es: (t) => t.tourism === "chalet" || /caba[ñn]a|bungalow/i.test(t.name) },
+  { k: "hostel",   re: /hostel|hostal|albergue|mochiler/,              titulo: "🎒 Hostels",              es: (t) => t.tourism === "hostel" },
+  { k: "posada",   re: /posada|hoster[ií]a|bed and breakfast|b&b/,     titulo: "🛏️ Hosterías y posadas",  es: (t) => t.tourism === "guest_house" || t.tourism === "motel" },
+  { k: "apart",    re: /apart|departamento|airbnb|alquiler temporario/, titulo: "🏢 Apart y departamentos", es: (t) => t.tourism === "apartment" || /apart/i.test(t.name) }
+];
+const PALABRAS_VIAJE = /\b(viaje|viajar|vacaciones|escapada|nos vamos|me voy|vamos a ir|hospedaje|hospedarnos|alojamiento|alojarnos|d[oó]nde (dormir|quedarnos|parar)|hoteles?|camping|glamping|caba[ñn]as?|hostel|hostal|resort|hoster[ií]a|posada|apart)\b/;
+const NO_LUGAR = new Set(["la", "el", "los", "las", "un", "una", "mi", "mis", "nuestra", "zona", "ciudad", "provincia", "familia", "viaje", "vacaciones", "pareja", "amigos",
+  "hotel", "hoteles", "camping", "glamping", "resort", "cabaña", "cabañas", "hostel", "verano", "invierno", "otoño", "primavera", "auto", "avion", "avión", "micro", "fin", "semana",
+  "opciones", "algun", "algún", "alguna", "lugar", "lugares", "busqueda", "precios", "precio", "diciembre", ...MESES_ES]);
+function pareceViaje(t) {
+  const s = t.toLowerCase();
+  if (!PALABRAS_VIAJE.test(s) || /^\s*(qu[eé] (es|son|significa)|qui[eé]n|define|definici[oó]n)/.test(s)) return false;
+  // tiene que pedir opciones / buscar / contar un viaje, no preguntar "qué es un hotel"
+  return /(opciones|busc|recomend|d[oó]nde|alg[uú]n|lugares?|nos vamos|me voy|vamos a ir|viaje|vacaciones|escapada|hoteles|campings|caba[ñn]as|hostels|\b(en|por|cerca de) [a-záéíóúñ])/.test(s);
+}
+const PREP_LUGAR = new Set(["en", "a", "al", "por", "para", "hacia", "hasta", "de", "desde"]);
+const CORTA_LUGAR = /^(y|o|con|que|te|nos|me|mis?|tus?|sus?|ir|irnos|viajar|vamos|voy|vas|quiero|queremos|busco|buscamos|esa|ese|esta|este|esos|esas|baratos?|baratas?|económic[oa]s?|economic[oa]s?|lindos?|lindas?|buenos?|buenas?|cerca|zona|del?|en|a|al|por|para|y|etc)$/i;
+function candidatosLugar(original) {
+  const c = [];
+  for (const frase of original.split(/[,.;:!?¿¡\/()\n]+/)) {
+    const w = frase.trim().split(/\s+/).filter(Boolean);
+    for (let i = 0; i < w.length; i++) {
+      if (!PREP_LUGAR.has(w[i].toLowerCase())) continue;
+      let j = i + 1;
+      while (j < w.length && (NO_LUGAR.has(w[j].toLowerCase()) || /^(de|del)$/i.test(w[j]))) j++;   // "la zona de Bariloche" → "Bariloche"
+      const lugar = [];
+      const articuloDeNombre = (k) => /^(la|el|los|las)$/i.test(w[k]) && lugar.length && /^\p{Lu}/u.test(w[k + 1] || "");   // "Villa La Angostura"
+      while (j < w.length && lugar.length < 4 && /^[\p{L}'’-]+$/u.test(w[j]) && (!NO_LUGAR.has(w[j].toLowerCase()) || articuloDeNombre(j))) {
+        if (CORTA_LUGAR.test(w[j]) && !(/^(de|del)$/i.test(w[j]) && lugar.length && /^\p{Lu}/u.test(w[j + 1] || ""))) break;   // "San Carlos de Bariloche" sigue
+        lugar.push(w[j]); j++;
+      }
+      const t = lugar.join(" ");
+      if (t.length >= 3 && !c.includes(t)) c.push(t);
+    }
+  }
+  return c.sort((a, b) => (/^\p{Lu}/u.test(b) ? 1 : 0) - (/^\p{Lu}/u.test(a) ? 1 : 0)).slice(0, 4);
+}
+async function buscarLugar(nombre) {
+  try {
+    const r = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=es&name=" + encodeURIComponent(nombre))).json();
+    if (r.results && r.results.length)   // el más poblado, con ventaja para Argentina
+      return r.results.slice().sort((a, b) => (b.population || 1) * (b.country_code === "AR" ? 20 : 1) - (a.population || 1) * (a.country_code === "AR" ? 20 : 1))[0];
+  } catch (e) {}
+  // Si está mal escrito ("Saint Bartelemy"), Photon (también gratis) entiende errores de tipeo
+  try {
+    const p = await (await conTiempo(fetch("https://photon.komoot.io/api/?limit=1&q=" + encodeURIComponent(nombre)), 8000)).json();
+    const f = p.features && p.features[0];
+    if (f) return { name: f.properties.name, latitude: f.geometry.coordinates[1], longitude: f.geometry.coordinates[0], country_code: (f.properties.countrycode || "").toUpperCase(), pais: f.properties.country || "", population: 0, corregido: true };
+  } catch (e) {}
+  return null;
+}
+function datosDelMes(s, lugar) {
+  const anio = (s.match(/\b(20\d\d)\b/) || [])[1];
+  const mes = MESES_ES.find(m => new RegExp("\\b" + m + "\\b").test(s));
+  const lat = lugar ? lugar.latitude : -40, ar = !lugar || lugar.country_code === "AR";
+  if (mes) {
+    const i = MESES_ES.indexOf(mes), nombreMes = mes + (anio ? " de " + anio : "");
+    let nota, alta = false;
+    if (Math.abs(lat) < 23.5) nota = "";   // zona tropical: no hay verano e invierno marcados
+    else {
+      const verano = lat < 0 ? [11, 0, 1] : [5, 6, 7], invierno = lat < 0 ? [5, 6, 7] : [11, 0, 1];
+      if (ar && i === 11) { nota = "arranca el verano y por las fiestas es temporada alta"; alta = true; }
+      else if (ar && i === 6) { nota = "son las vacaciones de invierno, temporada alta"; alta = true; }
+      else if (verano.includes(i)) { nota = "es verano y temporada alta"; alta = true; }
+      else if (invierno.includes(i)) nota = "es invierno";
+      else nota = "suele ser temporada media, muchas veces con mejores precios";
+    }
+    return { mes: nombreMes, i, nota, alta };
+  }
+  if (/verano/.test(s)) return { mes: "verano", i: 0, nota: "es temporada alta", alta: true };
+  if (/invierno/.test(s)) return { mes: "invierno", i: 6, nota: ar ? "las vacaciones de invierno son temporada alta" : "", alta: ar };
+  if (/semana santa|fin de semana largo|finde largo/.test(s)) return { mes: s.match(/semana santa|fin de semana largo|finde largo/)[0], i: -1, nota: "suele llenarse rápido", alta: true };
+  return null;
+}
+async function alojamientosOSM(lugar) {
+  const clave = "aloj:" + lugar.latitude.toFixed(2) + "," + lugar.longitude.toFixed(2), guardado = buscarEnCache(clave);
+  if (guardado) return JSON.parse(guardado);
+  const radio = (lugar.population || 0) > 500000 ? 8000 : 20000;
+  const q = `[out:json][timeout:25];(nwr["tourism"~"^(hotel|hostel|guest_house|motel|apartment|chalet|camp_site|caravan_site)$"]["name"](around:${radio},${lugar.latitude},${lugar.longitude});nwr["leisure"="resort"]["name"](around:${radio},${lugar.latitude},${lugar.longitude}););out center tags 400;`;
+  let datos = null;
+  for (const url of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
+    try {
+      const r = await conTiempo(fetch(url, { method: "POST", body: "data=" + encodeURIComponent(q), headers: { "Content-Type": "application/x-www-form-urlencoded" } }), 30000);
+      if (r.ok) { datos = await r.json(); break; }
+    } catch (e) { console.log("Overpass:", e.message); }
+  }
+  if (!datos) return null;
+  const lista = datos.elements.map(e => e.tags || {}).filter(t => t.name);
+  ponerEnCache(clave, JSON.stringify(lista), 7 * 24 * 3600 * 1000);
+  return lista;
+}
+function linksPrecios(nombreLugar, tipos, barato) {
+  const q = encodeURIComponent(nombreLugar), qt = encodeURIComponent((tipos.length === 1 ? tipos[0].k.replace("cabana", "cabañas") : "alojamiento") + " " + nombreLugar);
+  return [
+    "• Booking (" + (barato ? "ordenado del más barato al más caro" : "precios y disponibilidad") + "): https://www.booking.com/searchresults.es.html?ss=" + q + (barato ? "&order=price" : ""),
+    "• TripAdvisor (opiniones): https://www.tripadvisor.com.ar/Search?q=" + q,
+    "• Airbnb (cabañas y departamentos): https://www.airbnb.com.ar/s/" + q + "/homes",
+    "• Google Maps (mapa con fotos): https://www.google.com/maps/search/" + qt
+  ];
+}
+async function herramientaViaje(original) {
+  if (!pareceViaje(original)) return null;
+  const s = original.toLowerCase();
+  let lugar = null;
+  let escrito = "";
+  for (const c of candidatosLugar(original)) { try { lugar = await buscarLugar(c); } catch (e) {} if (lugar) { escrito = c; break; } }
+  const saludo = /^\s*(hola+|buen(os)? d[ií]as?|buenas( tardes| noches)?|qu[eé] tal)\b/i.test(original) ? conNombre(/^\s*hola/i.test(original) ? azar(["¡Hola{n}!", "¡Hola{n}! 😊"]) : azar(["¡Buenas{n}!", "¡Hola{n}!"])) : "";
+  if (!lugar) {
+    if (!/\b(hoteles?|camping|glamping|caba[ñn]as|hostel|resort|alojamiento|hospedaje|d[oó]nde (dormir|quedarnos))\b/.test(s)) return null;
+    return { texto: [saludo, "¡Qué buen plan! ¿A qué ciudad o zona van? Decime, por ejemplo: \"hoteles en Bariloche\" 🧳"].filter(Boolean).join(" "), origen: "🧳 Iara viajes" };
+  }
+  // "bariloche" → se muestra "Bariloche" (no "San Carlos de Bariloche"), como lo dijo la persona
+  const corto = escrito.replace(/\b\p{L}/gu, c => c.toUpperCase());
+  const nombre = lugar.name.toLowerCase().includes(escrito.toLowerCase()) ? corto : lugar.name, mes = datosDelMes(s, lugar);
+  let tipos = TIPOS_ALOJ.filter(t => t.re.test(s));
+  const pideBarato = /\b(barat[oa]s?|econ[oó]mic[oa]s?|low cost|accesibles?|no (muy|tan) car[oa]s?|presupuesto|ahorrar)\b/.test(s);
+  if (!tipos.length) tipos = TIPOS_ALOJ.filter(t => ["hotel", "cabana", "camping", "posada"].includes(t.k));
+  if (pideBarato) {   // lo económico: hostels y hosterías primero, sin resorts
+    tipos = tipos.filter(t => t.k !== "resort");
+    for (const k of ["posada", "hostel"]) if (!tipos.some(t => t.k === k)) tipos.unshift(TIPOS_ALOJ.find(t => t.k === k));
+  }
+  const reaccion = azar(["¡Qué lindo viaje!", "¡Qué buen plan!", "¡Qué lindo!", "¡Qué buena escapada!"]) + " " + (azar(["🏔️", "🧳", "✨", "😍"]));
+  const barato = /\b(barat[oa]s?|econ[oó]mic[oa]s?|low cost|accesibles?|no (muy|tan) car[oa]s?|presupuesto|ahorrar)\b/.test(s);
+  let contexto = nombre + (mes ? " en " + mes.mes : "") + " es una gran elección";
+  contexto += mes && mes.nota ? ": " + mes.nota + (mes.alta ? ", así que conviene reservar con tiempo." : ".") : ".";
+  if (lugar.corregido) contexto += " (Supuse que es " + lugar.name + (lugar.pais && lugar.pais !== lugar.name ? ", " + lugar.pais : "") + ".)";
+  if (barato) contexto += " Como buscás algo económico, te pongo primero lo más accesible.";
+  let texto = [saludo, reaccion, contexto].filter(Boolean).join(" ") + " " + azar(["Bueno, mirá:", "Te busqué opciones:", "Mirá lo que encontré:"]) + "\n";
+  const lista = await alojamientosOSM(lugar);
+  let encontrados = 0;
+  if (lista) {
+    const est = (t) => parseInt(t.stars) || 0;
+    const puntaje = (t) => (pideBarato ? (est(t) ? (5 - est(t)) * 3 : 4) : est(t) * 3) + (t.website || t["contact:website"] ? 2 : 0) + (t.phone || t["contact:phone"] ? 1 : 0);
+    const usados = new Set();
+    for (const tipo of tipos) {
+      const de = lista.filter(t => tipo.es(t) && !usados.has(t.name)).sort((a, b) => puntaje(b) - puntaje(a)).slice(0, 4);
+      if (!de.length) continue;
+      texto += "\n" + tipo.titulo + "\n";
+      for (const t of de) {
+        usados.add(t.name); encontrados++;
+        const web = t.website || t["contact:website"] || t.url || "";
+        texto += "• " + t.name + (parseInt(t.stars) ? " " + "★".repeat(Math.min(5, parseInt(t.stars))) : "") +
+                 (t["addr:street"] ? " — " + t["addr:street"] + (t["addr:housenumber"] ? " " + t["addr:housenumber"] : "") : "") +
+                 (/^https?:\/\//.test(web) ? "\n   " + web : "") + "\n";
+      }
+    }
+    const faltan = tipos.filter(tipo => !lista.some(t => tipo.es(t)));
+    if (faltan.length && encontrados) texto += "\n(No encontré " + faltan.map(f => f.titulo.replace(/^\S+\s/, "").toLowerCase()).join(" ni ") + " cargados en el mapa de esa zona; probá en los links de abajo.)\n";
+  }
+  if (!encontrados) texto += "\nNo pude traer la lista del mapa ahora 😅 pero en estos sitios vas a encontrar todo:\n";
+  texto += "\n💰 Para ver precios" + (mes ? " de " + mes.mes : "") + " y reservar:\n" + linksPrecios(nombre, tipos, pideBarato).join("\n");
+  if (encontrados) texto += "\n\nDatos de alojamientos: OpenStreetMap. Los precios cambian según la fecha, así que miralos en los links.";
+  return { texto, origen: "🧳 Iara viajes" + (encontrados ? " · OpenStreetMap" : "") };
+}
+
 const ES_DATO = (origen) => /🌐|💾|📺|🧠 núcleo/.test(origen || "");
 
 // Busca en las respuestas del núcleo, aunque la pregunta esté escrita un poco distinto
@@ -2300,6 +2467,7 @@ async function respuestaEnIngles(r) {
   }
 }
 async function responderEs(original, destino = "es") {
+  try { const v = await herramientaViaje(original); if (v) return v; } catch (e) { console.log("viajes:", e.message); }
   const r = await responderBase(original);
   if (!r || !ES_DATO(r.origen) || r.texto.includes("```")) return { ...r, texto: r && r.texto ? compactar(r.texto) : (r || {}).texto };
   // Simplificar solo el dato (no la intro, no el saludo, no las fuentes)
@@ -3308,6 +3476,18 @@ function actualizarBotonEnviar() {
 // =====================================================================
 const bajar = () => { const v = $("vistaChat"); v.scrollTop = v.scrollHeight; };
 const horaCorta = (ms) => new Date(ms || Date.now()).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+// Muestra el texto con los links clickeables (se ve solo el sitio: "booking.com ↗")
+function textoConLinks(el, texto) {
+  el.textContent = "";
+  for (const parte of texto.split(/(https?:\/\/[^\s<>"]+)/)) {
+    if (/^https?:\/\//.test(parte)) {
+      const url = parte.replace(/[.,;:)]+$/, ""), resto = parte.slice(url.length);
+      const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener";
+      try { a.textContent = new URL(url).hostname.replace(/^www\./, "") + " ↗"; } catch (e) { a.textContent = url; }
+      el.append(a); if (resto) el.append(resto);
+    } else if (parte) el.append(parte);
+  }
+}
 function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo, imagen) {
   const partesPrefijo = prefijo || [];
   const d = document.createElement("div"); d.className = "msg " + quien;
@@ -3316,7 +3496,7 @@ function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo, imagen) 
     d.innerHTML = '<div class="orbe"></div>';
     const cuerpo = document.createElement("div");
     const n = document.createElement("div"); n.className = "nombre"; n.textContent = "Iara"; cuerpo.appendChild(n);
-    const t = document.createElement("div"); if (texto.includes("```")) dibujarRico(t, texto); else t.textContent = texto; cuerpo.appendChild(t);
+    const t = document.createElement("div"); if (texto.includes("```")) dibujarRico(t, texto); else textoConLinks(t, texto); cuerpo.appendChild(t);
     if (link) { const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = linkTexto || "Ver fuente →"; a.style.display = "inline-block"; a.style.marginTop = "6px"; cuerpo.appendChild(a); }
     if (imagen && /^https:\/\//.test(imagen)) {
       const fig = document.createElement("figure"); fig.className = "imagenMsg";
@@ -3615,7 +3795,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 30;
+const VERSION_IARA = 31;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
