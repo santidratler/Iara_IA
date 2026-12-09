@@ -2,6 +2,19 @@
   "favoritos": [],
   "evitar": [],
   "respuestas": {},
-  "tipos": {},
+  "tipos": {
+    "Comparación": {
+      "positivos": 1,
+      "negativos": 1
+    },
+    "Iara": {
+      "positivos": 2,
+      "negativos": 0
+    },
+    "Iara viajes": {
+      "positivos": 1,
+      "negativos": 0
+    }
+  },
   "pendientes": []
 }
