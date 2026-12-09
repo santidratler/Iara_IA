@@ -52,6 +52,13 @@
   @keyframes volarTrineo { 0% { transform: translate(-480px, 10vh) rotate(-4deg); } 50% { transform: translate(45vw, -2vh) rotate(-8deg); } 100% { transform: translate(110vw, 6vh) rotate(-4deg); } }
   .chispa { position: fixed; z-index: 9997; pointer-events: none; width: 6px; height: 6px; border-radius: 50%; animation: chispa 1.4s ease-out forwards; }
   @keyframes chispa { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+  .adjunto { display: inline-flex; align-items: center; gap: 6px; max-width: 45%; padding: 5px 6px 5px 10px; border-radius: 14px; font-size: 13px;
+    background: color-mix(in srgb, var(--acento) 16%, transparent); border: 1px solid color-mix(in srgb, var(--acento) 40%, transparent); flex-shrink: 0; }
+  .adjunto.oculto { display: none; }
+  .adjunto span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adjunto button { border: 0; background: transparent; color: var(--texto); font-size: 16px; cursor: pointer; line-height: 1; padding: 0 4px; }
+  .msg.yo .fotoAdjunta { display: block; max-width: 240px; max-height: 200px; border-radius: 12px; margin-bottom: 6px; }
+  @media (max-width: 600px) { .adjunto { max-width: 38%; } }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -323,6 +330,7 @@
   <symbol id="i-cerebro" viewBox="0 0 24 24"><path d="M9.5 3A2.5 2.5 0 0 0 7 5.5v.3A3 3 0 0 0 4.5 9a3 3 0 0 0 .8 2A3 3 0 0 0 5 16a3 3 0 0 0 4.5 2.6V3zM14.5 3A2.5 2.5 0 0 1 17 5.5v.3A3 3 0 0 1 19.5 9a3 3 0 0 1-.8 2 3 3 0 0 1 .3 5 3 3 0 0 1-4.5 2.6V3z"/></symbol>
   <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L15.5 7.5"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></symbol>
   <symbol id="i-voz" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
   <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></symbol>
@@ -434,7 +442,9 @@
             <button type="button" data-modo="codigo"><svg class="i"><use href="#i-codigo"/></svg>Código</button>
           </div>
           <form class="compositor inicioCompositor" id="formInicio">
+            <span class="adjunto oculto"></span>
             <input id="preguntaInicio" placeholder="Preguntale algo a Iara..." autocomplete="off">
+            <button type="button" class="icono adjuntar" title="Adjuntar archivo (MP3, imagen, txt, pdf, Word, Excel)"><svg class="i"><use href="#i-clip"/></svg></button>
             <button type="button" class="icono mic" title="Hablar"><svg class="i"><use href="#i-mic"/></svg></button>
             <button class="enviar" title="Enviar"><svg class="i"><use href="#i-enviar"/></svg></button>
           </form>
@@ -499,9 +509,12 @@
 
     <!-- ===== CHAT ===== -->
     <div id="vistaChat" class="vista oculto"><div id="mensajes"></div></div>
+    <input type="file" id="archivoInput" class="oculto" accept="audio/*,image/*,.mp3,.txt,.md,.csv,.tsv,.json,.pdf,.docx,.xlsx,.xls,.ods,.srt">
     <div class="pie oculto" id="pieChat">
       <form class="compositor" id="formChat">
-        <input id="preguntaChat" placeholder="Escribile a Iara..." autocomplete="off">
+        <span class="adjunto oculto"></span>
+            <input id="preguntaChat" placeholder="Escribile a Iara..." autocomplete="off">
+            <button type="button" class="icono adjuntar" title="Adjuntar archivo (MP3, imagen, txt, pdf, Word, Excel)"><svg class="i"><use href="#i-clip"/></svg></button>
         <button type="button" class="icono mic" title="Hablar"><svg class="i"><use href="#i-mic"/></svg></button>
         <button class="enviar" title="Enviar"><svg class="i"><use href="#i-enviar"/></svg></button>
       </form>
@@ -717,6 +730,7 @@ function guardarPref(clave, valor) { try { localStorage.setItem("iara_" + clave,
 // IDIOMA DE LA APP (español / inglés) Y TRADUCTOR
 // =====================================================================
 const UI_EN = {
+  "Adjuntar archivo (MP3, imagen, txt, pdf, Word, Excel)": "Attach file (MP3, image, txt, pdf, Word, Excel)",
   "Noticias": "News", "Novedades del equipo de Iara": "Updates from the Iara team", "+ Nueva noticia": "+ New post", "Nueva noticia": "New post",
   "Título": "Title", "Link de imagen, YouTube o video (opcional)": "Image, YouTube or video link (optional)", "Subir imagen": "Upload image",
   "Escribí la noticia...": "Write the news...", "Publicar": "Publish", "Cancelar": "Cancel",
@@ -2643,6 +2657,7 @@ const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|v
 
 // ---------- Iara bilingüe: en inglés, traduce tu mensaje, lo procesa y te responde en inglés ----------
 async function responder(original) {
+  try { const a = await herramientaArchivos(original); if (a) return a; } catch (e) { console.log("archivos:", e.message); }
   if (idiomaApp() !== "en") return responderEs(original, "es");
   const propia = await responderEnIngles(original);   // personalidad propia en inglés
   if (propia) return propia;
@@ -3737,15 +3752,35 @@ async function guardarMensaje(datos) {
 let ocupada = false;
 async function enviar(q) {
   q = (q || "").trim();
-  if (!q || ocupada) return;
+  const adj = archivoAdjunto;
+  if ((!q && !adj) || ocupada) return;
   ocupada = true;
-  if (!chatActual) { $("mensajes").innerHTML = ""; try { await crearChat(q); } catch (e) { aviso("No pude crear el chat: " + e.message); } }
+  if (adj) quitarAdjunto();
+  const visible = adj ? "📎 " + adj.nombre + (q ? "\n" + q : "") : q;
+  if (!chatActual) { $("mensajes").innerHTML = ""; try { await crearChat(q || adj.nombre); } catch (e) { aviso("No pude crear el chat: " + e.message); } }
   mostrarVista("Chat");
   $("chipModo").classList.toggle("oculto", !(chatActual && chatActual.modo === "codigo"));
   sonido.enviar();
-  burbuja(q, "yo");
-  aprenderEstilo(q);
-  guardarMensaje({ texto: q, quien: "yo" });
+  const miBurbuja = burbuja(visible, "yo");
+  if (adj && adj.tipo === "imagen") {   // miniatura de la foto (solo en pantalla, no se guarda)
+    const img = document.createElement("img"); img.className = "fotoAdjunta"; img.src = URL.createObjectURL(adj.archivo);
+    const caja = document.querySelectorAll("#mensajes .msg.yo"); const ult = caja[caja.length - 1]; if (ult) ult.prepend(img);
+  }
+  if (q) aprenderEstilo(q);
+  guardarMensaje({ texto: visible, quien: "yo" });
+  if (adj) {   // ---- ARCHIVO ADJUNTO: se examina en el dispositivo ----
+    const puntos = escribiendo();
+    try {
+      const r = await analizarArchivo(adj, q);
+      puntos.remove();
+      burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto);
+      sonido.recibir();
+      await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "" });
+      tocarChat();
+    } catch (e) { puntos.remove(); sonido.error(); burbuja("Uy, no pude con ese archivo (" + e.message + ")", "ia"); }
+    ocupada = false;
+    return;
+  }
   if (chatActual && chatActual.modo === "codigo") {   // ---- MODO CÓDIGO ----
     try {
       const r = await responderCodigo(q);
@@ -3777,7 +3812,7 @@ async function enviar(q) {
     }
     burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto, r.prefijo, r.imagen);
     sonido.recibir(); hablar(r.texto);
-    await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link ? { link: r.link, linkTexto: r.linkTexto || "" } : {}), ...(r.imagen ? { imagen: r.imagen } : {}) });
+    await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link && !r.link.startsWith("blob:") ? { link: r.link, linkTexto: r.linkTexto || "" } : {}), ...(r.imagen ? { imagen: r.imagen } : {}) });
     tocarChat();
   } catch (e) {
     puntos.remove(); sonido.error();
@@ -3789,7 +3824,7 @@ function conectarForm(formId, inputId) {
   $(formId).addEventListener("submit", (ev) => {
     ev.preventDefault();
     if (generando && motorCodigo) { motorCodigo.interruptGenerate(); return; }   // botón ■ = detener
-    const i = $(inputId); const q = i.value; i.value = ""; enviar(q);
+    const i = $(inputId); const q = i.value; if (!q.trim() && !archivoAdjunto) return; i.value = ""; enviar(q);
   });
 }
 conectarForm("formInicio", "preguntaInicio");
@@ -3863,6 +3898,358 @@ async function climaInicio() {
   } catch (e) { $("climaDetalle").textContent = "Sin conexión"; }
 }
 $("otroDato").onclick = () => $("datoDia").textContent = azar(datosSegunIdioma());
+
+// =====================================================================
+// ARCHIVOS: Iara examina MP3/audio, imágenes y textos (txt, pdf, word, excel), y crea .txt y .xlsx
+// Todo se procesa EN TU DISPOSITIVO: los archivos no se suben a ningún lado ni se guardan en Firebase.
+// =====================================================================
+const LIBS = {
+  xlsx: "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+  pdf: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs",
+  pdfWorker: "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs",
+  mammoth: "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js",
+  tesseract: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+  transformers: "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2"
+};
+const scriptsCargados = {};
+function cargarScript(url) {
+  return scriptsCargados[url] || (scriptsCargados[url] = new Promise((ok, mal) => {
+    const s = document.createElement("script"); s.src = url; s.onload = ok; s.onerror = () => { delete scriptsCargados[url]; mal(new Error("no pude descargar " + url.split("/npm/")[1])); };
+    document.head.appendChild(s);
+  }));
+}
+let archivoAdjunto = null, ultimoArchivo = null;
+const kb = (n) => n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1024 / 1024).toFixed(1).replace(".", ",") + " MB";
+function tipoDeArchivo(f) {
+  const n = f.name.toLowerCase();
+  if (f.type.startsWith("image/")) return "imagen";
+  if (f.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|aac|flac|opus|webm)$/.test(n)) return "audio";
+  if (/\.(xlsx|xls|ods|csv|tsv)$/.test(n)) return "tabla";
+  if (/\.pdf$/.test(n)) return "pdf";
+  if (/\.docx$/.test(n)) return "docx";
+  if (f.type.startsWith("text/") || /\.(txt|md|json|log|xml|html?|js|css|py|ini|srt)$/.test(n)) return "texto";
+  return null;
+}
+// ---------- Adjuntar (botón 📎, arrastrar o pegar) ----------
+function adjuntar(f) {
+  if (!f) return;
+  const tipo = tipoDeArchivo(f);
+  if (!tipo) return aviso(tx("Ese tipo de archivo no lo puedo leer 😅 Probá con MP3, imágenes, txt, pdf, Word o Excel.", "I can't read that file type 😅 Try MP3, images, txt, pdf, Word or Excel."));
+  if (f.size > 60 * 1024 * 1024) return aviso(tx("Es muy grande (máximo 60 MB)", "It's too big (60 MB max)"));
+  archivoAdjunto = { archivo: f, tipo, nombre: f.name };
+  const icono = { imagen: "🖼️", audio: "🎵", tabla: "📊", pdf: "📕", docx: "📘", texto: "📄" }[tipo];
+  document.querySelectorAll(".adjunto").forEach(el => {
+    el.innerHTML = ""; el.classList.remove("oculto");
+    const t = document.createElement("span"); t.textContent = icono + " " + f.name;
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.title = tx("Quitar", "Remove"); x.onclick = quitarAdjunto;
+    el.append(t, x);
+  });
+  (document.querySelector("#vistaChat:not(.oculto)") ? $("preguntaChat") : $("preguntaInicio")).focus();
+}
+function quitarAdjunto() { archivoAdjunto = null; document.querySelectorAll(".adjunto").forEach(el => { el.innerHTML = ""; el.classList.add("oculto"); }); }
+$("archivoInput").onchange = (e) => { adjuntar(e.target.files[0]); e.target.value = ""; };
+document.querySelectorAll(".adjuntar").forEach(b => b.onclick = () => $("archivoInput").click());
+addEventListener("dragover", (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); adjuntar(e.dataTransfer.files[0]); } });
+addEventListener("paste", (e) => { const f = [...(e.clipboardData || {}).files || []][0]; if (f && f.type.startsWith("image/")) { e.preventDefault(); adjuntar(f); } });
+
+// ---------- Leer cada tipo ----------
+async function leerTexto(f) {
+  const t = await f.text();
+  return t.replace(/^﻿/, "");
+}
+async function leerPdf(f) {
+  const pdfjs = await import(LIBS.pdf);
+  pdfjs.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker;
+  const doc = await pdfjs.getDocument({ data: await f.arrayBuffer() }).promise;
+  let texto = "";
+  for (let p = 1; p <= Math.min(doc.numPages, 200); p++) {
+    const c = await (await doc.getPage(p)).getTextContent();
+    texto += c.items.map(i => i.str + (i.hasEOL ? "\n" : " ")).join("") + "\n\n";
+  }
+  return { texto: texto.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim(), paginas: doc.numPages };
+}
+async function leerDocx(f) {
+  await cargarScript(LIBS.mammoth);
+  return (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value.trim();
+}
+async function leerTabla(f) {
+  await cargarScript(LIBS.xlsx);
+  const n = f.name.toLowerCase();
+  const libro = /\.(csv|tsv)$/.test(n) ? XLSX.read(await f.text(), { type: "string", raw: false }) : XLSX.read(await f.arrayBuffer(), { type: "array" });
+  const hoja = libro.Sheets[libro.SheetNames[0]];
+  const filas = XLSX.utils.sheet_to_json(hoja, { header: 1, blankrows: false, defval: "" });
+  return { filas, hojas: libro.SheetNames };
+}
+// ID3 del MP3: título, artista, álbum, año, género
+function leerID3(buf) {
+  const v = new DataView(buf), datos = {};
+  if (buf.byteLength < 10 || String.fromCharCode(v.getUint8(0), v.getUint8(1), v.getUint8(2)) !== "ID3") return datos;
+  const ver = v.getUint8(3), tam = (v.getUint8(6) << 21) | (v.getUint8(7) << 14) | (v.getUint8(8) << 7) | v.getUint8(9);
+  const campos = { TIT2: "titulo", TPE1: "artista", TALB: "album", TYER: "anio", TDRC: "anio", TCON: "genero", TT2: "titulo", TP1: "artista", TAL: "album", TYE: "anio", TCO: "genero" };
+  let p = 10;
+  while (p < Math.min(tam + 10, buf.byteLength - 10)) {
+    const largoId = ver === 2 ? 3 : 4;
+    const id = String.fromCharCode(...new Uint8Array(buf, p, largoId));
+    if (!/^[A-Z0-9]+$/.test(id)) break;
+    let largo;
+    if (ver === 2) largo = (v.getUint8(p + 3) << 16) | (v.getUint8(p + 4) << 8) | v.getUint8(p + 5);
+    else if (ver === 4) largo = (v.getUint8(p + 4) << 21) | (v.getUint8(p + 5) << 14) | (v.getUint8(p + 6) << 7) | v.getUint8(p + 7);
+    else largo = v.getUint32(p + 4);
+    const ini = p + (ver === 2 ? 6 : 10);
+    if (campos[id] && largo > 1 && ini + largo <= buf.byteLength) {
+      const cod = v.getUint8(ini), bytes = new Uint8Array(buf, ini + 1, largo - 1);
+      const dec = new TextDecoder(cod === 1 ? "utf-16" : cod === 2 ? "utf-16be" : cod === 3 ? "utf-8" : "latin1");
+      datos[campos[id]] = dec.decode(bytes).replace(/\0/g, "").trim();
+    }
+    p = ini + largo;
+  }
+  if (datos.genero) datos.genero = datos.genero.replace(/^\((\d+)\)$/, "$1");
+  return datos;
+}
+async function decodificarAudio(f, frecuencia) {
+  const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, frecuencia || 44100);
+  return await ctx.decodeAudioData(await f.arrayBuffer());
+}
+const minSeg = (s) => Math.floor(s / 60) + ":" + String(Math.round(s % 60)).padStart(2, "0");
+
+// ---------- Modelos de IA que corren en el dispositivo (gratis, se descargan una sola vez) ----------
+let transformersLib = null; const modelosIA = {};
+async function modeloIA(tarea, nombre, avisoDescarga) {
+  if (modelosIA[nombre]) return modelosIA[nombre];
+  if (!transformersLib) { transformersLib = await import(LIBS.transformers); transformersLib.env.allowLocalModels = false; }
+  aviso(avisoDescarga);
+  let ultimo = 0;
+  modelosIA[nombre] = transformersLib.pipeline(tarea, nombre, {
+    progress_callback: (p) => { if (p.status === "progress" && p.progress - ultimo > 20) { ultimo = p.progress; aviso(avisoDescarga.split("(")[0] + Math.round(p.progress) + "%"); } }
+  }).catch(e => { delete modelosIA[nombre]; throw e; });
+  return modelosIA[nombre];
+}
+async function queHayEnLaImagen(url) {
+  const clasif = await modeloIA("image-classification", "Xenova/mobilevit-small", tx("Descargando el modelo para ver imágenes (unos 6 MB, solo la primera vez)...", "Downloading the image model (about 6 MB, only the first time)..."));
+  const r = (await clasif(url, { top_k: 3 })).filter(x => x.score > 0.12);
+  if (!r.length) return [];
+  const nombres = r.map(x => x.label.split(",")[0].trim());
+  let es = nombres;
+  if (idiomaApp() !== "en") { try { es = (await traducir(nombres.join("; "), "en", "es")).split(/\s*;\s*/); if (es.length !== nombres.length) es = nombres; } catch (e) {} }
+  return r.map((x, i) => ({ que: es[i], seguro: Math.round(x.score * 100) }));
+}
+async function leerTextoDeImagen(f) {
+  await cargarScript(LIBS.tesseract);
+  const w = await Tesseract.createWorker(["spa", "eng"]);
+  try {
+    const { data } = await w.recognize(f);
+    const palabras = (data.words || []).filter(p => p.confidence > 60 && /\w{2,}/.test(p.text));
+    return palabras.length >= 3 ? data.text.replace(/\n{3,}/g, "\n\n").trim() : "";
+  } finally { w.terminate(); }
+}
+async function transcribirAudio(f) {
+  const asr = await modeloIA("automatic-speech-recognition", "Xenova/whisper-base", tx("Descargando el modelo para entender audio (unos 80 MB, solo la primera vez)...", "Downloading the speech model (about 80 MB, only the first time)..."));
+  const audio = await decodificarAudio(f, 16000);
+  if (audio.duration > 15 * 60) throw new Error(tx("el audio dura más de 15 minutos", "the audio is longer than 15 minutes"));
+  aviso(tx("Escuchando el audio... (puede tardar un poco)", "Listening to the audio... (it may take a while)"));
+  const r = await asr(audio.getChannelData(0), { language: idiomaApp() === "en" ? "english" : "spanish", task: "transcribe", chunk_length_s: 30, stride_length_s: 5 });
+  return (r.text || "").trim();
+}
+function coloresPrincipales(img) {
+  const c = document.createElement("canvas"); c.width = c.height = 40;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0, 40, 40);
+  const d = g.getImageData(0, 0, 40, 40).data, cuenta = {};
+  const nombre = (r, gr, b) => {
+    const max = Math.max(r, gr, b), min = Math.min(r, gr, b), l = (max + min) / 2, s = max - min;
+    if (s < 28) return l < 50 ? tx("negro", "black") : l > 200 ? tx("blanco", "white") : tx("gris", "gray");
+    let h = max === r ? ((gr - b) / s) % 6 : max === gr ? (b - r) / s + 2 : (r - gr) / s + 4; h = (h * 60 + 360) % 360;
+    if (h < 15 || h >= 345) return l < 90 ? tx("bordó", "maroon") : tx("rojo", "red");
+    if (h < 40) return l < 100 ? tx("marrón", "brown") : tx("naranja", "orange");
+    if (h < 65) return tx("amarillo", "yellow"); if (h < 160) return tx("verde", "green"); if (h < 200) return tx("celeste", "light blue");
+    if (h < 255) return tx("azul", "blue"); if (h < 290) return tx("violeta", "purple"); return tx("rosa", "pink");
+  };
+  for (let i = 0; i < d.length; i += 4) { const n = nombre(d[i], d[i + 1], d[i + 2]); cuenta[n] = (cuenta[n] || 0) + 1; }
+  return Object.entries(cuenta).sort((a, b) => b[1] - a[1]).filter(([, n]) => n > 1600 * 0.1).slice(0, 3).map(([n]) => n);
+}
+// ---------- Análisis de textos y tablas ----------
+const contarPalabras = (t) => (t.match(/[\p{L}\p{N}]+/gu) || []).length;
+function buscarEnTexto(texto, que) {
+  const lineas = texto.split("\n"), q = sinTildes(que.toLowerCase()), hall = [];
+  lineas.forEach((l, i) => { if (sinTildes(l.toLowerCase()).includes(q)) hall.push(tx("Línea ", "Line ") + (i + 1) + ": " + l.trim().slice(0, 140)); });
+  const veces = (sinTildes(texto.toLowerCase()).match(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length;
+  if (!veces) return tx(`No encontré "${que}" en el archivo.`, `I couldn't find "${que}" in the file.`);
+  return tx(`"${que}" aparece ${veces} ${veces === 1 ? "vez" : "veces"}:`, `"${que}" appears ${veces} time${veces === 1 ? "" : "s"}:`) + "\n" + hall.slice(0, 8).join("\n") + (hall.length > 8 ? "\n…" : "");
+}
+function resumenTexto(texto) {
+  const plano = texto.replace(/\s+/g, " ").trim();
+  if (plano.length < 500) return plano;
+  try { return simplificar(plano.slice(0, 20000)).texto; } catch (e) { return plano.slice(0, 600) + "…"; }
+}
+const aNumero = (v) => { if (typeof v === "number") return v; const s = String(v).trim().replace(/[$\s]/g, ""); if (!/^-?[\d.,]+$/.test(s)) return null;
+  const n = /,\d{1,2}$/.test(s) || (s.includes(",") && s.includes(".")) ? Number(s.replace(/\./g, "").replace(",", ".")) : Number(s.replace(/,/g, "")); return isFinite(n) ? n : null; };
+function analizarTabla(filas) {
+  const enc = filas[0] || [], datos = filas.slice(1);
+  const fmt = (n) => n.toLocaleString(tx("es-AR", "en-US"), { maximumFractionDigits: 2 });
+  let t = tx(`Tiene ${datos.length} filas de datos y ${enc.length} columnas: `, `It has ${datos.length} data rows and ${enc.length} columns: `) + enc.map(String).join(", ") + ".";
+  const nums = [];
+  enc.forEach((e, c) => {
+    const v = datos.map(f => aNumero(f[c])).filter(x => x !== null);
+    if (v.length >= Math.max(2, datos.length * 0.6)) nums.push(`• ${e || tx("Columna ", "Column ") + (c + 1)}: ${tx("total", "total")} ${fmt(v.reduce((a, b) => a + b, 0))}, ${tx("promedio", "average")} ${fmt(v.reduce((a, b) => a + b, 0) / v.length)}, ${tx("mín.", "min")} ${fmt(Math.min(...v))}, ${tx("máx.", "max")} ${fmt(Math.max(...v))}`);
+  });
+  if (nums.length) t += "\n\n" + tx("Números:", "Numbers:") + "\n" + nums.join("\n");
+  if (datos.length) t += "\n\n" + tx("Primeras filas:", "First rows:") + "\n" + datos.slice(0, 5).map(f => "• " + f.map(String).join(" | ")).join("\n");
+  return t;
+}
+// ---------- Examinar el archivo adjunto ----------
+async function analizarArchivo(adj, pedido) {
+  const f = adj.archivo, p = sinTildes((pedido || "").toLowerCase());
+  const info = { nombre: adj.nombre, tipo: adj.tipo, archivo: f };
+  const origen = "📁 " + tx("Iara archivos (en tu dispositivo)", "Iara files (on your device)");
+  const cab = (ic) => ic + " " + adj.nombre + " · " + kb(f.size) + "\n\n";
+  const pideBuscar = (pedido || "").match(/(?:busc[aá]|encontr[aá]|aparece|cu[aá]ntas veces (?:aparece|dice|est[aá])|search|find)\s+(?:la palabra\s+|el texto\s+)?["«]?([^"»?]+?)["»]?\s*(?:en el (?:archivo|texto|documento|pdf))?\??$/i);
+  try {
+    if (adj.tipo === "imagen") {
+      const url = URL.createObjectURL(f), img = new Image(); img.src = url; await img.decode();
+      const [ver, ocr] = await Promise.all([queHayEnLaImagen(url).catch(e => { console.log("ver imagen:", e.message); return null; }), leerTextoDeImagen(f).catch(e => { console.log("ocr:", e.message); return ""; })]);
+      info.ocr = ocr; info.texto = ocr;
+      let t = cab("🖼️") + tx(`Es una imagen de ${img.naturalWidth} × ${img.naturalHeight} píxeles`, `It's a ${img.naturalWidth} × ${img.naturalHeight} pixel image`);
+      const colores = coloresPrincipales(img); if (colores.length) t += tx(", con colores principalmente ", ", mostly ") + colores.join(", ");
+      t += ".";
+      if (ver && ver.length) t += "\n\n" + tx("Me parece que veo: ", "I think I see: ") + ver.map(x => `${x.que} (${x.seguro}%)`).join(", ") + ".";
+      else if (ver) t += "\n\n" + tx("No estoy segura de qué hay en la foto 🤔", "I'm not sure what's in the photo 🤔");
+      if (ocr) t += "\n\n" + tx("Texto que aparece en la imagen:", "Text in the image:") + "\n«" + ocr.slice(0, 1500) + (ocr.length > 1500 ? "…" : "") + "»";
+      if (ocr) t += "\n\n" + tx("Si querés, decime \"pasá el texto a un txt\".", "If you want, say \"save the text to a txt\".");
+      ultimoArchivo = info; URL.revokeObjectURL(url);
+      return { texto: t, origen };
+    }
+    if (adj.tipo === "audio") {
+      const buf = await f.arrayBuffer(), tags = /\.mp3$/i.test(f.name) || f.type === "audio/mpeg" ? leerID3(buf) : {};
+      let dur = 0, fuerza = "";
+      try {
+        const a = await decodificarAudio(f, 22050); dur = a.duration;
+        const ch = a.getChannelData(0); let s = 0; for (let i = 0; i < ch.length; i += 50) s += ch[i] * ch[i];
+        const rms = Math.sqrt(s / (ch.length / 50)); fuerza = rms > 0.2 ? tx("muy fuerte", "very loud") : rms > 0.08 ? tx("con volumen normal", "at normal volume") : tx("bastante suave", "quite soft");
+      } catch (e) { console.log("audio:", e.message); }
+      info.duracion = dur;
+      let t = cab("🎵");
+      if (tags.titulo || tags.artista) t += tx("Es ", "It's ") + "«" + (tags.titulo || tx("sin título", "untitled")) + "»" + (tags.artista ? tx(" de ", " by ") + tags.artista : "") + (tags.album ? tx(", del álbum ", ", from the album ") + "«" + tags.album + "»" : "") + (tags.anio ? " (" + tags.anio.slice(0, 4) + ")" : "") + ". ";
+      if (tags.genero && !/^\d+$/.test(tags.genero)) t += tx("Género: ", "Genre: ") + tags.genero + ". ";
+      if (dur) t += tx(`Dura ${minSeg(dur)} y está grabado ${fuerza}.`, `It lasts ${minSeg(dur)} and is recorded ${fuerza}.`) + (f.size && dur ? " " + tx("Calidad: unos ", "Quality: about ") + Math.round(f.size * 8 / dur / 1000) + " kbps." : "");
+      if (/transcrib|que dice|que habla|escrib|pasa(lo)? a texto|letra|transcribe|what does it say/.test(p)) {
+        const texto = await transcribirAudio(f); info.transcripcion = texto; info.texto = texto;
+        t += "\n\n" + (texto ? tx("Esto es lo que entendí:", "This is what I understood:") + "\n«" + texto + "»\n\n" + tx("Ojo: si es una canción con música fuerte, la letra puede salir con errores.", "Note: if it's a song with loud music, the lyrics may have mistakes.") : tx("No entendí ninguna palabra 🤔 ¿Es música sin voz?", "I couldn't understand any words 🤔 Is it music without vocals?"));
+      } else t += "\n\n" + tx("Si querés que lo pase a texto, decime \"transcribí el audio\" 🎙️", "If you want me to turn it into text, say \"transcribe the audio\" 🎙️");
+      ultimoArchivo = info;
+      return { texto: t, origen };
+    }
+    if (adj.tipo === "tabla") {
+      const { filas, hojas } = await leerTabla(f);
+      info.tabla = filas; info.texto = filas.map(r => r.join("\t")).join("\n"); ultimoArchivo = info;
+      if (pideBuscar) return { texto: cab("📊") + buscarEnTexto(info.texto, pideBuscar[1]), origen };
+      return { texto: cab("📊") + (hojas.length > 1 ? tx(`Tiene ${hojas.length} hojas (miro la primera: «${hojas[0]}»). `, `It has ${hojas.length} sheets (I'm reading the first: «${hojas[0]}»). `) : "") + analizarTabla(filas), origen };
+    }
+    let texto = "", extra = "";
+    if (adj.tipo === "pdf") { const r = await leerPdf(f); texto = r.texto; extra = tx(`${r.paginas} páginas, `, `${r.paginas} pages, `); }
+    else if (adj.tipo === "docx") texto = await leerDocx(f);
+    else texto = await leerTexto(f);
+    info.texto = texto; ultimoArchivo = info;
+    const ic = adj.tipo === "pdf" ? "📕" : adj.tipo === "docx" ? "📘" : "📄";
+    if (!texto.trim()) return { texto: cab(ic) + tx("No encontré texto adentro 🤔 (si es un PDF escaneado, es una imagen: sacale captura y mandámela como foto).", "I didn't find any text 🤔 (if it's a scanned PDF, take a screenshot and send it as a photo)."), origen };
+    if (pideBuscar) return { texto: cab(ic) + buscarEnTexto(texto, pideBuscar[1]), origen };
+    if (/csv|,/.test(adj.nombre) && false) {}
+    const idioma = pareceIngles(texto.slice(0, 3000)) ? tx("en inglés", "in English") : tx("en español", "in Spanish");
+    let t = cab(ic) + tx(`Tiene ${extra}${contarPalabras(texto).toLocaleString("es-AR")} palabras y ${texto.split("\n").length.toLocaleString("es-AR")} ${texto.split("\n").length === 1 ? "línea" : "líneas"}, ${idioma}.`, `It has ${extra}${contarPalabras(texto).toLocaleString("en-US")} words and ${texto.split("\n").length.toLocaleString("en-US")} lines, ${idioma}.`);
+    let res = resumenTexto(texto);
+    if (idiomaApp() !== "en" && pareceIngles(res)) { try { res = await traducir(res, "en", "es") + " (traducido)"; } catch (e) {} }
+    t += "\n\n" + (texto.length < 500 ? tx("Dice:", "It says:") : tx("Resumen:", "Summary:")) + "\n" + res;
+    t += "\n\n" + tx("Podés pedirme: \"buscá ... en el archivo\" o \"pasalo a excel\".", "You can ask me: \"find ... in the file\" or \"convert it to excel\".");
+    return { texto: t, origen };
+  } catch (e) {
+    console.log("archivo:", e);
+    return { texto: tx("Uy, no pude leer ese archivo (" + e.message + ") 😕", "Oops, I couldn't read that file (" + e.message + ") 😕"), origen };
+  }
+}
+
+// ---------- Crear archivos .txt y .xlsx ----------
+function descargar(blob, nombre) {
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  return url;
+}
+function mensajesDelChat() {
+  return [...document.querySelectorAll("#mensajes .msg")].map(m => {
+    const ia = m.classList.contains("ia"), cuerpo = ia ? m.querySelector(":scope > div:nth-child(2) > div:nth-child(2)") : m.querySelector("div");
+    const meta = m.querySelector(".acciones .meta, .acciones span");
+    return { quien: ia ? "Iara" : tx("Vos", "You"), texto: cuerpo ? cuerpo.innerText.trim() : m.innerText.trim(), hora: (m.innerText.match(/\b\d{2}:\d{2}\b/) || [""])[0] };
+  }).filter(x => x.texto);
+}
+function ultimaRespuestaIara() { const ms = mensajesDelChat().filter(m => m.quien === "Iara"); return ms.length ? ms[ms.length - 1].texto : ""; }
+function textoAFilas(texto) {
+  const lineas = texto.split(/\n|;(?=\s*\S)/).map(l => l.trim()).filter(Boolean);
+  const sep = lineas.some(l => l.includes("\t")) ? "\t" : lineas.some(l => l.includes("|")) ? "|" : lineas.filter(l => l.includes(",")).length >= lineas.length * 0.6 ? "," : lineas.some(l => / — /.test(l)) ? " — " : null;
+  return lineas.map(l => (sep ? l.split(sep) : [l]).map(c => c.replace(/^[•\-*]\s*/, "").trim()));
+}
+function generarTabla(p) {
+  let m = p.match(/tabla (?:de multiplicar )?del (\d{1,3})/);
+  if (m) { const n = +m[1]; return [[tx("Cuenta", "Operation"), tx("Resultado", "Result")], ...Array.from({ length: 10 }, (_, i) => [(i + 1) + " × " + n, (i + 1) * n])]; }
+  if (/meses del ano|meses/.test(p)) return [[tx("N°", "No."), tx("Mes", "Month")], ...Array.from({ length: 12 }, (_, i) => [i + 1, new Date(2027, i, 1).toLocaleDateString(tx("es-AR", "en-US"), { month: "long" }).replace(/^./, c => c.toUpperCase())])];
+  if (/dias de la semana|dias/.test(p)) return [[tx("N°", "No."), tx("Día", "Day")], ...Array.from({ length: 7 }, (_, i) => [i + 1, new Date(2027, 1, 1 + i).toLocaleDateString(tx("es-AR", "en-US"), { weekday: "long" }).replace(/^./, c => c.toUpperCase())])];
+  m = p.match(/numeros del (\d+) al (\d+)/);
+  if (m && +m[2] - +m[1] <= 10000 && +m[2] >= +m[1]) return [[tx("Número", "Number")], ...Array.from({ length: +m[2] - +m[1] + 1 }, (_, i) => [+m[1] + i])];
+  return null;
+}
+async function crearExcel(filas, nombre) {
+  await cargarScript(LIBS.xlsx);
+  const conv = filas.map((f, i) => f.map(c => { if (i === 0) return c; const n = aNumero(c); return n !== null && String(c).trim() !== "" ? n : c; }));
+  const hoja = XLSX.utils.aoa_to_sheet(conv);
+  const anchos = []; conv.forEach(f => f.forEach((c, j) => anchos[j] = Math.min(60, Math.max(anchos[j] || 8, String(c).length + 2))));
+  hoja["!cols"] = anchos.map(w => ({ wch: w }));
+  const libro = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(libro, hoja, "Iara");
+  const datos = XLSX.write(libro, { bookType: "xlsx", type: "array" });
+  return new Blob([datos], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+const PIDE_CREAR = /\b(cre[aá]|hac[eé]|arm[aá]|gener[aá]|guard[aá]|pas[aá]|export[aá]|descarg[aá]|convert[ií]|escrib[ií]|create|make|save|export|convert)(me|lo|la|los|las)?\b.*\b(txt|archivo de texto|bloc de notas|excel|xlsx|planilla|hoja de c[aá]lculo|text file|spreadsheet)\b/i;
+async function crearArchivo(original) {
+  const p = sinTildes(original.toLowerCase()), esExcel = /excel|xlsx|planilla|hoja de calculo|spreadsheet/.test(p);
+  const origen = "📁 " + tx("Iara archivos", "Iara files");
+  let nombre = (original.match(/(?:llamado|que se llame|con (?:el )?nombre|named|called)\s+["«]?([\w áéíóúñ.-]{1,40}?)["»]?(?=$|[,.]| con\b| y\b)/i) || [])[1];
+  // ¿Qué va adentro?
+  let contenido = null, filas = null, que = "";
+  const despues = original.match(/(?:\bcon\b\s*:?|:|que diga|que contenga|with|saying)\s*:?\s*([\s\S]+)$/i);
+  const deChat = /\b(el chat|la conversacion|esta conversacion|todo el chat|the chat|this conversation)\b/.test(p);
+  const deRespuesta = /\b(esto|eso|tu respuesta|la respuesta|lo anterior|lo que dijiste|ultima respuesta|this|your answer)\b/.test(p);
+  const deArchivo = ultimoArchivo && /\b(archivo|pdf|documento|word|transcripcion|audio|texto de la imagen|el texto|la tabla|csv|imagen|foto|lo|file|transcript)\b/.test(p);
+  if (deChat) {
+    const ms = mensajesDelChat(); que = tx("este chat", "this chat");
+    if (esExcel) filas = [[tx("Hora", "Time"), tx("Quién", "Who"), tx("Mensaje", "Message")], ...ms.map(m => [m.hora, m.quien, m.texto])];
+    else contenido = ms.map(m => (m.hora ? `[${m.hora}] ` : "") + `${m.quien}: ${m.texto}`).join("\n\n");
+  } else if (generarTabla(p) && esExcel) { filas = generarTabla(p); que = tx("la tabla", "the table"); }
+  else if (deArchivo && !(despues && despues[1].length > 25)) {
+    que = "«" + ultimoArchivo.nombre + "»";
+    if (esExcel) filas = ultimoArchivo.tabla || textoAFilas(ultimoArchivo.texto || "");
+    else contenido = ultimoArchivo.transcripcion || ultimoArchivo.texto || (ultimoArchivo.tabla || []).map(r => r.join("\t")).join("\n");
+    if (!nombre) nombre = ultimoArchivo.nombre.replace(/\.[^.]+$/, "");
+  } else if (despues && despues[1].trim().length > 1 && !/^(esto|eso|tu respuesta|el chat)$/i.test(despues[1].trim())) {
+    contenido = despues[1].trim(); que = tx("lo que me pasaste", "what you gave me");
+    if (esExcel) filas = textoAFilas(contenido);
+  } else if (deRespuesta || true) {
+    contenido = ultimaRespuestaIara(); que = tx("mi última respuesta", "my last answer");
+    if (esExcel && contenido) filas = textoAFilas(contenido);
+  }
+  if ((esExcel && (!filas || !filas.length)) || (!esExcel && !contenido)) return { texto: tx("¿Qué querés que ponga adentro? 📝 Por ejemplo: \"creá un txt con la lista de compras: pan, leche, huevos\" o \"hacé un excel con: Nombre, Edad; Santi, 15; Papá, 51\".", "What should I put inside? 📝 For example: \"create a txt with: bread, milk, eggs\" or \"make an excel with: Name, Age; Santi, 15\"."), origen };
+  nombre = (nombre || "Iara " + new Date().toLocaleDateString("sv")).trim().replace(/[\\/:*?"<>|]/g, "").replace(/\.(txt|xlsx?)$/i, "");
+  const archivo = nombre + (esExcel ? ".xlsx" : ".txt");
+  const blob = esExcel ? await crearExcel(filas, archivo) : new Blob([contenido], { type: "text/plain;charset=utf-8" });
+  const url = descargar(blob, archivo);
+  const detalle = esExcel ? tx(`${filas.length} filas y ${Math.max(...filas.map(f => f.length))} columnas`, `${filas.length} rows and ${Math.max(...filas.map(f => f.length))} columns`) : tx(`${contarPalabras(contenido)} palabras`, `${contarPalabras(contenido)} words`);
+  return { texto: tx(`¡Listo! Creé «${archivo}» con ${que} (${detalle}). Se descargó solo; si no, tocá el link de abajo. 📁`, `Done! I created «${archivo}» with ${que} (${detalle}). It downloaded automatically; if not, tap the link below. 📁`),
+           origen, link: url, linkTexto: "⬇️ " + tx("Descargar ", "Download ") + archivo };
+}
+// Pedidos sobre archivos sin adjuntar uno nuevo ("pasalo a excel", "transcribí el audio", "buscá X en el archivo")
+async function herramientaArchivos(q) {
+  const p = sinTildes(q.toLowerCase());
+  if (PIDE_CREAR.test(p) || (/\b(txt|excel|xlsx)\b/.test(p) && /\b(pasa|guarda|crea|hace|arma|exporta)/.test(p))) return crearArchivo(q);
+  if (ultimoArchivo && ultimoArchivo.archivo && /\b(transcrib|que dice|buscá|busca|resum|el audio|la cancion|la imagen|la foto|el archivo|el pdf|el documento|la planilla)\b/.test(p) && /\b(transcrib|que dice|que hay|busca|encontra|aparece|resum|analiz|lee|explica)/.test(p))
+    return analizarArchivo({ archivo: ultimoArchivo.archivo, tipo: ultimoArchivo.tipo, nombre: ultimoArchivo.nombre }, q);
+  return null;
+}
+
 
 // =====================================================================
 // NOTICIAS: el staff publica y edita, todos leen y votan 👍/👎
@@ -4002,7 +4389,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 33.1;
+const VERSION_IARA = 33.5;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
