@@ -49,7 +49,7 @@
     background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 48'%3E%3Cpath d='M6 38 Q10 8 30 6 Q46 6 48 26 L44 30 Q40 16 30 16 Q20 18 18 38Z' fill='%23d61f2c'/%3E%3Ccircle cx='46' cy='30' r='6' fill='%23fff'/%3E%3Crect x='2' y='34' width='22' height='10' rx='5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain; }
   /* Easter egg: el trineo cruza la pantalla */
   #trineoVolador { position: fixed; z-index: 9998; pointer-events: none; top: 18%; left: 0; width: 420px; animation: volarTrineo 6s linear forwards; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
-  @keyframes volarTrineo { 0% { transform: translate(110vw, 10vh) rotate(-4deg); } 50% { transform: translate(40vw, -2vh) rotate(-8deg); } 100% { transform: translate(-480px, 6vh) rotate(-4deg); } }
+  @keyframes volarTrineo { 0% { transform: translate(-480px, 10vh) rotate(-4deg); } 50% { transform: translate(45vw, -2vh) rotate(-8deg); } 100% { transform: translate(110vw, 6vh) rotate(-4deg); } }
   .chispa { position: fixed; z-index: 9997; pointer-events: none; width: 6px; height: 6px; border-radius: 50%; animation: chispa 1.4s ease-out forwards; }
   @keyframes chispa { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -1569,9 +1569,9 @@ function lanzarTrineo() {
     const r = d.getBoundingClientRect();
     for (let k = 0; k < 3; k++) {
       const c = document.createElement("div"); c.className = "chispa";
-      c.style.left = (r.right - 40) + "px"; c.style.top = (r.top + r.height * .55) + "px";
+      c.style.left = (r.left + 20) + "px"; c.style.top = (r.top + r.height * .55) + "px";
       c.style.background = ["#ef4444", "#22c55e", "#fbbf24"][k];
-      c.style.setProperty("--dx", (20 + Math.random() * 60) + "px"); c.style.setProperty("--dy", (Math.random() * 50 - 10) + "px");
+      c.style.setProperty("--dx", -(20 + Math.random() * 60) + "px"); c.style.setProperty("--dy", (Math.random() * 50 - 10) + "px");
       document.body.appendChild(c); setTimeout(() => c.remove(), 1500);
     }
     if (++chispas > 50) clearInterval(t);
@@ -4002,7 +4002,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 33;
+const VERSION_IARA = 33.1;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -4037,7 +4037,7 @@ function avisarVersionNueva(v) {
 async function buscarActualizacion(manual) {
   try {
     const html = await (await fetch("index.html?v=" + Date.now(), { cache: "no-store" })).text();
-    const m = html.match(/const VERSION_IARA = (\d+);/);
+    const m = html.match(/const VERSION_IARA = (\d+(?:\.\d+)?);/);
     if (m && Number(m[1]) > VERSION_IARA) return avisarVersionNueva(m[1]);
     if (manual) aviso(tx("Ya tenés la última versión ✓", "You already have the latest version ✓"));
   } catch (e) { if (manual) aviso(tx("Sin conexión: no pude buscar actualizaciones", "Offline: couldn't check for updates")); }
