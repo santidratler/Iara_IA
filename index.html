@@ -18,6 +18,7 @@
 <style>
   @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
   :root {
+    --acento3: #22d3ee;
     --acento: #a78bfa; --acento2: #22d3ee;
     --bg: #0b0d12; --panel: #12151c; --panel2: #181c25; --hover: #1d2230; --borde: #232838;
     --texto: #eceef3; --suave: #8c94a8; --tenue: #5d6478; --peligro: #f87171;
@@ -40,6 +41,17 @@
   .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; }
   .suave { color: var(--suave); }
   .tenue { color: var(--tenue); font-size: 12.5px; }
+  .tresColores .degrade { background: linear-gradient(90deg, var(--acento), var(--acento3), var(--acento2)) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+  .tresColores .orbe { background: radial-gradient(circle at 32% 28%, #fff, #fde68a 16%, var(--acento3) 30%, var(--acento) 62%, #5b0b12 100%); }
+  /* Gorro de Papá Noel en la pelotita de Iara (del 1 de diciembre al 6 de enero) */
+  .navidad .marca .orbe { position: relative; }
+  .navidad .marca .orbe::after { content: ""; position: absolute; width: 26px; height: 24px; left: 4px; top: -15px; transform: rotate(-18deg); pointer-events: none;
+    background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 48'%3E%3Cpath d='M6 38 Q10 8 30 6 Q46 6 48 26 L44 30 Q40 16 30 16 Q20 18 18 38Z' fill='%23d61f2c'/%3E%3Ccircle cx='46' cy='30' r='6' fill='%23fff'/%3E%3Crect x='2' y='34' width='22' height='10' rx='5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain; }
+  /* Easter egg: el trineo cruza la pantalla */
+  #trineoVolador { position: fixed; z-index: 9998; pointer-events: none; top: 18%; left: 0; width: 420px; animation: volarTrineo 6s linear forwards; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
+  @keyframes volarTrineo { 0% { transform: translate(110vw, 10vh) rotate(-4deg); } 50% { transform: translate(40vw, -2vh) rotate(-8deg); } 100% { transform: translate(-480px, 6vh) rotate(-4deg); } }
+  .chispa { position: fixed; z-index: 9997; pointer-events: none; width: 6px; height: 6px; border-radius: 50%; animation: chispa 1.4s ease-out forwards; }
+  @keyframes chispa { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -775,7 +787,7 @@ const UI_EN = {
   "Oscuro": "Dark", "Playa atardecer": "Sunset beach", "Playa tropical": "Tropical beach", "Montañas": "Mountains", "Aurora austral": "Southern lights",
   "Noche estrellada": "Starry night", "Lago violeta": "Violet lake", "Mi foto": "My photo",
   "Desierto": "Desert", "Bosque": "Forest", "Ciudad de noche": "City at night", "Sobre las nubes": "Above the clouds", "Glaciar": "Glacier",
-  "Nebulosa": "Nebula", "Olas y velas": "Waves and sails", "Degradé coral": "Coral gradient", "Degradé menta": "Mint gradient", "Degradé medianoche": "Midnight gradient",
+  "Nebulosa": "Nebula", "Navidad y Año Nuevo": "Christmas and New Year", "Olas y velas": "Waves and sails", "Degradé coral": "Coral gradient", "Degradé menta": "Mint gradient", "Degradé medianoche": "Midnight gradient",
   "Idioma": "Language", "Traductor": "Translator", "Preparar traductor": "Prepare translator",
   "Las respuestas en inglés se traducen solas al español.": "Answers are shown in English.",
   // textos que arma Iara mientras funciona
@@ -1155,10 +1167,73 @@ const PAISAJES = {
   degrade3: { nombre: "Degradé medianoche", svg: () => `
     <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f172a"/><stop offset=".6" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient><filter id="b"><feGaussianBlur stdDeviation="90"/></filter></defs>
     <rect width="1920" height="1080" fill="url(#c)"/>
-    <g filter="url(#b)"><circle cx="1400" cy="300" r="330" fill="#a855f7" opacity=".45"/><circle cx="400" cy="850" r="300" fill="#06b6d4" opacity=".35"/></g>` }
+    <g filter="url(#b)"><circle cx="1400" cy="300" r="330" fill="#a855f7" opacity=".45"/><circle cx="400" cy="850" r="300" fill="#06b6d4" opacity=".35"/></g>` },
+  navidad: { nombre: "Navidad y Año Nuevo", svg: () => {
+    const colores = ["#ef4444", "#22c55e", "#fbbf24", "#fde68a", "#f87171", "#4ade80"];
+    const fuego = (cx, cy, r, k) => `<g opacity=".95">${Array.from({length: 24}, (_, i) => { const a = i / 24 * Math.PI * 2, c = colores[(i + k) % colores.length];
+      return `<line x1="${cx + Math.cos(a) * r * .25}" y1="${cy + Math.sin(a) * r * .25}" x2="${cx + Math.cos(a) * r}" y2="${cy + Math.sin(a) * r}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${cx + Math.cos(a) * r * 1.08}" cy="${cy + Math.sin(a) * r * 1.08}" r="3.5" fill="${c}"/>`; }).join("")}
+      <circle cx="${cx}" cy="${cy}" r="${r * .9}" fill="${colores[k % 3]}" opacity=".12" filter="url(#b)"/></g>`;
+    return `
+    <defs>
+      <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030617"/><stop offset=".7" stop-color="#0b1a3a"/><stop offset="1" stop-color="#1b2f5a"/></linearGradient>
+      <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b7791f"/></linearGradient>
+      <filter id="b"><feGaussianBlur stdDeviation="18"/></filter><filter id="b2"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <rect width="1920" height="1080" fill="url(#c)"/>
+    ${estrellas(260, 760, 33)}
+    <circle cx="1700" cy="150" r="60" fill="#fffbe8"/><circle cx="1700" cy="150" r="120" fill="#fffbe8" opacity=".15" filter="url(#b)"/>
+    ${fuego(330, 250, 130, 0)}${fuego(1500, 330, 110, 1)}${fuego(650, 140, 80, 2)}${fuego(1230, 120, 70, 3)}${fuego(170, 520, 70, 4)}${fuego(1850, 400, 80, 5)}
+    <g transform="translate(1180 230) scale(.9) rotate(-6)">${svgTrineo()}</g>
+    <path d="M1300 210 Q1500 170 1700 200" stroke="#fde68a" stroke-width="2" stroke-dasharray="2 10" fill="none" opacity=".7"/>
+    <g>
+      <rect x="610" y="390" width="700" height="250" rx="28" fill="#3b0d12" stroke="url(#oro)" stroke-width="10"/>
+      ${Array.from({length: 22}, (_, i) => `<circle cx="${640 + i * 30}" cy="390" r="7" fill="${colores[i % 3]}"/><circle cx="${640 + i * 30}" cy="640" r="7" fill="${colores[(i + 1) % 3]}"/>`).join("")}
+      <text x="960" y="600" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="220" fill="url(#oro)" stroke="#7a4b0c" stroke-width="3">2027</text>
+      <text x="960" y="470" text-anchor="middle" font-family="Georgia, serif" font-size="44" fill="#fde68a" letter-spacing="8">FELICES FIESTAS</text>
+      <path d="M760 640 v170 M1160 640 v170" stroke="#5a3a1a" stroke-width="14"/>
+    </g>
+    <path d="M0 880 Q480 820 960 870 T1920 850 V1080 H0Z" fill="#e8f1ff"/>
+    <path d="M0 960 Q600 910 1200 960 T1920 950 V1080 H0Z" fill="#cfdcf2"/>
+    <g transform="translate(1640 930)">
+      <rect x="-14" y="-10" width="28" height="40" fill="#5a3a1a"/>
+      <path d="M0 -330 L110 -150 L60 -150 L140 -20 L-140 -20 L-60 -150 L-110 -150Z" fill="#15803d"/>
+      <path d="M0 -330 L80 -200 L40 -200 L100 -100 L-100 -100 L-40 -200 L-80 -200Z" fill="#16a34a"/>
+      <path d="M-80 -60 Q0 -30 90 -80 M-60 -170 Q0 -140 60 -180" stroke="#fbbf24" stroke-width="5" fill="none"/>
+      ${[[-50, -110, 0], [40, -140, 1], [-20, -230, 2], [70, -50, 0], [-90, -40, 1], [10, -70, 2], [30, -250, 0]].map(([x, y, k]) => `<circle cx="${x}" cy="${y}" r="10" fill="${["#ef4444", "#fbbf24", "#fde68a"][k]}"/>`).join("")}
+      <path d="M0 -365 l9 24 l25 0 l-20 15 l8 24 l-22 -15 l-22 15 l8 -24 l-20 -15 l25 0Z" fill="#fbbf24"/>
+      <rect x="40" y="-6" width="50" height="36" fill="#ef4444"/><path d="M65 -6 v36 M40 12 h50" stroke="#fbbf24" stroke-width="5"/>
+      <rect x="-100" y="0" width="44" height="30" fill="#22c55e"/><path d="M-78 0 v30" stroke="#fbbf24" stroke-width="5"/>
+    </g>
+    ${Array.from({length: 70}, (_, i) => `<circle cx="${(i * 283) % 1920}" cy="${(i * 167) % 860}" r="${1.5 + (i % 3)}" fill="#fff" opacity=".7"/>`).join("")}`;
+  } }
 
 };
 
+
+// Trineo de Papá Noel con renos (se usa en el fondo navideño y en el Easter egg)
+function svgTrineo() {
+  const reno = (x) => `<g transform="translate(${x} 0)">
+    <path d="M0 0 q-6 -4 -14 -2 l-4 -10 l-3 1 l3 10 q-8 -2 -10 4" stroke="#6b3e1f" stroke-width="2.5" fill="none" transform="translate(30 -20)"/>
+    <ellipse cx="0" cy="0" rx="26" ry="11" fill="#8a5a2b"/>
+    <path d="M20 -6 q10 -12 16 -18" stroke="#8a5a2b" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="40" cy="-26" rx="9" ry="6" fill="#8a5a2b"/>
+    <path d="M36 -31 l-4 -12 m2 6 l-6 -3 M42 -31 l2 -13 m-1 6 l6 -4" stroke="#5a3418" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M-18 8 l-8 14 M-8 9 l-3 16 M10 9 l8 14 M18 7 l12 10" stroke="#6b3e1f" stroke-width="4" stroke-linecap="round"/>
+  </g>`;
+  return `<g>
+    ${reno(0)}${reno(80)}<g>${reno(160)}<circle cx="209" cy="-26" r="4" fill="#ff2b2b"/></g>
+    <path d="M-30 -2 Q-60 4 -90 6" stroke="#fbbf24" stroke-width="2" fill="none"/>
+    <g transform="translate(-170 0)">
+      <circle cx="40" cy="-34" r="16" fill="#e11d2e"/><circle cx="46" cy="-52" r="10" fill="#f6d5b5"/>
+      <path d="M36 -56 q10 -18 22 -6 q-4 2 -6 8 Z" fill="#e11d2e"/><circle cx="58" cy="-50" r="4" fill="#fff"/>
+      <path d="M38 -48 q8 14 18 0 q-2 10 -9 12 q-7 -2 -9 -12Z" fill="#fff"/>
+      <path d="M-10 -20 Q-14 10 10 14 L76 14 Q92 12 96 -14 L76 -14 Q70 -2 60 -2 L6 -2 Q0 -12 -10 -20Z" fill="#c8102e"/>
+      <path d="M-14 24 L92 24 Q108 24 110 10" stroke="#fbbf24" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M14 14 v10 M64 14 v10" stroke="#fbbf24" stroke-width="3"/>
+      <rect x="2" y="-40" width="22" height="20" rx="3" fill="#16a34a"/><path d="M13 -40 v20 M2 -30 h22" stroke="#fbbf24" stroke-width="3"/>
+    </g>
+  </g>`;
+}
 const svgUrl = (clave) => "url(\"data:image/svg+xml;charset=utf-8," +
   encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">${PAISAJES[clave].svg()}</svg>`) + "\")";
 function abrirDB() { return new Promise((ok, mal) => { const r = indexedDB.open("iara", 1); r.onupgradeneeded = () => r.result.createObjectStore("fotos"); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); }); }
@@ -1216,15 +1291,17 @@ const COLORES = [["Violeta", "#a78bfa", "#22d3ee"], ["Ámbar", "#ffa31a", "#ffd1
                  ["Rojo", "#f87171", "#fbbf24"], ["Lima", "#a3e635", "#34d399"], ["Dorado", "#facc15", "#fb923c"],
                  ["Coral", "#fb7185", "#c084fc"], ["Índigo", "#818cf8", "#38bdf8"], ["Turquesa", "#2dd4bf", "#a78bfa"],
                  ["Lavanda", "#c4b5fd", "#f9a8d4"], ["Fucsia", "#e879f9", "#22d3ee"], ["Menta", "#6ee7b7", "#fde68a"],
-                 ["Hielo", "#e0f2fe", "#7dd3fc"]];
+                 ["Hielo", "#e0f2fe", "#7dd3fc"], ["Navidad", "#ef4444", "#22c55e", "#fbbf24"]];
 function aplicarColor(i) {
   const c = COLORES[i] || COLORES[0];
   document.documentElement.style.setProperty("--acento", c[1]); document.documentElement.style.setProperty("--acento2", c[2]);
+  document.documentElement.style.setProperty("--acento3", c[3] || c[2]);   // el de Navidad tiene 3 colores: rojo, verde y dorado
+  document.documentElement.classList.toggle("tresColores", !!c[3]);
   guardarPref("color", i);
   document.querySelectorAll(".color").forEach((el, j) => el.classList.toggle("elegida", j === i));
 }
 COLORES.forEach((c, i) => { const b = document.createElement("button"); b.className = "color"; b.title = c[0];
-  b.style.background = `linear-gradient(135deg, ${c[1]}, ${c[2]})`; b.onclick = () => aplicarColor(i); $("listaColores").appendChild(b); });
+  b.style.background = c[3] ? `linear-gradient(135deg, ${c[1]}, ${c[3]}, ${c[2]})` : `linear-gradient(135deg, ${c[1]}, ${c[2]})`; b.onclick = () => aplicarColor(i); $("listaColores").appendChild(b); });
 
 // =====================================================================
 // VOZ DE MUJER
@@ -1480,10 +1557,40 @@ const DATOS = [
   "El corazón de una ballena azul es tan grande como un auto chico. 🐋"
 ];
 
+
+// Easter egg navideño: el trineo de Papá Noel cruza la pantalla
+function lanzarTrineo() {
+  if (document.getElementById("trineoVolador")) return;
+  const d = document.createElement("div"); d.id = "trineoVolador";
+  d.innerHTML = `<svg viewBox="-200 -80 460 120" xmlns="http://www.w3.org/2000/svg">${svgTrineo()}</svg>`;
+  document.body.appendChild(d);
+  let chispas = 0;
+  const t = setInterval(() => {   // estela de chispas rojas, verdes y doradas
+    const r = d.getBoundingClientRect();
+    for (let k = 0; k < 3; k++) {
+      const c = document.createElement("div"); c.className = "chispa";
+      c.style.left = (r.right - 40) + "px"; c.style.top = (r.top + r.height * .55) + "px";
+      c.style.background = ["#ef4444", "#22c55e", "#fbbf24"][k];
+      c.style.setProperty("--dx", (20 + Math.random() * 60) + "px"); c.style.setProperty("--dy", (Math.random() * 50 - 10) + "px");
+      document.body.appendChild(c); setTimeout(() => c.remove(), 1500);
+    }
+    if (++chispas > 50) clearInterval(t);
+  }, 110);
+  setTimeout(() => { clearInterval(t); d.remove(); }, 6200);
+}
 function charla(p) {
   const t = sinTildes(p).replace(/[¿?¡!.,]/g, "").trim();
   const hora = new Date().getHours();
 
+  // Easter egg de Navidad 🎄
+  if (/feliz navidad|feliz nochebuena|felices fiestas/.test(t.toLowerCase())) {
+    setTimeout(lanzarTrineo, 400);
+    return conNombre(azar(["¡Feliz Navidad para vos también{n}! 🎄🎅", "¡Jo, jo, jo! ¡Feliz Navidad para vos también{n}! 🎅🎁", "¡Feliz Navidad para vos también{n}! Que la pases hermoso 🎄✨"]));
+  }
+  if (/feliz ano nuevo|feliz 2027|prospero ano/.test(t.toLowerCase())) {
+    setTimeout(lanzarTrineo, 400);
+    return conNombre(azar(["¡Feliz año nuevo para vos también{n}! 🎆 Que el 2027 venga lleno de cosas lindas.", "¡Feliz 2027{n}! 🥂🎆"]));
+  }
   // Preguntas sobre Iara
   if (/quien te (creo|hizo|programo|invento|desarrollo|armo)|tu (creador|programador|papa)|quien es tu (creador|programador)|quien te dio vida/.test(t))
     return azar(["¡Me creó Santi! 😄 Él me programó desde cero, con mucha paciencia.", "Me hizo Santi. Es mi programador, y le encantan los aviones ✈️", "¡Santi! Él me armó y me va enseñando cosas nuevas cada semana."]);
@@ -2893,6 +3000,8 @@ function charlaEn(texto) {
   if (/where do you live|where are you from/.test(t)) return "I live on the internet 🌐: my page is on GitHub and my memory is on Firebase. And right now I'm on your screen!";
   if (/what (can|do) you do|help me|how do you work|what are you for/.test(t))
     return "Here's what I can do:\n• 🧮 Math: \"what is 25 times 4\"\n• 🔢 Numbers in words: \"write 1,500 dollars in words\"\n• 🌦️ Weather: \"weather in London\"\n• 📚 Questions: \"what is a neutron\"\n• 🧠 Remember: \"remember that I like airplanes\"\n• 😄 Jokes and fun facts\n• 💬 And just chat!";
+  if (/merry christmas|happy holidays|merry xmas/.test(t)) { setTimeout(lanzarTrineo, 400); return conNombreEn("Merry Christmas to you too{n}! 🎄🎅"); }
+  if (/happy new year|happy 2027/.test(t)) { setTimeout(lanzarTrineo, 400); return conNombreEn("Happy New Year to you too{n}! 🎆 May 2027 be amazing."); }
   if (/joke|make me laugh|something funny/.test(t)) return azar(CHISTES_EN);
   if (/fun fact|something interesting|surprise me|random fact/.test(t)) return "Did you know...? " + azar(DATOS_EN);
   if (/^(thanks|thank you|thx|ty|you('re| are) (great|awesome|the best|amazing))/.test(t)) return azar(["You're welcome! 😊", "Anytime!", "Happy to help!"]);
@@ -3720,11 +3829,16 @@ const SALUDO_L2 = {
        "Your curiosity, my mission.", "What are we learning today?", "Tell me, I'm listening.", "We can do anything today.", "What's on your mind?"]
 };
 let ultimoSaludo = "";
+const esNavidad = () => { const d = new Date(), m = d.getMonth(), dia = d.getDate(); return (m === 11) || (m === 0 && dia <= 6); };   // 1/12 al 6/1
+if (esNavidad()) document.documentElement.classList.add("navidad");
 function actualizarSaludo() {
   const h = new Date().getHours(), idioma = idiomaApp() === "en" ? "en" : "es";
   const m = h < 6 ? tx("Buenas noches", "Good evening") : h < 12 ? tx("Buen día", "Good morning") : h < 20 ? tx("Buenas tardes", "Good afternoon") : tx("Buenas noches", "Good evening");
   let l1, l2, n = 0;
   do { l1 = azar(SALUDO_L1[idioma]); l2 = azar(SALUDO_L2[idioma]); } while (l1 + l2 === ultimoSaludo && ++n < 10);   // que no repita la misma
+  if (esNavidad() && (ultimoSaludo.indexOf("🎄") === -1 || Math.random() < .35) && Math.random() < .6) {   // mensaje especial de las fiestas
+    l1 = tx("¡Feliz Navidad y año nuevo{n}! 🎄", "Merry Christmas and Happy New Year{n}! 🎄"); l2 = tx("¿En qué te ayudo hoy?", "How can I help you today?");
+  }
   ultimoSaludo = l1 + l2;
   l1 = l1.replace("{m}", m).replace("{n}", perfil.apodo ? ", " + perfil.apodo : "");
   $("saludoInicio").innerHTML = "";
@@ -3888,7 +4002,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 32;
+const VERSION_IARA = 33;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
