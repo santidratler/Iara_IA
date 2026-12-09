@@ -907,7 +907,7 @@ async function traducir(texto, de, a) {
   let res = null;
   try { const t = await traductorChrome(de, a); if (t) res = await conTiempo(t.translate(prot), 8000); } catch (e) { console.log("Traductor de Chrome:", e.message); }
   if (!res) res = await traducirMyMemory(prot, de, a);
-  res = res.replace(/\s?⟦\s?(\d+)\s?⟧\s?/g, (_, i) => " " + guardados[Number(i)] + " ").replace(/\s+([.,;:!?)»])/g, "$1").replace(/([«(¿¡])\s+/g, "$1").replace(/ {2,}/g, " ").trim();
+  res = res.replace(/\s?⟦\s?(\d+)\s?⟧\s?/g, (_, i) => " " + guardados[Number(i)] + " ").replace(/\s+([.,;:!?)»])/g, "$1").replace(/([«(¿¡])\s+/g, "$1").replace(/ {2,}/g, " ").replace(/\b(US|U\$S|AR|R)\s\$/g, "$1$").trim();
   ponerEnCache(claveCache, res, TTL_WIKI);
   return res;
 }
@@ -2400,31 +2400,124 @@ async function herramientaViaje(original) {
   if (lugar.corregido) contexto += " (Supuse que es " + lugar.name + (lugar.pais && lugar.pais !== lugar.name ? ", " + lugar.pais : "") + ".)";
   if (barato) contexto += " Como buscás algo económico, te pongo primero lo más accesible.";
   let texto = [saludo, reaccion, contexto].filter(Boolean).join(" ") + " " + azar(["Bueno, mirá:", "Te busqué opciones:", "Mirá lo que encontré:"]) + "\n";
-  const lista = await alojamientosOSM(lugar);
+  // 1) Las mejores opciones, con precio y descripción (Wikivoyage; si no hay, una búsqueda en internet). En paralelo, el mapa.
+  const [rec0, lista] = await Promise.all([recomendadosWikivoyage(nombre, pideBarato, tipos).catch(() => null), alojamientosOSM(lugar).catch(() => null)]);
+  let rec = rec0;
+  if (!rec) { try { rec = await recomendadosInternet(nombre, pideBarato, tipos, mes); } catch (e) { console.log("recomendados:", e.message); } }
+  const usados = new Set(), fuentesUsadas = [];
   let encontrados = 0;
+  if (rec && rec.fichas) {
+    texto += "\n⭐ Las más recomendadas" + (pideBarato ? " (económicas primero)" : "") + "\n";
+    for (const f of rec.fichas) {
+      usados.add(f.nombre); encontrados++;
+      texto += "• " + f.nombre + (f.precio ? " — " + f.precio : "") + (f.texto ? "\n   " + f.texto : "") + (/^https?:\/\//.test(f.web) ? "\n   " + f.web : "") + "\n";
+    }
+    fuentesUsadas.push("guía Wikivoyage");
+  } else if (rec && rec.texto) {
+    texto += "\n⭐ Lo más recomendado según internet\n" + rec.texto + (rec.link ? "\n   " + rec.link : "") + "\n";
+    encontrados++; fuentesUsadas.push("internet");
+  }
+  // 2) Más opciones del mapa libre
+  let delMapa = 0;
   if (lista) {
     const est = (t) => parseInt(t.stars) || 0;
     const puntaje = (t) => (pideBarato ? (est(t) ? (5 - est(t)) * 3 : 4) : est(t) * 3) + (t.website || t["contact:website"] ? 2 : 0) + (t.phone || t["contact:phone"] ? 1 : 0);
-    const usados = new Set();
+    const porTipo = rec ? 3 : 4;
+    let titulo = false;
     for (const tipo of tipos) {
-      const de = lista.filter(t => tipo.es(t) && !usados.has(t.name)).sort((a, b) => puntaje(b) - puntaje(a)).slice(0, 4);
+      const de = lista.filter(t => tipo.es(t) && ![...usados].some(u => sinTildes(u.toLowerCase()) === sinTildes(t.name.toLowerCase()))).sort((a, b) => puntaje(b) - puntaje(a)).slice(0, porTipo);
       if (!de.length) continue;
+      if (rec && !titulo) { texto += "\n📍 Más opciones en el mapa\n"; titulo = true; }
       texto += "\n" + tipo.titulo + "\n";
       for (const t of de) {
-        usados.add(t.name); encontrados++;
+        usados.add(t.name); encontrados++; delMapa++;
         const web = t.website || t["contact:website"] || t.url || "";
         texto += "• " + t.name + (parseInt(t.stars) ? " " + "★".repeat(Math.min(5, parseInt(t.stars))) : "") +
                  (t["addr:street"] ? " — " + t["addr:street"] + (t["addr:housenumber"] ? " " + t["addr:housenumber"] : "") : "") +
                  (/^https?:\/\//.test(web) ? "\n   " + web : "") + "\n";
       }
     }
+    if (delMapa) fuentesUsadas.push("OpenStreetMap");
     const faltan = tipos.filter(tipo => !lista.some(t => tipo.es(t)));
-    if (faltan.length && encontrados) texto += "\n(No encontré " + faltan.map(f => f.titulo.replace(/^\S+\s/, "").toLowerCase()).join(" ni ") + " cargados en el mapa de esa zona; probá en los links de abajo.)\n";
+    if (faltan.length && delMapa) texto += "\n(No encontré " + faltan.map(f => f.titulo.replace(/^\S+\s/, "").toLowerCase()).join(" ni ") + " cargados en el mapa de esa zona; probá en los links de abajo.)\n";
   }
-  if (!encontrados) texto += "\nNo pude traer la lista del mapa ahora 😅 pero en estos sitios vas a encontrar todo:\n";
+  if (!encontrados) texto += "\nNo pude traer opciones ahora 😅 pero en estos sitios vas a encontrar todo:\n";
   texto += "\n💰 Para ver precios" + (mes ? " de " + mes.mes : "") + " y reservar:\n" + linksPrecios(nombre, tipos, pideBarato).join("\n");
-  if (encontrados) texto += "\n\nDatos de alojamientos: OpenStreetMap. Los precios cambian según la fecha, así que miralos en los links.";
-  return { texto, origen: "🧳 Iara viajes" + (encontrados ? " · OpenStreetMap" : "") };
+  if (fuentesUsadas.length) texto += "\n\nDatos: " + fuentesUsadas.join(" y ") + ". Los precios son aproximados y cambian según la fecha: confirmalos en los links.";
+  return { texto, origen: "🧳 Iara viajes" + (fuentesUsadas.length ? " · " + fuentesUsadas.join(" · ") : "") };
+}
+
+// ---------- Las mejores opciones: guía Wikivoyage (gratis, recomendaciones con precios) y si no hay, internet ----------
+function plantillasWiki(texto) {   // saca las fichas {{sleep|...}} / {{dormir|...}} respetando llaves anidadas
+  const fichas = []; let nivel = "", i = 0;
+  const lineas = texto.split("\n"); let pos = 0; const niveles = [];
+  for (const l of lineas) { const m = l.match(/^={3,4}\s*(.+?)\s*={3,4}\s*$/); if (m) niveles.push([pos, m[1]]); pos += l.length + 1; }
+  while ((i = texto.indexOf("{{", i)) !== -1) {
+    let d = 0, j = i;
+    for (; j < texto.length - 1; j++) { if (texto.startsWith("{{", j)) { d++; j++; } else if (texto.startsWith("}}", j)) { d--; j++; if (!d) break; } }
+    const cuerpo = texto.slice(i + 2, j - 1);
+    const tipo = (cuerpo.match(/^\s*([\wáéíóú]+)/) || [])[1] || "";
+    if (/^(sleep|dormir|listing|alojamiento)$/i.test(tipo)) {
+      const params = {}; let dd = 0, actual = "";
+      const partes = [];
+      for (let k = 0; k < cuerpo.length; k++) { const ch = cuerpo[k]; if ("{[".includes(ch)) dd++; if ("}]".includes(ch)) dd--; if (ch === "|" && dd === 0) { partes.push(actual); actual = ""; } else actual += ch; }
+      partes.push(actual);
+      for (const p of partes.slice(1)) { const e = p.indexOf("="); if (e > 0) params[p.slice(0, e).trim().toLowerCase()] = p.slice(e + 1).trim(); }
+      nivel = (niveles.filter(([p]) => p < i).pop() || [0, ""])[1];
+      fichas.push({ ...params, nivel });
+    }
+    i = j + 1;
+  }
+  return fichas;
+}
+const limpiarWiki = (t) => (t || "").replace(/\{\{[^{}]*\}\}/g, "").replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1").replace(/\[https?:\/\/\S+\s([^\]]+)\]/g, "$1").replace(/'{2,}/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").replace(/\s+([.,;:])/g, "$1").trim();
+async function recomendadosWikivoyage(nombreLugar, barato, tipos) {
+  const clave = "wv:" + nombreLugar.toLowerCase() + (barato ? ":b" : ""), guardado = buscarEnCache(clave);
+  if (guardado) return JSON.parse(guardado);
+  for (const idioma of ["es", "en"]) {
+    try {
+      const api = `https://${idioma}.wikivoyage.org/w/api.php?format=json&origin=*&`;
+      const busq = await (await fetch(api + "action=query&list=search&srlimit=1&srsearch=" + encodeURIComponent(nombreLugar))).json();
+      const titulo = busq.query && busq.query.search[0] && busq.query.search[0].title;
+      if (!titulo || !sinTildes(titulo.toLowerCase()).includes(sinTildes(nombreLugar.toLowerCase().split(" ").pop()))) continue;
+      const sec = await (await fetch(api + "action=parse&prop=sections&page=" + encodeURIComponent(titulo))).json();
+      const s = (sec.parse && sec.parse.sections || []).find(x => /^(sleep|dormir|alojamiento|alojarse)$/i.test(x.line));
+      if (!s) continue;
+      const wt = await (await fetch(api + "action=parse&prop=wikitext&section=" + s.index + "&page=" + encodeURIComponent(titulo))).json();
+      let fichas = plantillasWiki(wt.parse.wikitext["*"]).map(f => ({
+        nombre: limpiarWiki(f.name || f.nombre), precio: limpiarWiki(f.price || f.precio), web: (f.url || "").trim(),
+        texto: limpiarWiki(f.content || f.descripción || f.descripcion || ""), nivel: f.nivel
+      })).filter(f => f.nombre);
+      if (fichas.length < 2) continue;
+      const nivelBarato = (f) => /budget|econ[oó]mic|barato/i.test(f.nivel) ? 0 : /mid|medio|moderado/i.test(f.nivel) ? 1 : /splurge|lujo|alto/i.test(f.nivel) ? 2 : 1;
+      const pideTipo = (f) => tipos.some(t => t.re.test((f.nombre + " " + f.texto).toLowerCase())) ? 0 : 1;
+      fichas.sort((a, b) => pideTipo(a) - pideTipo(b) || (barato ? nivelBarato(a) - nivelBarato(b) : (b.texto.length > 40) - (a.texto.length > 40)));
+      fichas = fichas.slice(0, 5).map(f => ({ ...f, texto: f.texto.length > 150 ? f.texto.slice(0, 150).replace(/\s\S*$/, "") + "…" : f.texto }));
+      if (idioma === "en") {   // descripciones y precios al español
+        fichas = await Promise.all(fichas.map(async f => {
+          const [precio, texto] = await Promise.all([f.precio, f.texto].map(x => x ? traducir(x, "en", "es").catch(() => x) : x));
+          return { ...f, precio, texto };
+        }));
+      }
+      const r = { fuente: "Wikivoyage", url: `https://${idioma}.wikivoyage.org/wiki/` + encodeURIComponent(titulo.replace(/ /g, "_")), fichas };
+      ponerEnCache(clave, JSON.stringify(r), 7 * 24 * 3600 * 1000);
+      return r;
+    } catch (e) { console.log("wikivoyage:", e.message); }
+  }
+  return null;
+}
+async function recomendadosInternet(nombreLugar, barato, tipos, mes) {
+  const clave = "recInt:" + nombreLugar.toLowerCase() + (barato ? ":b" : "") + tipos.map(t => t.k).join(), guardado = buscarEnCache(clave);
+  if (guardado) return JSON.parse(guardado);
+  const que = tipos.length <= 2 ? tipos.map(t => t.titulo.replace(/^\S+\s/, "").toLowerCase()).join(" y ") : "alojamientos";
+  const r = await buscarEnInternet("mejores " + que + (barato ? " baratos" : "") + " en " + nombreLugar + (mes ? " " + mes.mes : "") + " recomendados con precio");
+  if (!r || r.sinGuardar) return null;
+  let { cuerpo, fuentes } = partesDeRespuesta(r.texto);
+  cuerpo = cuerpo.replace(/^Busqué en internet 🌐\s*/, "").trim();
+  if (pareceIngles(cuerpo)) { try { cuerpo = await traducir(cuerpo, "en", "es"); } catch (e) {} }
+  const res = { fuente: "internet", texto: simplificar(cuerpo).texto, link: r.link || "" };
+  ponerEnCache(clave, JSON.stringify(res), 7 * 24 * 3600 * 1000);
+  return res;
 }
 
 const ES_DATO = (origen) => /🌐|💾|📺|🧠 núcleo/.test(origen || "");
