@@ -4134,7 +4134,9 @@ async function rutasDe(aviones) { try { return (await intermediario("/rutas", { 
 async function herramientaVuelos(texto) {
   const p = sinTildes(texto.toLowerCase());
   const pideVuelo = /\b(vuelo|flight|donde esta el|donde anda el|segui(me)? el|seguir el|rastrea|track)\b/.test(p) && codigoVuelo(texto);
-  const pideZona = /\b(aviones?|vuelos|trafico aereo|planes|flights|aircraft)\b/.test(p) && /\b(volando|sobre|cerca|arriba|encima|cielo|hay|pasan|pasando|ahora|en vivo|over|near|above|flying|around)\b/.test(p);
+  const pideZona = /\b(aviones?|vuelos?|trafico aereo|radar|planes|flights?|aircraft)\b/.test(p)
+    && /\b(volando|sobre|cerca|arriba|encima|cielo|hay|pasan|pasando|ahora|hoy|en vivo|en|de|por|radar|over|near|above|flying|around|today|in)\b/.test(p)
+    && !/\b(que es|que son|historia|quien invento|como funciona|como vuela|pasajes?|boletos?|tickets?|precio|barato|baratos|comprar|reservar|cuanto cuesta|cuanto sale|cuantos aviones tiene|primer vuelo|vuelo [0-9]{2,4}\b)/.test(p);
   if (!pideVuelo && !pideZona) return null;
   const origen = "✈️ " + tx("Iara vuelos · radar ADS-B en vivo", "Iara flights · live ADS-B radar");
   if (pideVuelo) {
@@ -4953,7 +4955,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 34.1;
+const VERSION_IARA = 34.2;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
