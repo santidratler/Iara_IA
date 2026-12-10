@@ -59,6 +59,44 @@
   .adjunto button { border: 0; background: transparent; color: var(--texto); font-size: 16px; cursor: pointer; line-height: 1; padding: 0 4px; }
   .msg.yo .fotoAdjunta { display: block; max-width: 240px; max-height: 200px; border-radius: 12px; margin-bottom: 6px; }
   @media (max-width: 600px) { .adjunto { max-width: 38%; } }
+  .tjMsg { margin-top: 8px; border-radius: 18px; overflow: hidden; max-width: 540px; white-space: normal; }
+  .tjMsg.tablero { max-width: 720px; }
+  .tClima { color: #fff; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .tcCabeza { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .tcCiudad { font-weight: 600; font-size: 15px; } .tcEstado { font-size: 13px; opacity: .85; margin-top: 2px; }
+  .tcEmoji { font-size: 54px; line-height: 1; filter: drop-shadow(0 4px 12px rgba(0,0,0,.3)); }
+  .tcTemp { font-family: var(--display); font-size: 66px; font-weight: 700; line-height: 1; margin: 4px 0 4px; letter-spacing: -2px; }
+  .tcTemp sup { font-size: 22px; vertical-align: top; margin-left: 4px; opacity: .85; letter-spacing: 0; }
+  .tcSub { font-size: 13px; opacity: .9; }
+  .tcDatos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
+  .tcDatos .dato { display: flex; gap: 9px; align-items: center; background: rgba(255,255,255,.15); border-radius: 12px; padding: 8px 10px; backdrop-filter: blur(6px); }
+  .tcDatos .dato span { font-size: 18px; } .tcDatos .dato small { display: block; font-size: 11px; opacity: .8; } .tcDatos .dato b { font-size: 14px; }
+  .tcNota { margin-top: 12px; font-size: 13px; background: rgba(0,0,0,.2); border-radius: 10px; padding: 8px 10px; }
+  .tDolar { background: linear-gradient(160deg, #0d3b2b, #14532d 60%, #1b6b3d); color: #eafff3; padding: 16px 18px; border: 1px solid rgba(134,239,172,.25); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tdCabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+  .tdCabeza small { font-weight: 400; opacity: .7; font-size: 12px; }
+  .tDolar table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .tDolar th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; text-align: right; padding: 4px 6px; font-weight: 600; }
+  .tDolar td { padding: 9px 6px; border-top: 1px solid rgba(255,255,255,.1); text-align: right; }
+  .tDolar td:first-child { text-align: left; font-weight: 600; } .tDolar td.venta { color: #86efac; font-weight: 700; }
+  .tdPie { margin-top: 10px; font-size: 12px; opacity: .72; }
+  .tcvMonto { font-family: var(--display); font-size: 30px; font-weight: 700; margin: 2px 0 8px; } .tcvMonto span { opacity: .6; }
+  .tcvFila { display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.1); font-variant-numeric: tabular-nums; }
+  .tcvFila b { font-size: 18px; color: #86efac; } .tcvFila small { grid-column: 1 / -1; opacity: .6; font-size: 11px; }
+  .tablero { background: #0a0a0a; border: 3px solid #222; border-radius: 10px; box-shadow: inset 0 0 0 1px #000, 0 12px 30px rgba(0,0,0,.55); padding: 10px 10px 8px; max-width: 100%; }
+  .tbCabeza { display: flex; justify-content: space-between; gap: 10px; background: #ffcc00; color: #111; font-weight: 800; letter-spacing: .08em; padding: 5px 10px; font: 800 13px/1.4 Arial, Helvetica, sans-serif; margin-bottom: 8px; border-radius: 3px; }
+  .tbHora { font-family: "Courier New", monospace; }
+  .tbScroll { overflow-x: auto; } .tbGrilla { display: inline-block; min-width: 100%; }
+  .tablero .fila { display: flex; gap: 6px; padding: 3px 0; white-space: nowrap; }
+  .tablero .fila.cab { color: #9a9a9a; font: 700 10px/1.6 Arial, sans-serif; letter-spacing: .1em; }
+  .tablero .celdaCab { display: inline-block; flex-shrink: 0; }
+  .tablero .celda { display: inline-flex; gap: 1px; flex-shrink: 0; }
+  .tablero .celda i { font: normal 700 12px/1.3 "Courier New", ui-monospace, monospace; display: inline-block; width: 12px; text-align: center; color: #ffcc00;
+    background: linear-gradient(#1d1d1d 0 48%, #000 48% 52%, #151515 52%); border-radius: 2px; padding: 2px 0; text-shadow: 0 0 4px rgba(255,204,0,.35); }
+  .tablero .celda i.gira { color: #fff3b0; }
+  .tablero .fila.parpadea .celda:last-child i { animation: parpadeo 1s steps(2) infinite; }
+  @keyframes parpadeo { 50% { opacity: .15; } }
+  .tbPie { margin-top: 8px; font: 11px/1.4 Arial, sans-serif; color: #b89a3a; letter-spacing: .04em; }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -1840,22 +1878,32 @@ async function clima(p) {
   const m = p.match(/\ben\s+([a-záéíóúñü\s]+?)\s*\??$/);
   if (!m) return { texto: "¿De qué ciudad? Decime por ejemplo: \"clima en Ushuaia\" 🌍", origen: "💬 Iara" };
   const ciudad = m[1].trim();
-  const clave = "clima:" + ciudad;
+  const clave = "clima2:" + ciudad;
   const guardado = buscarEnCache(clave);
-  if (guardado) return { texto: guardado, origen: "💾 caché (clima, dura 30 min)" };
-
+  if (guardado) { try { const g = JSON.parse(guardado); return { ...g, origen: "💾 caché (clima, dura 30 min)" }; } catch (e) {} }
   const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=" + encodeURIComponent(ciudad))).json();
   if (!geo.results) return { texto: "Mmm, no encontré la ciudad \"" + ciudad + "\" 🤔 ¿La escribiste bien?", origen: "🌐 internet" };
   const l = geo.results[0];
-  const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code&wind_speed_unit=kmh`)).json();
+  const w = await pedirClima(l);
   const a = w.current;
   let comentario = "";
-  if (a.wind_speed_10m >= 30) comentario = " ¡Está ventoso! Ideal para windsurf si te animás 🏄";
-  else if (a.temperature_2m <= 3) comentario = " ¡Abrigate bien! 🧣";
-  else if (a.temperature_2m >= 28) comentario = " ¡Hace calor, tomá mucha agua! 💧";
-  const texto = `En ${l.name} está ${CODIGOS[a.weather_code] || "así así"}, con ${Math.round(a.temperature_2m)} °C (sensación de ${Math.round(a.apparent_temperature)} °C). Viento de ${Math.round(a.wind_speed_10m)} km/h con ráfagas de ${Math.round(a.wind_gusts_10m)} km/h.${comentario}`;
-  ponerEnCache(clave, texto, TTL_CLIMA);
-  return { texto, origen: "🌐 Open-Meteo" };
+  if (a.wind_speed_10m >= 30) comentario = "¡Está ventoso! Ideal para windsurf si te animás 🏄";
+  else if (a.temperature_2m <= 3) comentario = "¡Abrigate bien! 🧣";
+  else if (a.temperature_2m >= 28) comentario = "¡Hace calor, tomá mucha agua! 💧";
+  const texto = `En ${l.name} está ${CODIGOS[a.weather_code] || "así así"}, con ${Math.round(a.temperature_2m)} °C (sensación de ${Math.round(a.apparent_temperature)} °C). Viento de ${Math.round(a.wind_speed_10m)} km/h con ráfagas de ${Math.round(a.wind_gusts_10m)} km/h.` + (comentario ? " " + comentario : "");
+  const res = { texto, tarjeta: { ...datosTarjetaClima(l, w, CODIGOS[a.weather_code] || "así así", comentario), textoBase: texto } };
+  ponerEnCache(clave, JSON.stringify(res), TTL_CLIMA);
+  return { ...res, origen: "🌐 Open-Meteo" };
+}
+async function pedirClima(l) {
+  return await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto&wind_speed_unit=kmh`)).json();
+}
+function datosTarjetaClima(l, w, estado, comentario) {
+  const a = w.current, dd = w.daily || {};
+  return { tipo: "clima", ciudad: l.name + (l.country ? ", " + l.country : ""), temp: a.temperature_2m, sens: a.apparent_temperature, codigo: a.weather_code, estado, dia: a.is_day,
+    viento: a.wind_speed_10m, rafagas: a.wind_gusts_10m, dir: a.wind_direction_10m, humedad: a.relative_humidity_2m,
+    max: dd.temperature_2m_max ? dd.temperature_2m_max[0] : null, min: dd.temperature_2m_min ? dd.temperature_2m_min[0] : null,
+    lluvia: dd.precipitation_probability_max ? dd.precipitation_probability_max[0] : null, comentario };
 }
 
 // =====================================================================
@@ -3193,20 +3241,21 @@ async function climaEn(texto) {
   if (!/\b(weather|temperature|is it raining|is it cold|is it hot|forecast|how windy)\b/.test(t)) return null;
   const m = t.match(/\bin ([a-záéíóúñü\s]+?)( today| now| right now)?$/);
   if (!m) return { texto: "Which city? Try: \"weather in Ushuaia\" 🌍", origen: "💬 Iara" };
-  const ciudad = m[1].trim(), clave = "climaEn:" + ciudad, guardado = buscarEnCache(clave);
-  if (guardado) return { texto: guardado, origen: "💾 cache (weather, 30 min)" };
+  const ciudad = m[1].trim(), clave = "climaEn2:" + ciudad, guardado = buscarEnCache(clave);
+  if (guardado) { try { return { ...JSON.parse(guardado), origen: "💾 cache (weather, 30 min)" }; } catch (e) {} }
   const geo = await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=" + encodeURIComponent(ciudad))).json();
   if (!geo.results) return { texto: "Hmm, I couldn't find the city \"" + ciudad + "\" 🤔 Did you spell it right?", origen: "🌐 internet" };
   const l = geo.results[0];
-  const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_gusts_10m,weather_code&wind_speed_unit=kmh`)).json();
+  const w = await pedirClima(l);
   const a = w.current;
   let extra = "";
-  if (a.wind_speed_10m >= 30) extra = " It's windy! Great for windsurfing if you're up for it 🏄";
-  else if (a.temperature_2m <= 3) extra = " Bundle up! 🧣";
-  else if (a.temperature_2m >= 28) extra = " It's hot, drink plenty of water! 💧";
-  const textoR = `In ${l.name} it's ${CODIGOS_EN[a.weather_code] || "so-so"}, ${Math.round(a.temperature_2m)} °C (feels like ${Math.round(a.apparent_temperature)} °C). Wind ${Math.round(a.wind_speed_10m)} km/h with gusts of ${Math.round(a.wind_gusts_10m)} km/h.${extra}`;
-  ponerEnCache(clave, textoR, TTL_CLIMA);
-  return { texto: textoR, origen: "🌐 Open-Meteo" };
+  if (a.wind_speed_10m >= 30) extra = "It's windy! Great for windsurfing if you're up for it 🏄";
+  else if (a.temperature_2m <= 3) extra = "Bundle up! 🧣";
+  else if (a.temperature_2m >= 28) extra = "It's hot, drink plenty of water! 💧";
+  const textoR = `In ${l.name} it's ${CODIGOS_EN[a.weather_code] || "so-so"}, ${Math.round(a.temperature_2m)} °C (feels like ${Math.round(a.apparent_temperature)} °C). Wind ${Math.round(a.wind_speed_10m)} km/h with gusts of ${Math.round(a.wind_gusts_10m)} km/h.` + (extra ? " " + extra : "");
+  const resEn = { texto: textoR, tarjeta: { ...datosTarjetaClima(l, w, CODIGOS_EN[a.weather_code] || "so-so", extra), textoBase: textoR } };
+  ponerEnCache(clave, JSON.stringify(resEn), TTL_CLIMA);
+  return { ...resEn, origen: "🌐 Open-Meteo" };
 }
 
 // ---------- Saludos y relleno en inglés ("hey, how are you? quick question: ...") ----------
@@ -3367,7 +3416,7 @@ async function abrirChat(id) {
     const snap = await getDocs(query(colMensajes(id), orderBy("fecha"), limit(300)));
     cont.innerHTML = "";
     conversacionCodigo = [];
-    snap.docs.forEach(d => { const m = d.data(); burbuja(m.texto, m.quien, m.origen, m.link, m.fecha, m.linkTexto, null, m.imagen);
+    snap.docs.forEach(d => { const m = d.data(); burbuja(m.texto, m.quien, m.origen, m.link, m.fecha, m.linkTexto, null, m.imagen, m.tarjeta);
       if (c.modo === "codigo") conversacionCodigo.push({ role: m.quien === "yo" ? "user" : "assistant", content: m.texto }); });
     bajar();
   } catch (e) { cont.innerHTML = ""; burbuja("No pude cargar este chat: " + e.message, "ia"); }
@@ -3730,7 +3779,7 @@ function textoConLinks(el, texto) {
     } else if (parte) el.append(parte);
   }
 }
-function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo, imagen) {
+function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo, imagen, tarjeta) {
   const partesPrefijo = prefijo || [];
   const d = document.createElement("div"); d.className = "msg " + quien;
   if (quien === "yo") { const t = document.createElement("div"); t.textContent = texto; d.appendChild(t); }
@@ -3738,7 +3787,13 @@ function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo, imagen) 
     d.innerHTML = '<div class="orbe"></div>';
     const cuerpo = document.createElement("div");
     const n = document.createElement("div"); n.className = "nombre"; n.textContent = "Iara"; cuerpo.appendChild(n);
-    const t = document.createElement("div"); if (texto.includes("```")) dibujarRico(t, texto); else textoConLinks(t, texto); cuerpo.appendChild(t);
+    const t = document.createElement("div"); if (texto.includes("```")) dibujarRico(t, texto); else textoConLinks(t, texto);
+    const tj = tarjeta && typeof dibujarTarjeta === "function" ? dibujarTarjeta(tarjeta) : null;
+    if (tj) {   // con tarjeta: arriba solo el saludo o la frase previa (si hay), y la tarjeta reemplaza al texto
+      const base = tarjeta.textoBase || "", antes = base && texto.endsWith(base) ? texto.slice(0, -base.length).trim() : "";
+      if (antes) { textoConLinks(t, antes); cuerpo.appendChild(t); }
+      cuerpo.appendChild(tj);
+    } else cuerpo.appendChild(t);
     if (link) { const a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener"; a.textContent = linkTexto || "Ver fuente →"; a.style.display = "inline-block"; a.style.marginTop = "6px"; cuerpo.appendChild(a); }
     if (imagen && /^https:\/\//.test(imagen)) {
       const fig = document.createElement("figure"); fig.className = "imagenMsg";
@@ -3836,9 +3891,9 @@ async function enviar(q) {
         aviso("¡Gracias! Así aprendo a sonar más humana 🧠");
       }
     }
-    burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto, r.prefijo, r.imagen);
+    burbuja(r.texto, "ia", r.origen, r.link, null, r.linkTexto, r.prefijo, r.imagen, r.tarjeta);
     sonido.recibir(); hablar(r.texto);
-    await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link && !r.link.startsWith("blob:") ? { link: r.link, linkTexto: r.linkTexto || "" } : {}), ...(r.imagen ? { imagen: r.imagen } : {}) });
+    await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link && !r.link.startsWith("blob:") ? { link: r.link, linkTexto: r.linkTexto || "" } : {}), ...(r.imagen ? { imagen: r.imagen } : {}), ...(r.tarjeta ? { tarjeta: r.tarjeta } : {}) });
     tocarChat();
   } catch (e) {
     puntos.remove(); sonido.error();
@@ -3926,6 +3981,91 @@ async function climaInicio() {
 $("otroDato").onclick = () => $("datoDia").textContent = azar(datosSegunIdioma());
 
 // =====================================================================
+// v34.1: TARJETAS DENTRO DE LOS MENSAJES (clima, dólar y monedas, tablero de vuelos)
+// =====================================================================
+const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function fondoClima(cod, dia) {
+  if (!dia) return "linear-gradient(160deg,#0b1026 0%,#1b2a5a 60%,#3a2f6b 100%)";
+  if (cod <= 1) return "linear-gradient(160deg,#1e88e5 0%,#42a5f5 45%,#ffb74d 120%)";
+  if (cod <= 3) return "linear-gradient(160deg,#4b6584 0%,#778ca3 60%,#a5b1c2 110%)";
+  if (cod <= 48) return "linear-gradient(160deg,#636e72 0%,#95a5a6 100%)";
+  if (cod >= 71 && cod <= 77) return "linear-gradient(160deg,#74b9ff 0%,#dfe6e9 110%)";
+  if (cod >= 95) return "linear-gradient(160deg,#2d3436 0%,#4b3f72 70%,#6c5ce7 120%)";
+  return "linear-gradient(160deg,#2c3e50 0%,#3867d6 70%,#4b7bec 110%)";
+}
+const rumboCorto = (g) => (idiomaApp() === "en" ? ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] : ["N", "NE", "E", "SE", "S", "SO", "O", "NO"])[Math.round(((g % 360) + 360) % 360 / 45) % 8];
+function tarjetaClima(t) {
+  const d = document.createElement("div"); d.className = "tjMsg tClima"; d.style.background = fondoClima(t.codigo, t.dia !== 0);
+  const emoji = t.dia === 0 && t.codigo <= 1 ? "🌙" : (String(t.estado || "").match(/\p{Extended_Pictographic}/u) || ["🌡️"])[0];
+  const estado = String(t.estado || "").replace(/\s*\p{Extended_Pictographic}.*$/u, "");
+  const dato = (ic, et, v) => `<div class="dato"><span>${ic}</span><div><small>${et}</small><b>${v}</b></div></div>`;
+  d.innerHTML = `
+    <div class="tcCabeza"><div><div class="tcCiudad">📍 ${esc(t.ciudad)}</div><div class="tcEstado">${esc(estado.replace(/^./, c => c.toUpperCase()))}</div></div><div class="tcEmoji">${emoji}</div></div>
+    <div class="tcTemp">${Math.round(t.temp)}<sup>°C</sup></div>
+    <div class="tcSub">${tx("Sensación", "Feels like")} ${Math.round(t.sens)}°` + (t.max != null ? ` · ${tx("Máx", "High")} ${Math.round(t.max)}° · ${tx("Mín", "Low")} ${Math.round(t.min)}°` : "") + `</div>
+    <div class="tcDatos">
+      ${dato("💨", tx("Viento", "Wind"), Math.round(t.viento) + " km/h" + (t.dir != null ? " " + rumboCorto(t.dir) : ""))}
+      ${dato("🌬️", tx("Ráfagas", "Gusts"), Math.round(t.rafagas) + " km/h")}
+      ${t.humedad != null ? dato("💧", tx("Humedad", "Humidity"), Math.round(t.humedad) + "%") : ""}
+      ${t.lluvia != null ? dato("☔", tx("Lluvia hoy", "Rain today"), Math.round(t.lluvia) + "%") : ""}
+    </div>` + (t.comentario ? `<div class="tcNota">${esc(t.comentario)}</div>` : "");
+  return d;
+}
+function tarjetaDolar(t) {
+  const d = document.createElement("div"); d.className = "tjMsg tDolar";
+  const filas = t.filas.map(f => `<tr><td>${esc(f.nombre)}</td><td>${f.compra ? "$ " + nf(f.compra, 2) : "—"}</td><td class="venta">$ ${nf(f.venta, 2)}</td></tr>`).join("");
+  d.innerHTML = `<div class="tdCabeza"><span>${esc(t.titulo || tx("💵 Dólar hoy", "💵 Dollar today"))}</span><small>${esc(t.actualizado || "")}</small></div>
+    <table><thead><tr><th></th><th>${tx("Compra", "Buy")}</th><th>${tx("Venta", "Sell")}</th></tr></thead><tbody>${filas}</tbody></table>
+    <div class="tdPie">${esc(t.nota || tx("Los precios cambian durante el día.", "Prices change during the day."))}</div>`;
+  return d;
+}
+function tarjetaConversion(t) {
+  const d = document.createElement("div"); d.className = "tjMsg tDolar tConv";
+  const filas = t.filas.map(f => `<div class="tcvFila"><span>${esc(f.nombre)}</span><b>${esc(f.valor)}</b>${f.tasa ? `<small>${esc(f.tasa)}</small>` : ""}</div>`).join("");
+  d.innerHTML = `<div class="tdCabeza"><span>💱 ${tx("Conversión", "Conversion")}</span><small>${esc(t.actualizado || "")}</small></div>
+    <div class="tcvMonto">${esc(t.monto)} <span>=</span></div>${filas}<div class="tdPie">${esc(t.nota || "")}</div>`;
+  return d;
+}
+// Tablero de aeropuerto (como los de los 90/2000): letras amarillas sobre negro que "giran" hasta quedar quietas
+const LETRAS_TABLERO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+function celdaTablero(texto, ancho) {
+  const s = String(texto || "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").slice(0, ancho).padEnd(ancho, " ");
+  return `<span class="celda" data-final="${esc(s)}">${s.split("").map(c => `<i>${c === " " ? "&nbsp;" : esc(c)}</i>`).join("")}</span>`;
+}
+function animarTablero(raiz) {
+  raiz.querySelectorAll(".celda i").forEach((el, k) => {
+    const final = el.textContent; if (final.trim() === "" || final === " ") return;
+    let n = 0; const vueltas = 4 + (k % 7);
+    const t = setInterval(() => {
+      el.textContent = ++n >= vueltas ? final : LETRAS_TABLERO[Math.floor(Math.random() * LETRAS_TABLERO.length)];
+      el.classList.toggle("gira", n < vueltas);
+      if (n >= vueltas) clearInterval(t);
+    }, 55 + (k % 5) * 8);
+  });
+}
+function tarjetaVuelos(t) {
+  const d = document.createElement("div"); d.className = "tjMsg tablero";
+  const hora = new Date(t.hora || Date.now()).toLocaleTimeString(tx("es-AR", "en-US"), { hour: "2-digit", minute: "2-digit", hour12: false });
+  const col = [[tx("VUELO", "FLIGHT"), 7], [tx("AEROLINEA", "AIRLINE"), 10], [tx("AVION", "AIRCRAFT"), 8], [tx("RUTA", "ROUTE"), 7], [tx("ALTURA", "ALT"), 6], [tx("ESTADO", "STATUS"), 11]];
+  const filas = t.filas.map(f => `<div class="fila${f.parpadea ? " parpadea" : ""}">` + [f.vuelo, f.aerolinea, f.avion, f.ruta, f.altura, f.estado].map((v, i) => celdaTablero(v, col[i][1])).join("") + `</div>`).join("");
+  d.innerHTML = `<div class="tbCabeza"><span>✈ ${esc(String(t.titulo || "").toUpperCase())}</span><span class="tbHora">${hora}</span></div>
+    <div class="tbScroll"><div class="tbGrilla"><div class="fila cab">${col.map(([n, w]) => `<span class="celdaCab" style="width:${w * 13 - 1}px">${n}</span>`).join("")}</div>${filas || `<div class="fila">${celdaTablero(tx("SIN VUELOS A LA VISTA", "NO FLIGHTS IN SIGHT"), 30)}</div>`}</div></div>` +
+    (t.pie ? `<div class="tbPie">${esc(t.pie)}</div>` : "");
+  requestAnimationFrame(() => animarTablero(d));
+  return d;
+}
+function dibujarTarjeta(t) {
+  try {
+    if (t.tipo === "clima") return tarjetaClima(t);
+    if (t.tipo === "dolar") return tarjetaDolar(t);
+    if (t.tipo === "conversion") return tarjetaConversion(t);
+    if (t.tipo === "vuelos") return tarjetaVuelos(t);
+  } catch (e) { console.log("tarjeta:", e.message); }
+  return null;
+}
+
+
+// =====================================================================
 // v34: VUELOS EN VIVO, MODO WINDSURF, DÓLAR Y MONEDAS, RECORDATORIOS, TRADUCTOR Y COMPARTIR
 // =====================================================================
 async function intermediario(ruta, cuerpo) {
@@ -3979,6 +4119,17 @@ function describirAvion(a, rutas, centro) {
   const partes = [dist && tx("a ", "") + dist, alt, vel && vel + (typeof a.rumbo === "number" ? tx(" hacia el ", " heading ") + rumbo(a.rumbo) : "") + sube].filter(Boolean);
   return "✈️ " + cs + (aero ? " · " + aero : "") + " — " + modelo + (a.matricula ? " (" + a.matricula + ")" : "") + "\n   " + partes.join(", ") + ruta;
 }
+function filaTablero(a, rutas) {
+  const cs = a.callsign || a.matricula || "?", r = rutas && rutas[a.callsign];
+  const enTierra = a.altitud === "ground" || a.altitud === 0, altM = typeof a.altitud === "number" ? a.altitud * 0.3048 : 0;
+  let estado = tx("EN VUELO", "EN ROUTE"), parpadea = false;
+  if (enTierra) estado = tx("EN TIERRA", "ON GROUND");
+  else if (typeof a.subiendo === "number" && a.subiendo > 500) estado = altM < 3000 ? tx("DESPEGANDO", "DEPARTING") : tx("SUBIENDO", "CLIMBING");
+  else if (typeof a.subiendo === "number" && a.subiendo < -500) { estado = altM < 3000 ? tx("ATERRIZANDO", "LANDING") : tx("BAJANDO", "DESCENDING"); parpadea = altM < 3000; }
+  const ruta = r && r.aeropuertos && r.aeropuertos.length >= 2 && r.plausible !== false ? r.aeropuertos.map(p => p.iata).join("-") : r && r.codigos ? r.codigos : "---";
+  const modelo = (MODELOS_AVION[a.tipo] || a.tipo || "").replace(/^(Airbus|Boeing|Embraer|Bombardier|Lockheed|Beechcraft|Pilatus|Cessna)\s+/, "").replace(/ 😍/, "");
+  return { vuelo: cs, aerolinea: (NOMBRES_AEROLINEA[cs.slice(0, 3)] || "").replace("Aerolíneas Argentinas", "Aerolíneas").replace("Fuerza Aérea Argentina", "F. Aérea Arg"), avion: modelo, ruta, altura: enTierra ? "0" : altM ? Math.round(altM / 10) * 10 + "M" : "", estado, parpadea };
+}
 async function rutasDe(aviones) { try { return (await intermediario("/rutas", { aviones: aviones.filter(a => a.callsign).map(a => ({ callsign: a.callsign, lat: a.lat, lon: a.lon })) })).rutas; } catch (e) { return {}; } }
 async function herramientaVuelos(texto) {
   const p = sinTildes(texto.toLowerCase());
@@ -3994,8 +4145,9 @@ async function herramientaVuelos(texto) {
     let t = tx("¡Lo encontré! 📡\n\n", "Found it! 📡\n\n") + describirAvion(a, rutas, null);
     const destino = r && r.aeropuertos && r.aeropuertos[r.aeropuertos.length - 1];
     if (destino && destino.lat != null) t += "\n   " + tx("Le faltan unos ", "About ") + nf(Math.round(kmEntre(a.lat, a.lon, destino.lat, destino.lon))) + tx(" km para llegar a ", " km left to ") + (destino.ciudad || destino.iata) + ".";
-    if (a.hex) t += "\n\n" + tx("Miralo en el mapa: ", "See it on the map: ") + "https://globe.adsb.lol/?icao=" + a.hex;
-    return { texto: t, origen };
+    const pie = destino && destino.lat != null ? tx("Le faltan unos ", "About ") + nf(Math.round(kmEntre(a.lat, a.lon, destino.lat, destino.lon))) + tx(" km para llegar a ", " km left to ") + (destino.ciudad || destino.iata) : "";
+    return { texto: t, origen, tarjeta: { tipo: "vuelos", titulo: tx("Vuelo ", "Flight ") + cs, hora: Date.now(), filas: [filaTablero(a, rutas)], pie },
+      ...(a.hex ? { link: "https://globe.adsb.lol/?icao=" + a.hex, linkTexto: "🗺️ " + tx("Ver en el mapa en vivo", "See it on the live map") } : {}) };
   }
   const lugar = await lugarDelMensaje(texto);
   if (!lugar) return { texto: tx("¿Sobre qué ciudad querés ver los aviones? ✈️ Por ejemplo: \"qué aviones hay sobre Ushuaia\". (O elegí tu ciudad en Ajustes y te muestro los de ahí.)", "Over which city? ✈️ For example: \"what planes are over London\"."), origen };
@@ -4008,8 +4160,10 @@ async function herramientaVuelos(texto) {
   let t = tx(`Ahora mismo hay ${aviones.length} ${aviones.length === 1 ? "avión" : "aviones"} cerca de ${nombre}`, `Right now there ${aviones.length === 1 ? "is 1 plane" : "are " + aviones.length + " planes"} near ${nombre}`) + (enAire !== aviones.length ? tx(` (${enAire} volando)`, ` (${enAire} flying)`) : "") + ":\n\n";
   t += lista.map(a => describirAvion(a, rutas, lugar)).join("\n\n");
   if (aviones.length > 8) t += "\n\n" + tx(`…y ${aviones.length - 8} más.`, `…and ${aviones.length - 8} more.`);
-  t += "\n\n" + tx("Mapa en vivo: ", "Live map: ") + `https://globe.adsb.lol/?lat=${lugar.latitude.toFixed(3)}&lon=${lugar.longitude.toFixed(3)}&zoom=8`;
-  return { texto: t, origen };
+  const mapa = `https://globe.adsb.lol/?lat=${lugar.latitude.toFixed(3)}&lon=${lugar.longitude.toFixed(3)}&zoom=8`;
+  return { texto: t, origen, link: mapa, linkTexto: "🗺️ " + tx("Ver el mapa en vivo", "See the live map"),
+    tarjeta: { tipo: "vuelos", titulo: tx("Vuelos sobre ", "Flights over ") + nombre, hora: Date.now(), filas: lista.map(a => filaTablero(a, rutas)),
+      pie: tx(`${aviones.length} ${aviones.length === 1 ? "avión" : "aviones"} en unos 110 km a la redonda`, `${aviones.length} aircraft within about 110 km`) + (aviones.length > 8 ? tx(" · mostrando los 8 más cercanos", " · showing the 8 closest") : "") } };
 }
 
 // ---------- 🏄 MODO WINDSURF ----------
@@ -4120,22 +4274,27 @@ async function herramientaDolar(texto) {
     let a = encontradas.find(e => e !== de) || { cod: de.cod === "ARS" ? "USD" : "ARS", nom: de.cod === "ARS" ? "dólares" : "pesos" };
     if (/cuantos? (pesos|dolares|euros|reales)/.test(p) && encontradas.length >= 2) { a = encontradas[0]; de = encontradas[1]; }
     if (de.cod === a.cod) return null;
-    let t = "";
+    let t = "", tarjeta = null;
     if ([de.cod, a.cod].includes("ARS") && [de.cod, a.cod].includes("USD")) {
       const d = await datosDolar(), casas = ["oficial", "blue", "bolsa", "tarjeta"].map(c => d.find(x => x.casa === c)).filter(Boolean);
       const nomCasa = { oficial: "Oficial", blue: "Blue", bolsa: "MEP", tarjeta: tx("Tarjeta", "Card") };
+      tarjeta = { tipo: "conversion", monto: plata(monto, de.cod), actualizado: hora(casas[0].fechaActualizacion),
+        filas: casas.map(c => ({ nombre: nomCasa[c.casa], valor: de.cod === "USD" ? plata(monto * c.venta, "ARS") : plata(monto / c.venta, "USD"), tasa: "$ " + nf(c.venta, 2) })),
+        nota: tx("Con el precio de venta (lo que pagás al comprar dólares).", "Using the selling price.") };
       t = (de.cod === "USD" ? tx(`💵 ${plata(monto, "USD")} en pesos:`, `💵 ${plata(monto, "USD")} in pesos:`) : tx(`💵 ${plata(monto, "ARS")} en dólares:`, `💵 ${plata(monto, "ARS")} in dollars:`)) + "\n" +
         casas.map(c => `• ${nomCasa[c.casa]}: ${de.cod === "USD" ? plata(monto * c.venta, "ARS") : plata(monto / c.venta, "USD")} (${tx("a", "at")} $ ${nf(c.venta, 2)})`).join("\n") +
         "\n\n" + tx("Calculado con el precio de venta (lo que pagás al comprar dólares). Actualizado: ", "Using the selling price. Updated: ") + hora(casas[0].fechaActualizacion) + ".";
     } else if ([de.cod, a.cod].includes("ARS")) {
       const otra = de.cod === "ARS" ? a.cod : de.cod, c = (await cotizacionesAR()).find(x => x.moneda === otra);
+      if (c) tarjeta = { tipo: "conversion", monto: plata(monto, de.cod), actualizado: hora(c.fechaActualizacion), filas: [{ nombre: (c.nombre || otra) + tx(" oficial", " official"), valor: de.cod === "ARS" ? plata(monto / c.venta, otra) : plata(monto * c.venta, "ARS"), tasa: "$ " + nf(c.venta, 2) }] };
       if (c) t = `💱 ${plata(monto, de.cod)} = ${de.cod === "ARS" ? plata(monto / c.venta, otra) : plata(monto * c.venta, "ARS")}\n` + tx(`(${c.nombre || otra} oficial a $ ${nf(c.venta, 2)} · ${hora(c.fechaActualizacion)})`, `(official ${otra} at $ ${nf(c.venta, 2)} · ${hora(c.fechaActualizacion)})`);
-      else { const x = await tipoCambio(de.cod), r = x.rates && x.rates[a.cod]; if (r) t = `💱 ${plata(monto, de.cod)} ≈ ${plata(monto * r, a.cod)}\n` + tx("(tipo de cambio internacional)", "(international rate)"); }
+      else { const x = await tipoCambio(de.cod), r = x.rates && x.rates[a.cod]; if (r) { t = `💱 ${plata(monto, de.cod)} ≈ ${plata(monto * r, a.cod)}\n` + tx("(tipo de cambio internacional)", "(international rate)"); tarjeta = { tipo: "conversion", monto: plata(monto, de.cod), filas: [{ nombre: a.cod, valor: "≈ " + plata(monto * r, a.cod) }], nota: tx("Tipo de cambio internacional.", "International exchange rate.") }; } }
     } else {
       const x = await tipoCambio(de.cod), r = x.rates && x.rates[a.cod];
+      if (r) tarjeta = { tipo: "conversion", monto: plata(monto, de.cod), filas: [{ nombre: a.cod, valor: "≈ " + plata(monto * r, a.cod), tasa: `1 ${de.cod} = ${nf(r, 4)} ${a.cod}` }], nota: tx("Tipo de cambio internacional.", "International exchange rate.") };
       if (r) t = `💱 ${plata(monto, de.cod)} ≈ ${plata(monto * r, a.cod)}\n` + tx(`(1 ${de.cod} = ${nf(r, 4)} ${a.cod}, tipo de cambio internacional)`, `(1 ${de.cod} = ${nf(r, 4)} ${a.cod}, international rate)`);
     }
-    if (t) return { texto: t, origen };
+    if (t) return { texto: t, origen, ...(tarjeta ? { tarjeta } : {}) };
   }
   // Cotización del día
   if (/\b(dolar|dolares|blue|mep|ccl|contado con liqui|dollar)\b/.test(p)) {
@@ -4145,13 +4304,14 @@ async function herramientaDolar(texto) {
     else casas = casas.filter(x => ["oficial", "blue", "bolsa", "contadoconliqui", "tarjeta"].includes(x.casa));
     const t = tx("💵 Dólar hoy:", "💵 Dollar today:") + "\n" + casas.map(c => `• ${nomCasa[c.casa]}: ${c.compra ? tx("compra", "buy") + " $ " + nf(c.compra, 2) + " · " : ""}${tx("venta", "sell")} $ ${nf(c.venta, 2)}`).join("\n") +
       "\n\n" + tx("Actualizado: ", "Updated: ") + hora(casas[0] && casas[0].fechaActualizacion) + tx(". Los precios cambian durante el día.", ". Prices change during the day.");
-    return { texto: t, origen };
+    return { texto: t, origen, tarjeta: { tipo: "dolar", actualizado: hora(casas[0] && casas[0].fechaActualizacion), filas: casas.map(c => ({ nombre: nomCasa[c.casa], compra: c.compra, venta: c.venta })) } };
   }
   if (!/\b(cotizacion|cotiza|tipo de cambio|cuanto (esta|sale|vale|cuesta)|precio|valor|hoy|exchange rate)\b/.test(p)) return null;
   const c = await cotizacionesAR(), pedidas = encontradas.map(e => e.cod).filter(x => x !== "ARS");
   const lista = c.filter(x => !pedidas.length || pedidas.includes(x.moneda));
   if (!lista.length) return null;
-  return { texto: tx("💱 Cotizaciones oficiales en pesos:", "💱 Official rates in pesos:") + "\n" + lista.map(x => `• ${x.nombre || x.moneda}: ${tx("compra", "buy")} $ ${nf(x.compra, 2)} · ${tx("venta", "sell")} $ ${nf(x.venta, 2)}`).join("\n"), origen };
+  return { texto: tx("💱 Cotizaciones oficiales en pesos:", "💱 Official rates in pesos:") + "\n" + lista.map(x => `• ${x.nombre || x.moneda}: ${tx("compra", "buy")} $ ${nf(x.compra, 2)} · ${tx("venta", "sell")} $ ${nf(x.venta, 2)}`).join("\n"), origen,
+    tarjeta: { tipo: "dolar", titulo: tx("💱 Monedas en pesos (oficial)", "💱 Currencies in pesos (official)"), actualizado: hora(lista[0].fechaActualizacion), filas: lista.map(x => ({ nombre: x.nombre || x.moneda, compra: x.compra, venta: x.venta })) } };
 }
 
 // ---------- ⏰ RECORDATORIOS ----------
@@ -4292,7 +4452,7 @@ async function herramientaTraductor(texto) {
 }
 async function herramientasV34(texto) {
   for (const h of [herramientaRecordatorios, herramientaTraductor, herramientaVuelos, herramientaWindsurf, herramientaDolar]) {
-    try { const r = await h(texto); if (r) return r; } catch (e) { console.log(h.name + ":", e.message); return { texto: tx("Uy, no pude conseguir esos datos ahora (", "Oops, I couldn't get that data now (") + e.message + ") 😕 Probá de nuevo en un rato.", origen: "⚠️ Iara" }; }
+    try { const r = await h(texto); if (r) { if (r.tarjeta) r.tarjeta.textoBase = r.texto; return r; } } catch (e) { console.log(h.name + ":", e.message); return { texto: tx("Uy, no pude conseguir esos datos ahora (", "Oops, I couldn't get that data now (") + e.message + ") 😕 Probá de nuevo en un rato.", origen: "⚠️ Iara" }; }
   }
   return null;
 }
@@ -4793,7 +4953,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 34;
+const VERSION_IARA = 34.1;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
