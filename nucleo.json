@@ -8,12 +8,16 @@
       "negativos": 1
     },
     "Iara": {
-      "positivos": 3,
+      "positivos": 4,
       "negativos": 0
     },
     "Saludo y conector": {
       "positivos": 2,
       "negativos": 2
+    },
+    "Iara cotizaciones  DolarApi": {
+      "positivos": 1,
+      "negativos": 0
     },
     "Iara viajes": {
       "positivos": 1,
@@ -25,7 +29,7 @@
     },
     "Internet Tavily": {
       "positivos": 2,
-      "negativos": 1
+      "negativos": 2
     }
   },
   "pendientes": []
