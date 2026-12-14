@@ -12,10 +12,11 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;   // Firebase, buscador, voces, etc.: directo a internet
+  if (req.headers.has("range") || /\.(mp4|webm)$/i.test(url.pathname)) return;   // el video del tutorial va directo (no se guarda)
   e.respondWith((async () => {
     try {
       const r = await fetch(req, { cache: "no-store" });
-      if (r.ok) { const c = await caches.open(CACHE); c.put(req.mode === "navigate" ? "./index.html" : req, r.clone()); }
+      if (r.ok && r.status === 200) { const c = await caches.open(CACHE); c.put(req.mode === "navigate" ? "./index.html" : req, r.clone()).catch(() => {}); }
       return r;
     } catch (err) {
       const guardado = await caches.match(req.mode === "navigate" ? "./index.html" : req, { ignoreSearch: true });
@@ -23,4 +24,9 @@ self.addEventListener("fetch", (e) => {
       throw err;
     }
   })());
+});
+// Cuando Iara avisa un recordatorio y tocás la notificación, se abre la app
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then(ws => ws.length ? ws[0].focus() : self.clients.openWindow("./")));
 });

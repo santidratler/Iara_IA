@@ -97,6 +97,52 @@
   .tablero .fila.parpadea .celda:last-child i { animation: parpadeo 1s steps(2) infinite; }
   @keyframes parpadeo { 50% { opacity: .15; } }
   .tbPie { margin-top: 8px; font: 11px/1.4 Arial, sans-serif; color: #b89a3a; letter-spacing: .04em; }
+  #barraManosLibres { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9990; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px;
+    border-radius: 999px; background: var(--panel); border: 1px solid var(--acento); box-shadow: 0 10px 40px rgba(0,0,0,.45), 0 0 30px color-mix(in srgb, var(--acento) 35%, transparent); font-size: 14px; max-width: calc(100vw - 24px); }
+  #mlEstado { max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mlOnda { display: inline-flex; gap: 3px; align-items: center; height: 18px; }
+  .mlOnda i { width: 3px; height: 6px; border-radius: 2px; background: var(--acento); animation: onda 1s ease-in-out infinite; }
+  .mlOnda i:nth-child(2) { animation-delay: .15s } .mlOnda i:nth-child(3) { animation-delay: .3s } .mlOnda i:nth-child(4) { animation-delay: .45s }
+  #barraManosLibres[data-estado="piensa"] .mlOnda i { animation-duration: 2s; opacity: .5; }
+  @keyframes onda { 50% { height: 18px; } }
+  #btnManosLibres.activo { color: var(--acento); background: color-mix(in srgb, var(--acento) 18%, transparent); }
+  .pvFila { display: flex; gap: 10px; align-items: center; padding: 8px 6px; border-radius: 10px; }
+  .pvFila + .pvFila { border-top: 1px solid var(--borde); }
+  .pvFila.tocable { cursor: pointer; } .pvFila.tocable:hover { background: color-mix(in srgb, var(--acento) 10%, transparent); }
+  .pvIc { font-size: 18px; width: 24px; text-align: center; }
+  .pvFila small { display: block; font-size: 11px; color: var(--tenue, #8a8fa3); } .pvFila b { font-size: 13.5px; font-weight: 600; }
+  .puntoVivo { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; margin-right: 6px; animation: parpadeo 1.4s infinite; vertical-align: middle; }
+  .tMetar { background: #0c1424; color: #dbe7ff; padding: 16px 18px; border: 1px solid #1e3358; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .tmCabeza { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .tmCabeza b { font-size: 18px; letter-spacing: .04em; } .tmCabeza small { display: block; opacity: .7; font-size: 12px; }
+  .tmCat { color: #fff; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 13px; letter-spacing: .06em; }
+  .tmRaw { font-family: "Courier New", monospace; background: #050a14; color: #7dd3fc; padding: 10px; border-radius: 8px; margin: 12px 0; font-size: 13px; line-height: 1.5; word-break: break-word; }
+  .tMetar table { width: 100%; border-collapse: collapse; } .tMetar td { padding: 7px 4px; border-top: 1px solid #1e2d4a; font-size: 13.5px; vertical-align: top; }
+  .tMetar td:first-child { opacity: .7; width: 38%; } .tmPie { margin-top: 10px; font-size: 11px; opacity: .6; }
+  .tRuta { background: linear-gradient(160deg, #1f2937, #111827); color: #f3f4f6; padding: 18px; border: 1px solid #374151; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .trLinea { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+  .trPunto small { display: block; font-size: 10px; letter-spacing: .12em; opacity: .6; } .trPunto b { font-size: 18px; } .trPunto.der { text-align: right; }
+  .trCamino { font-size: 26px; padding: 0 6px; background: repeating-linear-gradient(90deg, #fbbf24 0 10px, transparent 10px 18px) center / 100% 3px no-repeat; min-width: 80px; text-align: center; }
+  .trDatos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .trDatos div { background: rgba(255,255,255,.06); border-radius: 12px; padding: 10px 12px; } .trDatos small { display: block; font-size: 11px; opacity: .65; } .trDatos b { font-size: 22px; font-family: var(--display); }
+  .trNota { margin-top: 12px; font-size: 13px; background: rgba(251,191,36,.12); color: #fde68a; border-radius: 10px; padding: 8px 10px; }
+  .tNoticias { background: #fbf8f1; color: #1c1917; padding: 14px 16px; border: 1px solid #e7e0d0; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .tnCabeza { font: 700 18px/1.3 Georgia, "Times New Roman", serif; border-bottom: 3px double #1c1917; padding-bottom: 8px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .tnCabeza small { font: 400 11px/1 Arial, sans-serif; text-transform: capitalize; opacity: .6; }
+  .tnItem { display: flex; gap: 10px; padding: 9px 2px; border-bottom: 1px solid #e7e0d0; color: inherit; text-decoration: none; }
+  .tnItem:last-child { border-bottom: 0; } .tnItem:hover b { text-decoration: underline; }
+  .tNoticias .tnItem b { color: #1c1917; } .tNoticias .tnItem small { color: #78716c; }
+  .tnNum { font: 700 20px/1 Georgia, serif; color: #b45309; min-width: 22px; } .tnItem b { font: 600 14.5px/1.35 Georgia, serif; display: block; } .tnItem small { font-size: 11.5px; opacity: .6; }
+  #tutorialModal { position: fixed; inset: 0; z-index: 10000; background: rgba(5,6,12,.78); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: tutEntra .3s ease; }
+  #tutorialModal.saliendo { opacity: 0; transition: opacity .25s; }
+  @keyframes tutEntra { from { opacity: 0; } }
+  .tutCaja { width: min(920px, 100%); background: var(--panel); border: 1px solid color-mix(in srgb, var(--acento) 45%, transparent); border-radius: 20px; padding: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 60px color-mix(in srgb, var(--acento) 25%, transparent); }
+  .tutCabeza { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .tutTitulo { font-family: var(--display); font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+  #tutVideo { width: 100%; border-radius: 12px; background: #000; display: block; aspect-ratio: 16 / 10; }
+  .tutPie { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  #tutEmpezar.brilla { animation: latido 1.2s ease-in-out infinite; }
+  @keyframes latido { 50% { transform: scale(1.06); box-shadow: 0 0 24px var(--acento); } }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -375,6 +421,7 @@
   <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 4 2 7M19 4l3 3"/></symbol>
   <symbol id="i-idioma" viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c1 4 4 7 7 8M10 5c-1 4-4 7-7 8M13 21l4-10 4 10M14.5 17.5h5"/></symbol>
   <symbol id="i-compartir" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+  <symbol id="i-auris" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></symbol>
   <symbol id="i-voz" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
   <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></symbol>
@@ -469,6 +516,7 @@
       <span id="chipModo" class="oculto">&lt;/&gt; CÓDIGO</span>
       <div class="derecha">
         <button class="icono" id="btnFondo" title="Cambiar fondo"><svg class="i"><use href="#i-imagen"/></svg></button>
+        <button class="icono" id="btnManosLibres" title="Manos libres: hablá con Iara sin tocar nada"><svg class="i"><use href="#i-auris"/></svg></button>
         <button class="icono" id="btnSilencio" title="Voz"><svg class="i"><use href="#i-voz"/></svg></button>
         <button class="icono" id="btnNuevoBarra" title="Nuevo chat"><svg class="i"><use href="#i-mas"/></svg></button>
       </div>
@@ -555,6 +603,10 @@
               </div>
             </div>
             <div class="tarjeta">
+              <div class="cabecera" style="margin:0 0 6px"><div class="titulo">En vivo</div><span class="mono meta"><span class="puntoVivo"></span>AHORA</span></div>
+              <div id="panelVivo"></div>
+            </div>
+            <div class="tarjeta">
               <div class="cabecera" style="margin:0 0 8px"><div class="titulo">¿Sabías que...?</div><button class="btn sec chico" id="otroDato">Otro</button></div>
               <div class="suave" id="datoDia" style="line-height:1.6"></div>
             </div>
@@ -607,6 +659,12 @@
         <div class="meta">Perfil · Apariencia · Voz</div>
         <h1 class="display">Ajustes</h1>
         <p class="suave" style="margin:0 0 22px">Personalizá a Iara a tu gusto.</p>
+
+        <div class="tarjeta">
+          <div class="cabecera" style="margin:0"><div class="titulo">Tutorial</div><span class="mono meta">VIDEO · 2 MIN</span></div>
+          <p class="tenue">Un video cortito con voz que muestra todo lo que hace Iara: tu nombre, la memoria, búsquedas, vuelos, archivos y más.</p>
+          <div class="botones"><button id="btnTutorial" class="btn chico">▶ Ver el tutorial</button></div>
+        </div>
 
         <div class="tarjeta">
           <div class="cabecera" style="margin:0"><div class="titulo">Instalar Iara</div><span class="mono meta" id="versionIara">WINDOWS · ANDROID</span></div>
@@ -757,7 +815,7 @@ const TTL_WIKI  = 30 * 24 * 60 * 60 * 1000;
 const MAX_CACHE = 500;
 
 let usuario = null;
-let perfil = { apodo: "", bytes: 0 };
+let perfil = { apodo: "", bytes: 0 }, esCuentaNueva = false;
 const $ = (id) => document.getElementById(id);
 // ---------- NÚCLEO DE IARA (lo que aprendió de todos, lo arma el robot de GitHub) ----------
 let NUCLEO = { favoritos: [], evitar: [], respuestas: {} };
@@ -786,6 +844,9 @@ function guardarPref(clave, valor) { try { localStorage.setItem("iara_" + clave,
 // IDIOMA DE LA APP (español / inglés) Y TRADUCTOR
 // =====================================================================
 const UI_EN = {
+  "Tutorial": "Tutorial", "VIDEO · 2 MIN": "VIDEO · 2 MIN", "▶ Ver el tutorial": "▶ Watch the tutorial",
+  "Un video cortito con voz que muestra todo lo que hace Iara: tu nombre, la memoria, búsquedas, vuelos, archivos y más.": "A short narrated video (in Spanish) showing everything Iara does.",
+  "En vivo": "Live", "AHORA": "NOW", "Manos libres: hablá con Iara sin tocar nada": "Hands-free: talk to Iara without touching anything",
   "Vuelos en vivo": "Live flights", "Radar · Rutas · Altura": "Radar · Routes · Altitude", "Mirá qué aviones están volando sobre tu ciudad, o seguí un vuelo: \"¿dónde está el AR1872?\".": "See which planes are flying over your city, or track a flight: \"where is AR1872?\".",
   "Modo windsurf": "Windsurf mode", "Viento · Ráfagas · Agua": "Wind · Gusts · Water", "El viento hora por hora, el mejor momento para salir y qué traje usar.": "Hour-by-hour wind, the best time to go out and which wetsuit to wear.",
   "Dólar y monedas": "Dollar & currencies", "Oficial · Blue · MEP": "Official · Blue · MEP", "Cotizaciones del día y conversiones: \"¿cuánto son 150 dólares en pesos?\".": "Today's rates and conversions: \"how much is 150 dollars in pesos?\".",
@@ -1447,7 +1508,7 @@ async function hablarPiper(texto) {
 }
 
 function hablar(texto, forzar = false) {
-  if (!forzar && !pref("voz", true)) return;
+  if (!forzar && !pref("voz", true) && !(typeof manosLibres !== "undefined" && manosLibres)) return;
   callarPiper();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   let limpio = texto.replace(/https?:\/\/\S+/g, "").replace(/```[\s\S]*?(```|$)/g, " ").replace(/Fuente:.*$/s, "").replace(/Número completo:.*$/s, "")
@@ -1519,7 +1580,7 @@ function contar(campo, n) { if (!usuario || !n) return; setDoc(docPerfil(), { [c
 async function cargarPerfil() {
   const snap = await getDoc(docPerfil());
   if (snap.exists()) perfil = { apodo: "", bytes: 0, ...snap.data() };
-  else { perfil = { apodo: "", bytes: 0 }; await setDoc(docPerfil(), perfil); }
+  else { perfil = { apodo: "", bytes: 0 }; await setDoc(docPerfil(), perfil); esCuentaNueva = true; }   // cuenta recién creada: le mostramos el tutorial
 }
 async function sumarBytes(n) {
   perfil.bytes = Math.max(0, (perfil.bytes || 0) + n);
@@ -2730,6 +2791,7 @@ const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|v
 // ---------- Iara bilingüe: en inglés, traduce tu mensaje, lo procesa y te responde en inglés ----------
 async function responder(original) {
   try { const a = await herramientaArchivos(original); if (a) return a; } catch (e) { console.log("archivos:", e.message); }
+  const v35 = await herramientasV35(original); if (v35) return v35;   // unidades, METAR, rutas, feriados, noticias
   const v34 = await herramientasV34(original); if (v34) return v34;   // recordatorios, traductor, vuelos, windsurf, dólar
   if (idiomaApp() !== "en") return responderEs(original, "es");
   const propia = await responderEnIngles(original);   // personalidad propia en inglés
@@ -3956,6 +4018,7 @@ function actualizarSaludo() {
     l1 = tx("¡Feliz Navidad y año nuevo{n}! 🎄", "Merry Christmas and Happy New Year{n}! 🎄"); l2 = tx("¿En qué te ayudo hoy?", "How can I help you today?");
   }
   ultimoSaludo = l1 + l2;
+  if (typeof panelEnVivo === "function") setTimeout(() => panelEnVivo(), 300);
   l1 = l1.replace("{m}", m).replace("{n}", perfil.apodo ? ", " + perfil.apodo : "");
   $("saludoInicio").innerHTML = "";
   $("saludoInicio").append(document.createTextNode(l1), document.createElement("br"));
@@ -3979,6 +4042,359 @@ async function climaInicio() {
   } catch (e) { $("climaDetalle").textContent = "Sin conexión"; }
 }
 $("otroDato").onclick = () => $("datoDia").textContent = azar(datosSegunIdioma());
+
+// =====================================================================
+// TUTORIAL: video con voz para las cuentas nuevas (y en Ajustes, para verlo cuando quieras)
+// =====================================================================
+function mostrarTutorial() {
+  if ($("tutorialModal")) return;
+  const bienvenida = $("btnComenzar");   // si todavía está la pantalla de bienvenida, esperamos a que toque "Comenzar"
+  if (bienvenida && bienvenida.offsetParent !== null) { bienvenida.addEventListener("click", () => setTimeout(mostrarTutorial, 700), { once: true }); return; }
+  const m = document.createElement("div"); m.id = "tutorialModal";
+  m.innerHTML = `<div class="tutCaja">
+      <div class="tutCabeza"><div><div class="tutTitulo">${tx("¡Bienvenido a Iara! 🎉", "Welcome to Iara! 🎉")}</div>
+        <div class="tenue">${tx("Mirá este video de 2 minutos y descubrí todo lo que puedo hacer.", "Watch this 2-minute video (in Spanish) to see everything I can do.")}</div></div>
+        <button class="icono" id="tutCerrar" title="${tx("Cerrar", "Close")}">✕</button></div>
+      <video id="tutVideo" src="tutorial.mp4#t=0.6" controls playsinline preload="metadata"></video>
+      <div class="tutPie"><button class="btn sec chico" id="tutSaltar">${tx("Saltar tutorial", "Skip tutorial")}</button><button class="btn chico" id="tutEmpezar">${tx("▶ Ver el video", "▶ Play video")}</button></div>
+    </div>`;
+  document.body.appendChild(m);
+  const v = $("tutVideo");
+  const cerrar = async () => {
+    v.pause(); m.classList.add("saliendo"); setTimeout(() => m.remove(), 250);
+    if (!perfil.tutorialVisto) { perfil.tutorialVisto = true; try { await setDoc(docPerfil(), { tutorialVisto: true }, { merge: true }); } catch (e) {} }
+  };
+  $("tutCerrar").onclick = cerrar; $("tutSaltar").onclick = cerrar;
+  $("tutEmpezar").onclick = () => { if (v.paused) { v.play(); } else cerrar(); };
+  v.onplay = () => { $("tutEmpezar").textContent = tx("¡Empezar a usar Iara!", "Start using Iara!"); if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+  v.onended = () => { $("tutEmpezar").textContent = tx("¡Empezar a usar Iara! 🚀", "Start using Iara! 🚀"); $("tutEmpezar").classList.add("brilla"); };
+  v.onerror = () => { m.querySelector(".tenue").textContent = tx("No pude cargar el video ahora (¿sin internet?). Lo podés ver después desde Ajustes → Tutorial.", "Couldn't load the video now. You can watch it later from Settings → Tutorial."); };
+  m.addEventListener("click", (e) => { if (e.target === m) cerrar(); });
+}
+$("btnTutorial").onclick = mostrarTutorial;
+
+
+// =====================================================================
+// v35: MANOS LIBRES, PANEL EN VIVO, METAR, CÓMO LLEGAR, FERIADOS, UNIDADES_MEDIDA Y NOTICIAS
+// =====================================================================
+
+// ---------- 📐 CONVERSOR DE UNIDADES_MEDIDA ----------
+const UNIDADES_MEDIDA = [
+  // [tipo, código, factor a la unidad base, nombres que reconoce, nombre para mostrar]
+  ["largo", "mm", 0.001, /^(mm|milimetros?)$/, "mm"], ["largo", "cm", 0.01, /^(cm|centimetros?)$/, "cm"], ["largo", "m", 1, /^(m|metros?|mts)$/, "m"],
+  ["largo", "km", 1000, /^(km|kms|kilometros?)$/, "km"], ["largo", "in", 0.0254, /^(pulgadas?|in|inches?|")$/, tx("pulgadas", "inches")], ["largo", "ft", 0.3048, /^(pies?|ft|feet|foot)$/, tx("pies", "feet")],
+  ["largo", "yd", 0.9144, /^(yardas?|yd|yards?)$/, tx("yardas", "yards")], ["largo", "mi", 1609.344, /^(millas?|mi|miles?)$/, tx("millas", "miles")], ["largo", "nmi", 1852, /^(millas nauticas|nm|nautical miles?)$/, tx("millas náuticas", "nautical miles")],
+  ["peso", "g", 1, /^(g|gr|gramos?|grams?)$/, "g"], ["peso", "kg", 1000, /^(kg|kgs|kilos?|kilogramos?)$/, "kg"], ["peso", "t", 1e6, /^(t|toneladas?|tons?)$/, tx("toneladas", "tonnes")],
+  ["peso", "lb", 453.59237, /^(lb|lbs|libras?|pounds?)$/, tx("libras", "pounds")], ["peso", "oz", 28.349523, /^(oz|onzas?|ounces?)$/, tx("onzas", "ounces")],
+  ["vel", "kmh", 1 / 3.6, /^(km\/h|kmh|kph|kilometros por hora)$/, "km/h"], ["vel", "ms", 1, /^(m\/s|metros por segundo)$/, "m/s"], ["vel", "mph", 0.44704, /^(mph|millas por hora)$/, "mph"],
+  ["vel", "kn", 0.514444, /^(nudos?|kn|kt|kts|knots?)$/, tx("nudos", "knots")], ["vel", "mach", 343, /^(mach)$/, "Mach"],
+  ["vol", "ml", 0.001, /^(ml|mililitros?|cc)$/, "ml"], ["vol", "l", 1, /^(l|lts?|litros?|liters?|litres?)$/, tx("litros", "liters")], ["vol", "gal", 3.785411784, /^(galon(es)?|gal|gallons?)$/, tx("galones", "gallons")],
+  ["vol", "m3", 1000, /^(m3|metros cubicos)$/, "m³"], ["vol", "taza", 0.24, /^(tazas?|cups?)$/, tx("tazas", "cups")],
+  ["area", "m2", 1, /^(m2|metros cuadrados)$/, "m²"], ["area", "km2", 1e6, /^(km2|kilometros cuadrados)$/, "km²"], ["area", "ha", 1e4, /^(ha|hectareas?)$/, tx("hectáreas", "hectares")],
+  ["area", "acre", 4046.8564, /^(acres?)$/, "acres"],
+  ["datos", "kb", 1e3, /^(kb|kilobytes?)$/, "KB"], ["datos", "mb", 1e6, /^(mb|megas?|megabytes?)$/, "MB"], ["datos", "gb", 1e9, /^(gb|gigas?|gigabytes?)$/, "GB"], ["datos", "tb", 1e12, /^(tb|teras?|terabytes?)$/, "TB"],
+  ["tiempo", "s", 1, /^(s|seg|segundos?|seconds?)$/, tx("segundos", "seconds")], ["tiempo", "min", 60, /^(min|minutos?|minutes?)$/, tx("minutos", "minutes")], ["tiempo", "h", 3600, /^(h|hs|horas?|hours?)$/, tx("horas", "hours")],
+  ["tiempo", "d", 86400, /^(dias?|days?)$/, tx("días", "days")], ["tiempo", "sem", 604800, /^(semanas?|weeks?)$/, tx("semanas", "weeks")], ["tiempo", "anio", 31557600, /^(anos?|years?)$/, tx("años", "years")],
+  ["temp", "c", null, /^(°?c|grados?( celsius| centigrados)?|celsius|centigrados)$/, "°C"], ["temp", "f", null, /^(°?f|fahrenheit|grados fahrenheit)$/, "°F"], ["temp", "k", null, /^(k|kelvin)$/, "K"],
+  ["altura", "fl", 30.48, /^(fl|nivel de vuelo|flight level)$/, "FL"]
+];
+function unidadMedida(t) { t = t.trim().replace(/\.$/, ""); return UNIDADES_MEDIDA.find(u => u[3].test(t)); }
+function herramientaUnidades(texto) {
+  const p = sinTildes(texto.toLowerCase()).replace(/[¿?¡!]/g, " ").replace(/\s+/g, " ").trim();
+  const m = p.match(/(-?\d[\d.,]*)\s*([a-z°\/"23 ]+?)\s+(?:a|en|to|in|into|=)\s+([a-z°\/"23 ]+?)\s*$/) || p.match(/(?:cuant[oa]s?|how many)\s+([a-z°\/"23 ]+?)\s+(?:son|hay en|tiene|is|are|in)\s+(-?\d[\d.,]*)\s*([a-z°\/"23 ]+?)\s*$/);
+  if (!m) return null;
+  let num, de, a;
+  if (/^(cuant|how)/.test(m[0])) { a = unidadMedida(m[1]); num = m[2]; de = unidadMedida(m[3]); } else { num = m[1]; de = unidadMedida(m[2].replace(/^(de |of )/, "")); a = unidadMedida(m[3]); }
+  if (!de || !a || de[0] !== a[0] && !(de[0] === "altura" || a[0] === "altura") || de === a) return null;
+  if ((de[0] === "altura") !== (a[0] === "altura") && !(["largo"].includes(de[0]) || ["largo"].includes(a[0]))) return null;
+  let v = aNumero(num); if (v === null) return null;
+  let r;
+  if (de[0] === "temp") {
+    const c = de[1] === "c" ? v : de[1] === "f" ? (v - 32) * 5 / 9 : v - 273.15;
+    r = a[1] === "c" ? c : a[1] === "f" ? c * 9 / 5 + 32 : c + 273.15;
+  } else r = v * de[2] / a[2];
+  const fmt = (n) => Math.abs(n) >= 1e12 || (Math.abs(n) < 0.001 && n !== 0) ? n.toExponential(3).replace("e+", " × 10^").replace("e-", " × 10^-")
+    : Number(n).toLocaleString(tx("es-AR", "en-US"), { maximumFractionDigits: Math.abs(n) < 10 ? 3 : Math.abs(n) < 1000 ? 2 : 0 });
+  return { texto: `📐 ${fmt(v)} ${de[4]} = ${fmt(r)} ${a[4]}`, origen: "📐 " + tx("Iara conversor (sin internet)", "Iara converter (offline)") };
+}
+
+// ---------- 🛩️ METAR (clima para pilotos) ----------
+const AEROPUERTOS_OACI = { ushuaia: "SAWH", "rio grande": "SAWE", "el calafate": "SAWC", calafate: "SAWC", "rio gallegos": "SAWG", "comodoro rivadavia": "SAVC", trelew: "SAVT",
+  "puerto madryn": "SAVY", bariloche: "SAZS", "san carlos de bariloche": "SAZS", neuquen: "SAZN", mendoza: "SAME", cordoba: "SACO", rosario: "SAAR", "mar del plata": "SAZM",
+  ezeiza: "SAEZ", aeroparque: "SABE", "buenos aires": "SABE", salta: "SASA", tucuman: "SANT", iguazu: "SARI", "puerto iguazu": "SARI", jujuy: "SASJ", "bahia blanca": "SAZB",
+  esquel: "SAVE", "santa rosa": "SAZR", corrientes: "SARC", posadas: "SARP", resistencia: "SARE", "san juan": "SANU", "santiago de chile": "SCEL", "punta arenas": "SCCI",
+  montevideo: "SUMU", "sao paulo": "SBGR", "rio de janeiro": "SBGL", madrid: "LEMD", miami: "KMIA", "nueva york": "KJFK", "new york": "KJFK", londres: "EGLL", paris: "LFPG" };
+const CIELO_METAR = { SKC: tx("despejado", "clear"), CLR: tx("despejado", "clear"), FEW: tx("pocas nubes", "few clouds"), SCT: tx("nubes dispersas", "scattered"), BKN: tx("muy nublado", "broken"), OVC: tx("cubierto", "overcast"), VV: tx("cielo oculto", "obscured"), CAVOK: "CAVOK" };
+const FENOMENOS_METAR = [[/TS/, tx("tormenta", "thunderstorm")], [/SN/, tx("nieve", "snow")], [/RA/, tx("lluvia", "rain")], [/DZ/, tx("llovizna", "drizzle")], [/FG/, tx("niebla", "fog")], [/BR/, tx("neblina", "mist")], [/HZ/, tx("bruma", "haze")], [/SH/, tx("chaparrones", "showers")], [/GR|GS/, tx("granizo", "hail")]];
+async function pedirMetar(cuerpo) {
+  const q = cuerpo.ids ? "ids=" + cuerpo.ids : `bbox=${cuerpo.lat0},${cuerpo.lon0},${cuerpo.lat1},${cuerpo.lon1}`;
+  try { const r = await conTiempo(fetch("https://aviationweather.gov/api/data/metar?format=json&" + q), 8000); if (r.ok) return await r.json(); } catch (e) {}
+  return (await intermediario("/datos", { fuente: "metar", ...cuerpo })).datos;
+}
+async function herramientaMetar(texto) {
+  const p = sinTildes(texto.toLowerCase());
+  if (!/\b(metar|clima para pilotos|clima aeronautico|tiempo aeronautico|condiciones de vuelo|aviation weather)\b/.test(p)) return null;
+  const origen = "🛩️ " + tx("Iara METAR · aviationweather.gov", "Iara METAR · aviationweather.gov");
+  let ids = (texto.match(/\b([A-Z]{4})\b/) || [])[1], datos = [];
+  if (!ids) for (const [n, c] of Object.entries(AEROPUERTOS_OACI)) if (new RegExp("\\b" + n + "\\b").test(p)) { ids = c; break; }
+  if (ids) datos = await pedirMetar({ ids });
+  else {
+    const l = await lugarDelMensaje(texto);
+    if (!l) return { texto: tx("¿De qué aeropuerto? Decime por ejemplo \"METAR de Ushuaia\" o el código OACI, como \"METAR SAWH\" 🛩️", "Which airport? For example \"METAR KJFK\" 🛩️"), origen };
+    datos = await pedirMetar({ lat0: l.latitude - 1.2, lon0: l.longitude - 1.6, lat1: l.latitude + 1.2, lon1: l.longitude + 1.6 });
+    datos = (datos || []).sort((x, y) => kmEntre(l.latitude, l.longitude, x.lat, x.lon) - kmEntre(l.latitude, l.longitude, y.lat, y.lon));
+  }
+  const m = datos && datos[0];
+  if (!m) return { texto: tx("No encontré un METAR reciente para ese aeropuerto 🤔 Puede que no informe en este momento.", "I couldn't find a recent METAR for that airport 🤔"), origen };
+  const nubes = (m.clouds || []).map(c => (CIELO_METAR[c.cover] || c.cover) + (c.base ? tx(" a ", " at ") + nf(Math.round(c.base * 0.3048 / 10) * 10) + " m (" + nf(c.base) + " ft)" : "")).join(", ") || (/CAVOK/.test(m.rawOb) ? tx("CAVOK: todo despejado", "CAVOK: all clear") : tx("sin nubes informadas", "no clouds reported"));
+  const vis = m.visib === "10+" || m.visib === "6+" || /CAVOK|9999/.test(m.rawOb || "") ? tx("10 km o más", "10 km or more") : m.visib != null ? nf(Math.round(Number(m.visib) * 1.609 * 10) / 10, 1) + " km" : "?";
+  const viento = m.wspd === 0 ? tx("calma", "calm") : (m.wdir === "VRB" ? tx("variable", "variable") : tx("del ", "from ") + rumbo(m.wdir) + " (" + m.wdir + "°)") + `, ${m.wspd} kn (${nf(Math.round(m.wspd * 1.852))} km/h)` + (m.wgst ? tx(`, ráfagas de ${m.wgst} kn`, `, gusts ${m.wgst} kn`) : "");
+  const fen = m.wxString ? FENOMENOS_METAR.filter(([re]) => re.test(m.wxString)).map(([, n]) => n).join(", ") : "";
+  const cat = m.fltCat || "";
+  const hora = m.obsTime ? new Date(m.obsTime * 1000).toLocaleTimeString(tx("es-AR", "en-US"), { hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+  const texto2 = `${m.icaoId} · ${m.name || ""}\n${m.rawOb}\n\n` + tx(`Viento: ${viento}. Visibilidad: ${vis}. Nubes: ${nubes}.`, `Wind: ${viento}. Visibility: ${vis}. Clouds: ${nubes}.`) +
+    (fen ? tx(` Fenómenos: ${fen}.`, ` Weather: ${fen}.`) : "") + tx(` Temperatura ${m.temp} °C, punto de rocío ${m.dewp} °C. Presión ${m.altim} hPa.`, ` Temperature ${m.temp} °C, dew point ${m.dewp} °C. Pressure ${m.altim} hPa.`) + (cat ? tx(` Categoría de vuelo: ${cat}.`, ` Flight category: ${cat}.`) : "");
+  return { texto: texto2, origen, tarjeta: { tipo: "metar", icao: m.icaoId, nombre: m.name || "", raw: m.rawOb, hora, cat,
+    filas: [[tx("Viento", "Wind"), viento], [tx("Visibilidad", "Visibility"), vis], [tx("Nubes", "Clouds"), nubes], ...(fen ? [[tx("Fenómenos", "Weather"), fen]] : []),
+      [tx("Temperatura", "Temperature"), `${m.temp} °C · ${tx("rocío", "dew")} ${m.dewp} °C`], [tx("Presión (QNH)", "Pressure (QNH)"), `${m.altim} hPa`]] } };
+}
+
+// ---------- 🚗 CÓMO LLEGAR ----------
+async function herramientaRuta(texto) {
+  const p = sinTildes(texto.toLowerCase()).replace(/[¿?¡!]/g, "").trim();
+  let m = p.match(/(?:como llego|como voy|cuanto (?:tardo|se tarda|tarda|hay|demoro)|cuantos? (?:km|kilometros) hay|distancia|ruta|how (?:long|far)|directions)(?: en (?:auto|coche|camioneta|car))?(?: (?:entre|de|desde|from))? (.+?) (?:a|hasta|hacia|y|to) (.+?)(?: en (?:auto|coche|camioneta|car))?$/);
+  if (!m) return null;
+  const origen = "🚗 " + tx("Iara rutas · OpenStreetMap", "Iara routes · OpenStreetMap");
+  const limpia = (t) => t.replace(/^(la ciudad de|el|la)\s+/, "").trim();
+  const [A, B] = await Promise.all([buscarLugar(limpia(m[1])).catch(() => null), buscarLugar(limpia(m[2])).catch(() => null)]);
+  if (!A || !B) return { texto: tx(`No encontré ${!A ? "\"" + m[1] + "\"" : "\"" + m[2] + "\""} en el mapa 🤔 ¿Lo escribiste bien?`, `I couldn't find ${!A ? m[1] : m[2]} on the map 🤔`), origen };
+  const r = await (await conTiempo(fetch(`https://router.project-osrm.org/route/v1/driving/${A.longitude},${A.latitude};${B.longitude},${B.latitude}?overview=false`), 12000)).json();
+  const nomA = A.name, nomB = B.name;
+  const gmaps = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(nomA + ", " + (A.country || ""))}&destination=${encodeURIComponent(nomB + ", " + (B.country || ""))}&travelmode=driving`;
+  if (r.code !== "Ok" || !r.routes || !r.routes.length) {
+    const linea = Math.round(kmEntre(A.latitude, A.longitude, B.latitude, B.longitude));
+    return { texto: tx(`No encontré un camino en auto entre ${nomA} y ${nomB} 🤔 (puede que haya que cruzar el mar). En línea recta son unos ${nf(linea)} km.`, `No driving route between ${nomA} and ${nomB} 🤔 Straight-line distance: about ${nf(linea)} km.`), origen, link: gmaps, linkTexto: "🗺️ " + tx("Ver en Google Maps", "Open in Google Maps") };
+  }
+  const km = r.routes[0].distance / 1000, min = Math.round(r.routes[0].duration / 60);
+  const tiempo = min < 60 ? min + " min" : Math.floor(min / 60) + " h" + (min % 60 ? " " + (min % 60) + " min" : "");
+  let consejo = "";
+  if (min > 8 * 60) consejo = tx(" Es un viaje largo: conviene hacer una parada cada 2 o 3 horas para descansar ☕.", " It's a long drive: stop every 2-3 hours to rest ☕.");
+  const enTDF = (l) => l.country_code === "AR" && l.latitude < -52.6 && l.longitude > -69.7;   // isla de Tierra del Fuego
+  if (enTDF(A) !== enTDF(B) && [A, B].every(l => ["AR", "CL"].includes(l.country_code)))
+    consejo += tx(" Ojo: saliendo o entrando a Tierra del Fuego en auto se cruza por Chile y se toma la balsa del Estrecho de Magallanes (llevá documentos).", " Note: driving to/from Tierra del Fuego crosses Chile and takes the Magellan Strait ferry.");
+  return { texto: tx(`🚗 De ${nomA} a ${nomB} en auto: ${nf(Math.round(km))} km, unas ${tiempo} de manejo (sin contar paradas ni tráfico).`, `🚗 From ${nomA} to ${nomB} by car: ${nf(Math.round(km))} km, about ${tiempo} of driving (without stops or traffic).`) + consejo,
+    origen, link: gmaps, linkTexto: "🗺️ " + tx("Ver el camino en Google Maps", "See the route on Google Maps"),
+    tarjeta: { tipo: "ruta", desde: nomA, hasta: nomB, km: Math.round(km), tiempo, consejo: consejo.trim() } };
+}
+
+// ---------- 📅 FERIADOS ----------
+const cacheFeriados = {};
+async function feriadosDe(anio) {
+  if (cacheFeriados[anio]) return cacheFeriados[anio];
+  const clave = "feriados:" + anio, g = buscarEnCache(clave);
+  if (g) return cacheFeriados[anio] = JSON.parse(g);
+  let d;
+  try { const r = await conTiempo(fetch("https://api.argentinadatos.com/v1/feriados/" + anio), 8000); if (!r.ok) throw new Error(r.status); d = await r.json(); }
+  catch (e) { d = (await intermediario("/datos", { fuente: "feriados", anio })).datos; }
+  if (!Array.isArray(d)) throw new Error(tx("no hay datos de feriados de ", "no holiday data for ") + anio);
+  ponerEnCache(clave, JSON.stringify(d), 7 * 24 * 3600 * 1000);
+  return cacheFeriados[anio] = d;
+}
+const fechaLinda = (iso) => new Date(iso + "T12:00").toLocaleDateString(tx("es-AR", "en-US"), { weekday: "long", day: "numeric", month: "long" });
+const isoDe = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function findesLargos(feriados) {
+  const libres = new Set(feriados.map(f => f.fecha)), grupos = [];
+  const anio = +feriados[0].fecha.slice(0, 4);
+  let actual = [];
+  for (let d = new Date(anio, 0, 1); d.getFullYear() === anio; d.setDate(d.getDate() + 1)) {
+    const iso = isoDe(d), libre = d.getDay() === 0 || d.getDay() === 6 || libres.has(iso);
+    if (libre) actual.push(iso); else { if (actual.length >= 3) grupos.push(actual); actual = []; }
+  }
+  if (actual.length >= 3) grupos.push(actual);
+  return grupos.map(g => ({ desde: g[0], hasta: g[g.length - 1], dias: g.length, motivo: feriados.filter(f => g.includes(f.fecha)).map(f => f.nombre).join(" y ") }));
+}
+async function herramientaFeriados(texto) {
+  const p = sinTildes(texto.toLowerCase());
+  if (!/\b(feriados?|fin(de)?s? de semana largos?|findes? largos?|finde largo|puentes?|dias no laborables?|holidays?)\b/.test(p)) return null;
+  const origen = "📅 " + tx("Iara feriados · ArgentinaDatos", "Iara holidays · ArgentinaDatos");
+  const hoy = new Date(), hoyIso = isoDe(hoy);
+  let anio = +(p.match(/\b(20\d\d)\b/) || [])[1] || hoy.getFullYear();
+  const tipo = (t) => ({ inamovible: tx("inamovible", "fixed"), trasladable: tx("trasladable", "movable"), puente: tx("día puente", "bridge day") }[t] || t);
+  if (/largo|puente/.test(p) && !/proximo|siguiente/.test(p) || /findes? largos? (de|del|en) /.test(p)) {
+    const g = findesLargos(await feriadosDe(anio)).filter(x => anio !== hoy.getFullYear() || x.hasta >= hoyIso);
+    if (!g.length) return { texto: tx(`No quedan fines de semana largos en ${anio}.`, `No long weekends left in ${anio}.`), origen };
+    return { texto: tx(`🏖️ Fines de semana largos ${anio === hoy.getFullYear() ? "que quedan en " : "de "}${anio}:\n`, `🏖️ Long weekends in ${anio}:\n`) +
+      g.map(x => `• ${fechaLinda(x.desde)} → ${fechaLinda(x.hasta)} (${x.dias} ${tx("días", "days")}) · ${x.motivo}`).join("\n"), origen };
+  }
+  let lista = await feriadosDe(anio);
+  const dm = p.match(new RegExp("\\b(\\d{1,2}) de (" + MESES_ES.join("|") + ")\\b"));
+  if (dm) {
+    const iso = `${anio}-${String(MESES_ES.indexOf(dm[2]) + 1).padStart(2, "0")}-${String(+dm[1]).padStart(2, "0")}`, f = lista.find(x => x.fecha === iso);
+    return { texto: f ? tx(`✅ Sí, el ${fechaLinda(iso)} es feriado: ${f.nombre} (${tipo(f.tipo)}).`, `✅ Yes, ${fechaLinda(iso)} is a holiday: ${f.nombre}.`) : tx(`❌ No, el ${fechaLinda(iso)} no es feriado nacional en ${anio}.`, `❌ No, ${fechaLinda(iso)} is not a national holiday in ${anio}.`), origen };
+  }
+  if (/proximo|siguiente|cuando es el|cuanto falta|next/.test(p)) {
+    let prox = lista.filter(f => f.fecha >= hoyIso);
+    if (!prox.length) { lista = await feriadosDe(anio + 1); prox = lista; }
+    const f = prox[0], dias = Math.round((new Date(f.fecha + "T12:00") - new Date(hoyIso + "T12:00")) / 86400000);
+    const largo = findesLargos(lista).find(x => x.desde <= f.fecha && x.hasta >= f.fecha);
+    return { texto: tx(`📅 El próximo feriado es el ${fechaLinda(f.fecha)}: ${f.nombre}`, `📅 The next holiday is ${fechaLinda(f.fecha)}: ${f.nombre}`) +
+      (dias === 0 ? tx(" ¡Es hoy! 🎉", " — it's today! 🎉") : dias === 1 ? tx(" (¡es mañana!)", " (tomorrow!)") : tx(` (faltan ${dias} días)`, ` (in ${dias} days)`)) + "." +
+      (largo ? tx(` Y es fin de semana largo: del ${fechaLinda(largo.desde)} al ${fechaLinda(largo.hasta)} 🏖️`, ` It's a long weekend: ${fechaLinda(largo.desde)} to ${fechaLinda(largo.hasta)} 🏖️`) : ""), origen };
+  }
+  const mes = MESES_ES.findIndex(m => new RegExp("\\b" + m + "\\b").test(p));
+  if (mes >= 0) lista = lista.filter(f => +f.fecha.slice(5, 7) === mes + 1);
+  if (!lista.length) return { texto: tx("No hay feriados nacionales en ese mes.", "No national holidays that month."), origen };
+  return { texto: tx(`📅 Feriados ${mes >= 0 ? "de " + MESES_ES[mes] + " " : ""}${anio}:\n`, `📅 Holidays ${anio}:\n`) + lista.map(f => `• ${fechaLinda(f.fecha)}: ${f.nombre}` + (f.tipo !== "inamovible" ? ` (${tipo(f.tipo)})` : "")).join("\n"), origen };
+}
+
+// ---------- 📰 NOTICIAS ----------
+async function herramientaNoticias(texto) {
+  const p = sinTildes(texto.toLowerCase()).replace(/[¿?¡!]/g, "").trim();
+  if (!/\b(noticias|titulares|que paso hoy|que esta pasando|novedades del dia|news|headlines)\b/.test(p)) return null;
+  if (/\b(noticias de iara|novedades de iara)\b/.test(p)) return null;
+  const temas = { mundo: /mundo|internacional|world/, tecnologia: /tecnologia|tech/, deportes: /deportes?|futbol|sports/, ciencia: /ciencia|science/, economia: /economia|negocios|business/, salud: /salud|health/, espectaculos: /espectaculos|farandula|entretenimiento|entertainment/ };
+  let tema = Object.keys(temas).find(k => temas[k].test(p)) || "";
+  const sobre = p.match(/\b(?:noticias|news)\s+(?:sobre|de|del|de la|acerca de|about|on)\s+(.+)$/);
+  if (!tema && sobre && !/^(hoy|ahora|argentina|el dia|today)$/.test(sobre[1])) tema = sobre[1].replace(/\s+(hoy|de hoy|today)$/, "");
+  const d = await intermediario("/noticias", { tema });
+  const origen = "📰 " + tx("Iara noticias · Google Noticias", "Iara news · Google News");
+  if (!d.noticias || !d.noticias.length) return { texto: tx("No encontré noticias sobre eso ahora 🤔", "I couldn't find news about that right now 🤔"), origen };
+  const hace = (f) => { const m = Math.round((Date.now() - new Date(f)) / 60000); return isNaN(m) ? "" : m < 60 ? tx(`hace ${m} min`, `${m} min ago`) : m < 1440 ? tx(`hace ${Math.round(m / 60)} h`, `${Math.round(m / 60)} h ago`) : tx(`hace ${Math.round(m / 1440)} días`, `${Math.round(m / 1440)} days ago`); };
+  const lista = d.noticias.slice(0, 8);
+  const nombreTema = { tecnologia: "tecnología", economia: "economía", espectaculos: "espectáculos" }[tema] || tema;
+  return { texto: tx(`📰 ${tema ? "Noticias de " + nombreTema : "Titulares de hoy"}:\n\n`, `📰 ${tema ? "News: " + tema : "Today's headlines"}:\n\n`) + lista.map((n, i) => `${i + 1}. ${n.titulo}\n   ${n.fuente}${n.fecha ? " · " + hace(n.fecha) : ""}\n   ${n.link}`).join("\n\n"), origen,
+    tarjeta: { tipo: "noticias", titulo: tema ? tx("Noticias · ", "News · ") + nombreTema : tx("Titulares de hoy", "Today's headlines"), items: lista.map(n => ({ titulo: n.titulo, fuente: n.fuente, link: n.link, hace: n.fecha ? hace(n.fecha) : "" })) } };
+}
+
+// ---------- 🎧 MANOS LIBRES ----------
+let manosLibres = false, escuchaML = null, silenciosML = 0;
+function esperarFinHabla() {
+  return new Promise(ok => {
+    let quietos = 0;
+    const t = setInterval(() => {
+      const hablando = ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) || (audioPiper && !audioPiper.paused && !audioPiper.ended);
+      quietos = hablando ? 0 : quietos + 1;
+      if (quietos >= 3 || !manosLibres) { clearInterval(t); ok(); }
+    }, 250);
+  });
+}
+function barraML(estado) {
+  let b = $("barraManosLibres");
+  if (!manosLibres) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement("div"); b.id = "barraManosLibres";
+    b.innerHTML = `<span class="mlOnda"><i></i><i></i><i></i><i></i></span><span id="mlEstado"></span><button class="btn sec chico" id="mlSalir">${tx("Terminar", "Stop")}</button>`;
+    document.body.appendChild(b); $("mlSalir").onclick = () => apagarManosLibres(true);
+  }
+  b.dataset.estado = estado;
+  $("mlEstado").textContent = { escucha: tx("🎧 Te escucho… hablá tranquilo", "🎧 Listening… go ahead"), piensa: tx("🤔 Pensando…", "🤔 Thinking…"), habla: tx("🗣️ Iara está hablando…", "🗣️ Iara is speaking…") }[estado] || "";
+}
+async function cicloManosLibres() {
+  while (manosLibres) {
+    if (ocupada) { await new Promise(r => setTimeout(r, 400)); continue; }
+    barraML("escucha");
+    const dicho = await new Promise(ok => {
+      const r = new Reconocer(); escuchaML = r; r.lang = idiomaApp() === "en" ? "en-US" : "es-AR"; r.interimResults = true;
+      let final = "";
+      r.onresult = (e) => { final = Array.from(e.results).map(x => x[0].transcript).join(""); $("mlEstado").textContent = "🎧 " + final; };
+      r.onend = () => { escuchaML = null; ok(final.trim()); };
+      r.onerror = (e) => { if (e.error === "not-allowed") { aviso(tx("Necesito permiso para usar el micrófono", "I need microphone permission")); apagarManosLibres(); } };
+      try { r.start(); } catch (e) { ok(""); }
+    });
+    if (!manosLibres) break;
+    if (!dicho) { if (++silenciosML >= 4) { apagarManosLibres(); aviso(tx("Apagué el modo manos libres porque no escuché nada 🎧", "Hands-free turned off: I didn't hear anything 🎧")); } continue; }
+    silenciosML = 0;
+    if (/^(chau|chao|adios|terminar|termina|basta|listo gracias|apagate|salir|bye|goodbye|stop)\b/i.test(sinTildes(dicho.toLowerCase()))) {
+      hablar(tx("¡Chau! Cuando quieras volvemos a charlar.", "Bye! Talk to you soon."), true); apagarManosLibres(); break;
+    }
+    barraML("piensa");
+    await enviar(dicho);
+    barraML("habla");
+    await new Promise(r => setTimeout(r, 500));
+    await esperarFinHabla();
+  }
+}
+function prenderManosLibres() {
+  if (!Reconocer) return aviso(tx("Tu navegador no permite hablar con Iara. Probá con Chrome o Edge.", "Your browser doesn't support voice. Try Chrome or Edge."));
+  manosLibres = true; silenciosML = 0; document.body.classList.add("conManosLibres");
+  $("btnManosLibres").classList.add("activo");
+  if (!chatActual || $("vistaChat").classList.contains("oculto")) { /* se abre el chat solo al primer mensaje */ }
+  hablar(tx("Modo manos libres activado. ¿En qué te ayudo?", "Hands-free mode on. How can I help?"), true);
+  esperarFinHabla().then(cicloManosLibres);
+  barraML("habla");
+}
+function apagarManosLibres(conAviso) {
+  manosLibres = false; document.body.classList.remove("conManosLibres");
+  if (escuchaML) try { escuchaML.abort(); } catch (e) {}
+  const b = $("btnManosLibres"); if (b) b.classList.remove("activo");
+  barraML();
+  if (conAviso) aviso(tx("Modo manos libres apagado", "Hands-free off"));
+}
+$("btnManosLibres").onclick = () => manosLibres ? apagarManosLibres(true) : prenderManosLibres();
+
+// ---------- 🏠 PANEL EN VIVO (inicio) ----------
+let ultimoPanel = 0;
+async function panelEnVivo(forzar) {
+  const caja = $("panelVivo"); if (!caja) return;
+  if (!forzar && Date.now() - ultimoPanel < 60000) return;
+  ultimoPanel = Date.now();
+  const ciudad = pref("ciudad", "");
+  const fila = (id, ic, et) => `<div class="pvFila" id="${id}"><span class="pvIc">${ic}</span><div><small>${et}</small><b>…</b></div></div>`;
+  caja.innerHTML = fila("pvDolar", "💵", tx("Dólar blue / oficial", "Dollar blue / official")) + fila("pvViento", "🏄", tx("Viento ahora", "Wind now") + (ciudad ? " · " + ciudad : "")) +
+    fila("pvRec", "⏰", tx("Próximo recordatorio", "Next reminder")) + fila("pvAviones", "✈️", tx("Aviones cerca", "Planes nearby"));
+  const poner = (id, v, accion) => { const el = $(id); if (!el) return; el.querySelector("b").textContent = v; if (accion) { el.classList.add("tocable"); el.onclick = () => enviar(accion); } };
+  // recordatorio (local, al instante)
+  const prox = leerRecordatorios().sort((a, b) => a.cuando - b.cuando)[0];
+  poner("pvRec", prox ? cuandoTexto(new Date(prox.cuando)) + " · " + prox.texto : tx("Ninguno", "None"), tx("mis recordatorios", "my reminders"));
+  datosDolar().then(d => { const b = d.find(x => x.casa === "blue"), o = d.find(x => x.casa === "oficial"); poner("pvDolar", `$ ${nf(b.venta)} / $ ${nf(o.venta)}`, tx("dólar hoy", "dollar today")); }).catch(() => poner("pvDolar", tx("sin datos", "no data")));
+  if (!ciudad) { poner("pvViento", tx("Elegí tu ciudad en Ajustes", "Pick your city in Settings")); poner("pvAviones", "—"); return; }
+  buscarLugar(ciudad).then(async l => {
+    if (!l) throw new Error("ciudad");
+    const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn`)).json();
+    const c = w.current, n = nivelViento(c.wind_speed_10m);
+    poner("pvViento", `${Math.round(c.wind_speed_10m)} kn (${tx("ráf.", "gusts")} ${Math.round(c.wind_gusts_10m)})${c.wind_direction_10m != null ? " " + rumboCorto(c.wind_direction_10m) : ""} · ${n.txt.split(/[:!]/)[0]}`, tx("viento para windsurf hoy en ", "windsurf forecast today in ") + ciudad);
+    try {
+      const d = await intermediario("/vuelos", { lat: l.latitude, lon: l.longitude, dist: 60 });
+      const vol = d.aviones.filter(a => a.altitud !== "ground").length;
+      poner("pvAviones", d.aviones.length ? tx(`${vol} volando · ${d.aviones.length - vol} en tierra`, `${vol} flying · ${d.aviones.length - vol} on ground`) : tx("Ninguno ahora", "None right now"), tx("vuelos en ", "flights in ") + ciudad);
+    } catch (e) { poner("pvAviones", tx("sin datos", "no data")); }
+  }).catch(() => { poner("pvViento", tx("sin datos", "no data")); poner("pvAviones", tx("sin datos", "no data")); });
+}
+setInterval(() => { if (!$("vistaInicio").classList.contains("oculto") && document.visibilityState === "visible") panelEnVivo(true); }, 10 * 60000);
+
+async function herramientasV35(texto) {
+  for (const h of [herramientaUnidades, herramientaMetar, herramientaRuta, herramientaFeriados, herramientaNoticias]) {
+    try { const r = await h(texto); if (r) { if (r.tarjeta) r.tarjeta.textoBase = r.texto; return r; } }
+    catch (e) { console.log(h.name + ":", e.message); return { texto: tx("Uy, no pude conseguir esos datos ahora (", "Oops, I couldn't get that data now (") + e.message + ") 😕 Probá de nuevo en un rato.", origen: "⚠️ Iara" }; }
+  }
+  return null;
+}
+
+// ---------- Tarjetas nuevas: METAR, ruta y noticias ----------
+function tarjetaMetar(t) {
+  const d = document.createElement("div"); d.className = "tjMsg tMetar";
+  const colores = { VFR: "#22c55e", MVFR: "#3b82f6", IFR: "#ef4444", LIFR: "#d946ef" };
+  d.innerHTML = `<div class="tmCabeza"><div><b>🛩️ ${esc(t.icao)}</b><small>${esc(t.nombre)}</small></div>` +
+    (t.cat ? `<span class="tmCat" style="background:${colores[t.cat] || "#64748b"}">${esc(t.cat)}</span>` : "") + `</div>
+    <div class="tmRaw">${esc(t.raw)}</div>
+    <table>${t.filas.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+    <div class="tmPie">${tx("Observado a las ", "Observed at ")}${esc(t.hora)} · ${tx("solo informativo, no reemplaza la información oficial de vuelo", "informational only, not for flight planning")}</div>`;
+  return d;
+}
+function tarjetaRuta(t) {
+  const d = document.createElement("div"); d.className = "tjMsg tRuta";
+  d.innerHTML = `<div class="trLinea"><div class="trPunto"><small>${tx("DESDE", "FROM")}</small><b>${esc(t.desde)}</b></div><div class="trCamino">🚗</div><div class="trPunto der"><small>${tx("HASTA", "TO")}</small><b>${esc(t.hasta)}</b></div></div>
+    <div class="trDatos"><div><small>${tx("Distancia", "Distance")}</small><b>${nf(t.km)} km</b></div><div><small>${tx("Manejando", "Driving")}</small><b>${esc(t.tiempo)}</b></div></div>` +
+    (t.consejo ? `<div class="trNota">${esc(t.consejo)}</div>` : "");
+  return d;
+}
+function tarjetaNoticias(t) {
+  const d = document.createElement("div"); d.className = "tjMsg tNoticias";
+  d.innerHTML = `<div class="tnCabeza">📰 ${esc(t.titulo)}<small>${new Date().toLocaleDateString(tx("es-AR", "en-US"), { weekday: "long", day: "numeric", month: "long" })}</small></div>` +
+    t.items.map((n, i) => `<a class="tnItem" href="${esc(n.link)}" target="_blank" rel="noopener"><span class="tnNum">${i + 1}</span><div><b>${esc(n.titulo)}</b><small>${esc(n.fuente)}${n.hace ? " · " + esc(n.hace) : ""}</small></div></a>`).join("");
+  return d;
+}
+
 
 // =====================================================================
 // v34.1: TARJETAS DENTRO DE LOS MENSAJES (clima, dólar y monedas, tablero de vuelos)
@@ -4060,6 +4476,9 @@ function dibujarTarjeta(t) {
     if (t.tipo === "dolar") return tarjetaDolar(t);
     if (t.tipo === "conversion") return tarjetaConversion(t);
     if (t.tipo === "vuelos") return tarjetaVuelos(t);
+    if (t.tipo === "metar") return tarjetaMetar(t);
+    if (t.tipo === "ruta") return tarjetaRuta(t);
+    if (t.tipo === "noticias") return tarjetaNoticias(t);
   } catch (e) { console.log("tarjeta:", e.message); }
   return null;
 }
@@ -4955,7 +5374,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 34.2;
+const VERSION_IARA = 35;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -5299,6 +5718,7 @@ onAuthStateChanged(auth, async (user) => {
     }
     catch (e) { aviso("Error con la base de datos: " + e.message); }
     actualizarUsuario(); cargarVoces(); actualizarSaludo(); climaInicio(); $("datoDia").textContent = azar(datosSegunIdioma());
+    if (esCuentaNueva && !perfil.tutorialVisto) { esCuentaNueva = false; setTimeout(mostrarTutorial, 700); }
     nuevoChat();
     try { await cargarChats(); } catch (e) { aviso("No pude cargar tus chats: " + e.message); }
     try { esStaff = !!(await user.getIdTokenResult()).claims.staff; } catch (e) { esStaff = false; }
