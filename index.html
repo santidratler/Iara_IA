@@ -143,6 +143,9 @@
   .tutPie { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
   #tutEmpezar.brilla { animation: latido 1.2s ease-in-out infinite; }
   @keyframes latido { 50% { transform: scale(1.06); box-shadow: 0 0 24px var(--acento); } }
+  #reqClave { font-size: 12.5px; line-height: 1.6; margin: -2px 2px 4px; }
+  #reqClave .reqTitulo { color: var(--tenue, #8a8fa3); margin-bottom: 2px; }
+  #reqClave .req.si { color: #4ade80; } #reqClave .req.no { color: #f87171; }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -471,7 +474,8 @@
       <div class="titulo" style="font-size:22px">Entrar a Iara</div>
       <div class="tenue" style="margin-bottom:6px">Usá tu email o creá una cuenta nueva.</div>
       <input id="email" class="campo" type="email" placeholder="Email" autocomplete="email">
-      <input id="clave" class="campo" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="current-password">
+      <input id="clave" class="campo" type="password" placeholder="Contraseña" autocomplete="current-password">
+      <div id="reqClave" class="oculto"></div>
       <button id="btnEntrar" class="btn" style="margin-top:4px">Entrar</button>
       <button id="btnCrear" class="btn sec">Crear cuenta</button>
       <div id="errorLogin"></div>
@@ -887,7 +891,7 @@ const UI_EN = {
   "Suma · Resta · Por · Dividido": "Add · Subtract · Times · Divided", "Chistes · Ánimo · Personalidad": "Jokes · Mood · Personality",
   "4 pasos para aprovechar a Iara": "4 steps to get the most out of Iara", "Personalizá a Iara a tu gusto.": "Make Iara your own.",
   "¿Cómo querés que te llame Iara?": "What should Iara call you?", "Temperatura · Viento · Sensación": "Temperature · Wind · Feels like",
-  "Contraseña (mínimo 6 caracteres)": "Password (at least 6 characters)", "Tu ciudad, para el clima de Inicio": "Your city, for the Home weather",
+  "Contraseña": "Password", "Tu ciudad, para el clima de Inicio": "Your city, for the Home weather",
   "Borde brillante animado en el chat": "Animated glowing border in chat", "Equilibrado · ~1,6 GB · recomendado": "Balanced · ~1.6 GB · recommended",
   "Recuerdos · Almacenamiento · Privado": "Memories · Storage · Private", "Usá tu email o creá una cuenta nueva.": "Use your email or create a new account.",
   "Respuestas simplificadas (más humanas)": "Simplified answers (more human)", "Página con un botón que cambie de color": "A page with a button that changes color",
@@ -5374,7 +5378,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 35;
+const VERSION_IARA = 35.01;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -5704,7 +5708,36 @@ $("btnEntrar").onclick = async () => {
   }
   try { await signInWithEmailAndPassword(auth, e, c); } catch (err) { errorLogin(err); }
 };
-$("btnCrear").onclick = async () => { const [e, c] = datosLogin(); try { await createUserWithEmailAndPassword(auth, e, c); } catch (err) { errorLogin(err); } };
+// Contraseña segura para cuentas nuevas: 7 o más caracteres, un número, una MAYÚSCULA y (si tiene 9 o menos) una minúscula
+function requisitosClave(c) {
+  const largo = [...c].length;
+  return [
+    [largo >= 7, tx("Al menos 7 caracteres", "At least 7 characters")],
+    [/\d/.test(c), tx("Un número", "A number")],
+    [/\p{Lu}/u.test(c), tx("Una letra MAYÚSCULA", "An UPPERCASE letter")],
+    ...(largo <= 9 ? [[/\p{Ll}/u.test(c), tx("Una letra minúscula (si tiene 9 caracteres o menos)", "A lowercase letter (if 9 characters or fewer)")]] : [])
+  ];
+}
+function mostrarRequisitos() {
+  const c = $("clave").value, caja = $("reqClave");
+  if (!c) { caja.classList.add("oculto"); return; }
+  caja.classList.remove("oculto");
+  const req = requisitosClave(c), ok = req.every(r => r[0]);
+  caja.innerHTML = `<div class="reqTitulo">${ok ? tx("✅ Contraseña segura", "✅ Strong password") : tx("Para crear una cuenta, la contraseña necesita:", "To create an account, the password needs:")}</div>` +
+    (ok ? "" : req.map(([cumple, t]) => `<div class="req ${cumple ? "si" : "no"}">${cumple ? "✓" : "○"} ${t}</div>`).join(""));
+}
+$("clave").addEventListener("input", mostrarRequisitos);
+$("btnCrear").onclick = async () => {
+  const [e, c] = datosLogin();
+  const faltan = requisitosClave(c).filter(r => !r[0]);
+  if (faltan.length) {
+    sonido.error(); mostrarRequisitos();
+    $("errorLogin").textContent = tx("La contraseña no es segura todavía. Le falta: ", "The password isn't strong enough yet. Missing: ") + faltan.map(f => f[1].replace(/ \(.*\)$/, "").toLowerCase()).join(", ") + ".";
+    $("clave").focus(); return;
+  }
+  $("errorLogin").textContent = "";
+  try { await createUserWithEmailAndPassword(auth, e, c); } catch (err) { errorLogin(err); }
+};
 $("clave").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnEntrar").click(); });
 
 onAuthStateChanged(auth, async (user) => {
