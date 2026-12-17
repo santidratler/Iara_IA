@@ -8,11 +8,11 @@
       "negativos": 1
     },
     "Iara": {
-      "positivos": 4,
+      "positivos": 5,
       "negativos": 0
     },
     "Saludo y conector": {
-      "positivos": 2,
+      "positivos": 4,
       "negativos": 2
     },
     "Iara cotizaciones  DolarApi": {
@@ -24,7 +24,7 @@
       "negativos": 0
     },
     "OpenMeteo": {
-      "positivos": 1,
+      "positivos": 2,
       "negativos": 0
     },
     "Internet Tavily": {
