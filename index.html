@@ -146,6 +146,47 @@
   #reqClave { font-size: 12.5px; line-height: 1.6; margin: -2px 2px 4px; }
   #reqClave .reqTitulo { color: var(--tenue, #8a8fa3); margin-bottom: 2px; }
   #reqClave .req.si { color: #4ade80; } #reqClave .req.no { color: #f87171; }
+  /* ---------- Escala de letra ---------- */
+  :root { --escala: 1; }
+  html, body { font-size: calc(15px * var(--escala)); }
+  .msg { font-size: calc(15.5px * var(--escala)) !important; }
+  .compositor input, .campo { font-size: calc(15px * var(--escala)); }
+  .tenue { font-size: calc(12.5px * var(--escala)); }
+  .modo p, .tarjeta p, .navLat .item { font-size: calc(13.5px * var(--escala)); }
+  #saludoInicio { font-size: calc(clamp(30px, 4.6vw, 52px) * var(--escala)); }
+  .tjMsg { zoom: var(--escala); }
+  .escalaLetra { display: flex; justify-content: space-between; color: var(--suave); padding: 0 2px; }
+  /* ---------- Tema claro ---------- */
+  .temaClaro { --bg: #f4f5f9; --panel: #ffffff; --panel2: #eef0f6; --hover: #e6e9f1; --borde: #dbe0ea; --texto: #161922; --suave: #525a6e; --tenue: #7b8398; }
+  .temaClaro #velo { background: rgba(244, 245, 249, var(--oscuro)); }
+  .temaClaro .meta { filter: brightness(.8) saturate(1.3); }
+  .temaClaro .msg.ia a { filter: brightness(.8); }
+  .temaClaro ::-webkit-scrollbar-thumb { background: #c9cfdb; }
+  .temaClaro .chip, .temaClaro .modo, .temaClaro .tarjeta { box-shadow: 0 1px 3px rgba(20,30,60,.06); }
+  .temaClaro .degrade { filter: brightness(.85) saturate(1.2); }
+  .temaClaro #barraManosLibres, .temaClaro .tutCaja { box-shadow: 0 10px 40px rgba(20,30,60,.18); }
+  /* ---------- Resumen del día ---------- */
+  #resumenDia { margin: 4px 0 22px; }
+  .tResumen { background: linear-gradient(135deg, color-mix(in srgb, var(--acento) 22%, var(--panel)), var(--panel) 60%); border: 1px solid color-mix(in srgb, var(--acento) 35%, transparent);
+    padding: 16px 18px; max-width: none; box-shadow: 0 10px 30px rgba(0,0,0,.18); color: var(--texto); }
+  .tResumen.cargando { color: var(--suave); font-size: 14px; animation: parpadeo 1.6s infinite; }
+  .trCab { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
+  .trSaludo { font-family: var(--display); font-size: 22px; font-weight: 700; } .trFecha { color: var(--suave); font-size: 13px; }
+  .trBotones { display: flex; gap: 4px; }
+  .tResumen .trFila { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--borde) 80%, transparent); align-items: flex-start; }
+  .trIc { font-size: 20px; width: 26px; text-align: center; } .tResumen small { color: var(--suave); font-size: 11.5px; display: block; }
+  .tResumen a { color: var(--texto); text-decoration: none; } .tResumen a:hover { text-decoration: underline; }
+  /* ---------- Búsqueda combinada ---------- */
+  .tInvest { background: var(--panel); border: 1px solid var(--borde); padding: 16px 18px; color: var(--texto); box-shadow: 0 10px 30px rgba(0,0,0,.18); max-width: 640px; }
+  .tiCab { font-size: 13px; color: var(--suave); margin-bottom: 8px; } .tiCab b { color: var(--acento); }
+  .tInvest p { margin: 0 0 10px; line-height: 1.65; font-size: 15px; }
+  .tInvest .cita { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; margin-left: 2px; border-radius: 6px; font-size: 10.5px; font-weight: 700;
+    vertical-align: 2px; background: color-mix(in srgb, var(--acento) 20%, transparent); color: var(--acento); text-decoration: none; }
+  .tiFuentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-top: 12px; }
+  .tiFuentes a { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--borde); color: var(--texto); text-decoration: none; min-width: 0; }
+  .tiFuentes a:hover { border-color: var(--acento); }
+  .tiFuentes span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--acento); color: #0b0d12; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+  .tiFuentes div { min-width: 0; } .tiFuentes b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tiFuentes small { color: var(--suave); font-size: 11px; }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -554,6 +595,8 @@
           </div>
         </section>
 
+        <div id="resumenDia" class="oculto"></div>
+
         <div class="rejillaInicio">
           <section>
             <div class="cabecera"><div class="titulo">Modos de Iara</div><div class="tenue">Tocá un modo para empezar</div></div>
@@ -678,6 +721,27 @@
         </div>
 
         <div class="tarjeta">
+          <div class="cabecera" style="margin:0"><div class="titulo">Apariencia</div><span class="mono meta">TEMA · LETRA</span></div>
+          <div class="tenue" style="margin-top:12px">Tema</div>
+          <select id="optTema" class="campo" style="margin-top:6px">
+            <option value="oscuro">🌙 Oscuro</option>
+            <option value="claro">☀️ Claro</option>
+            <option value="auto">🌗 Automático (claro de día, oscuro de noche)</option>
+            <option value="sistema">💻 Igual que mi dispositivo</option>
+          </select>
+          <div class="tenue" style="margin-top:14px">Tamaño de letra: <b id="muestraLetra">Normal</b></div>
+          <input type="range" id="optLetra" min="0" max="3" step="1">
+          <div class="escalaLetra"><span style="font-size:12px">A</span><span style="font-size:20px">A</span></div>
+        </div>
+
+        <div class="tarjeta">
+          <div class="cabecera" style="margin:0"><div class="titulo">Resumen del día</div><span class="mono meta">CADA MAÑANA</span></div>
+          <div class="fila"><span>Mostrar el resumen al abrir Iara</span><label class="switch"><input type="checkbox" id="optResumen"><span></span></label></div>
+          <p class="tenue" style="line-height:1.55">La primera vez que abrís Iara cada día: clima, viento, dólar, feriados, tus recordatorios y el titular del día. También podés pedirlo en el chat: "resumen del día".</p>
+          <div class="botones"><button id="btnVerResumen" class="btn sec chico">☀️ Ver el resumen ahora</button></div>
+        </div>
+
+        <div class="tarjeta">
           <div class="cabecera" style="margin:0"><div class="titulo">Idioma</div><span class="mono meta">ES · EN</span></div>
           <select id="optIdioma" class="campo" style="margin-top:12px">
             <option value="es">Español</option>
@@ -714,6 +778,8 @@
           <p class="tenue" style="line-height:1.55">Prendido: Iara busca primero en internet (más completo y actual). Apagado: usa internet solo cuando sus otras fuentes no encuentran nada. Los datos exactos (capitales, edades) y los significados siempre salen de Wikidata y Wikcionario.</p>
           <div class="fila"><span>Respuestas simplificadas (más humanas)</span><label class="switch"><input type="checkbox" id="optSimplificar"><span></span></label></div>
           <p class="tenue" style="line-height:1.55">Cambia frases formales por otras de todos los días, saca el relleno y acorta. Nunca toca números, nombres ni datos.</p>
+          <div class="fila"><span>Búsqueda combinada siempre</span><label class="switch"><input type="checkbox" id="optCombinar"><span></span></label></div>
+          <p class="tenue" style="line-height:1.55">Prendido: en cada pregunta Iara junta Wikipedia y varias páginas de internet en una sola respuesta, con las fuentes numeradas. Apagado: lo hace solo cuando se lo pedís ("investigá…", "contame más") o con el botón 🔎 de cada respuesta.</p>
           <div class="mono tenue" id="usoInternet"></div>
         </div>
 
@@ -848,6 +914,11 @@ function guardarPref(clave, valor) { try { localStorage.setItem("iara_" + clave,
 // IDIOMA DE LA APP (español / inglés) Y TRADUCTOR
 // =====================================================================
 const UI_EN = {
+  "Apariencia": "Appearance", "TEMA · LETRA": "THEME · TEXT", "Tema": "Theme", "🌙 Oscuro": "🌙 Dark", "☀️ Claro": "☀️ Light", "🌗 Automático (claro de día, oscuro de noche)": "🌗 Automatic (light by day, dark at night)",
+  "💻 Igual que mi dispositivo": "💻 Same as my device", "Tamaño de letra: ": "Text size: ", "Resumen del día": "Daily briefing", "CADA MAÑANA": "EVERY MORNING",
+  "Mostrar el resumen al abrir Iara": "Show the briefing when opening Iara", "☀️ Ver el resumen ahora": "☀️ Show briefing now", "Búsqueda combinada siempre": "Always combine sources",
+  "La primera vez que abrís Iara cada día: clima, viento, dólar, feriados, tus recordatorios y el titular del día. También podés pedirlo en el chat: \"resumen del día\".": "The first time you open Iara each day: weather, wind, dollar, holidays, your reminders and the top headline.",
+  "Prendido: en cada pregunta Iara junta Wikipedia y varias páginas de internet en una sola respuesta, con las fuentes numeradas. Apagado: lo hace solo cuando se lo pedís (\"investigá…\", \"contame más\") o con el botón 🔎 de cada respuesta.": "On: every question combines Wikipedia and several web pages into one answer with numbered sources. Off: only when you ask (\"research…\", \"tell me more\") or with the 🔎 button.",
   "Tutorial": "Tutorial", "VIDEO · 2 MIN": "VIDEO · 2 MIN", "▶ Ver el tutorial": "▶ Watch the tutorial",
   "Un video cortito con voz que muestra todo lo que hace Iara: tu nombre, la memoria, búsquedas, vuelos, archivos y más.": "A short narrated video (in Spanish) showing everything Iara does.",
   "En vivo": "Live", "AHORA": "NOW", "Manos libres: hablá con Iara sin tocar nada": "Hands-free: talk to Iara without touching anything",
@@ -2795,6 +2866,7 @@ const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|v
 // ---------- Iara bilingüe: en inglés, traduce tu mensaje, lo procesa y te responde en inglés ----------
 async function responder(original) {
   try { const a = await herramientaArchivos(original); if (a) return a; } catch (e) { console.log("archivos:", e.message); }
+  const v36 = await herramientasV36(original); if (v36) return v36;   // resumen del día, búsqueda combinada
   const v35 = await herramientasV35(original); if (v35) return v35;   // unidades, METAR, rutas, feriados, noticias
   const v34 = await herramientasV34(original); if (v34) return v34;   // recordatorios, traductor, vuelos, windsurf, dólar
   if (idiomaApp() !== "en") return responderEs(original, "es");
@@ -3411,6 +3483,10 @@ async function responderUno(original) {
     return { texto: azar(["Mmm, esa pregunta sobre mí todavía no sé cómo responderla 🤔 Pero ya la anoté para aprenderla.",
                           "¡Buena pregunta! Todavía no lo sé, pero la guardé para que Santi me la enseñe 🧠"]), origen: "💬 Iara" };
   }
+  ultimoTemaBuscado = original.replace(/[¿?¡!]/g, "").trim();
+  if (pref("combinar", false) && !/\b(foto|fotos|imagen|imagenes|video|videos|youtube)\b/.test(sinTildes(p))) {
+    try { const cmb = await busquedaCombinada(original); if (cmb) return cmb; } catch (e) { console.log("combinada:", e.message); }
+  }
   return await wikipedia(p);
 }
 
@@ -3879,7 +3955,13 @@ function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo, imagen, 
     const no = document.createElement("button"); no.className = "icono"; no.title = "No me gustó"; no.innerHTML = icono("abajo");
     si.onclick = () => votar(texto, origen, 1, si, no, partesPrefijo); no.onclick = () => votar(texto, origen, -1, no, si, partesPrefijo);
     const com = document.createElement("button"); com.className = "icono"; com.title = "Compartir"; com.innerHTML = icono("compartir"); com.onclick = () => compartir(texto);
-    acc.append(oir, cop, com, si, no, info); cuerpo.appendChild(acc);
+    let mas = null;
+    if (/wikipedia|internet|🌐|wikidata|💾/i.test(origen || "") && !/combinada|combined/i.test(origen || "")) {   // 🔎 ampliar con más fuentes
+      mas = document.createElement("button"); mas.className = "icono"; mas.title = tx("Buscar en más fuentes", "Search more sources"); mas.textContent = "🔎";
+      mas.onclick = () => { let prev = d.previousElementSibling; while (prev && !prev.classList.contains("yo")) prev = prev.previousElementSibling;
+        const q = prev ? prev.innerText.replace(/^📎.*\n?/, "").trim() : ultimoTemaBuscado; if (q) enviar(tx("investigá ", "research ") + q); };
+    }
+    acc.append(...[oir, cop, com, mas, si, no, info].filter(Boolean)); cuerpo.appendChild(acc);
     d.appendChild(cuerpo);
   }
   $("mensajes").appendChild(d); bajar();
@@ -4046,6 +4128,214 @@ async function climaInicio() {
   } catch (e) { $("climaDetalle").textContent = "Sin conexión"; }
 }
 $("otroDato").onclick = () => $("datoDia").textContent = azar(datosSegunIdioma());
+
+// =====================================================================
+// v36: RESUMEN DEL DÍA, MODO CLARO/OSCURO, TAMAÑO DE LETRA Y BÚSQUEDA COMBINADA
+// =====================================================================
+
+// ---------- 🌗 TEMA CLARO / OSCURO ----------
+const mqOscuro = matchMedia("(prefers-color-scheme: dark)");
+function aplicarTema() {
+  const t = pref("tema", "oscuro");
+  const claro = t === "claro" || (t === "auto" && (() => { const h = new Date().getHours(); return h >= 7 && h < 19; })()) || (t === "sistema" && !mqOscuro.matches);
+  document.documentElement.classList.toggle("temaClaro", claro);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = claro ? "#f4f5f9" : "#0b0d12";
+}
+$("optTema").value = pref("tema", "oscuro");
+$("optTema").onchange = (e) => { guardarPref("tema", e.target.value); aplicarTema(); };
+mqOscuro.addEventListener("change", aplicarTema);
+setInterval(aplicarTema, 5 * 60000);
+aplicarTema();
+
+// ---------- 🔤 TAMAÑO DE LETRA ----------
+const ESCALAS = [0.9, 1, 1.15, 1.3];
+function aplicarLetra() {
+  const i = Math.max(0, Math.min(3, pref("letra", 1)));
+  document.documentElement.style.setProperty("--escala", ESCALAS[i]);
+  $("optLetra").value = i;
+  $("muestraLetra").textContent = [tx("Chica", "Small"), tx("Normal", "Normal"), tx("Grande", "Large"), tx("Muy grande", "Extra large")][i];
+}
+$("optLetra").oninput = (e) => { guardarPref("letra", +e.target.value); aplicarLetra(); };
+aplicarLetra();
+
+// ---------- ☀️ RESUMEN DEL DÍA ----------
+async function datosResumen() {
+  const ciudad = pref("ciudad", ""), hoy = new Date(), hoyIso = isoDe(hoy);
+  const filas = [];
+  const tareas = [];
+  if (ciudad) tareas.push((async () => {
+    const l = await buscarLugar(ciudad); if (!l) return;
+    const w = await pedirClima(l), a = w.current, d = w.daily || {};
+    const kn = a.wind_speed_10m / 1.852;
+    filas.push({ ic: "🌤️", orden: 1, et: tx("Clima en ", "Weather in ") + l.name, txt: `${Math.round(a.temperature_2m)}° ${tx("y", "and")} ${(CODIGOS[a.weather_code] || "").replace(/\s*\p{Extended_Pictographic}.*$/u, "")}` + (d.temperature_2m_max ? ` · ${tx("máx", "high")} ${Math.round(d.temperature_2m_max[0])}° / ${tx("mín", "low")} ${Math.round(d.temperature_2m_min[0])}°` : "") + (d.precipitation_probability_max && d.precipitation_probability_max[0] >= 40 ? ` · ☔ ${d.precipitation_probability_max[0]}%` : ""), voz: tx(`En ${l.name} hay ${Math.round(a.temperature_2m)} grados`, `${Math.round(a.temperature_2m)} degrees in ${l.name}`) });
+    filas.push({ ic: "🏄", orden: 2, et: tx("Viento", "Wind"), txt: `${Math.round(kn)} kn (${Math.round(a.wind_speed_10m)} km/h), ${tx("ráfagas de", "gusts")} ${Math.round(a.wind_gusts_10m / 1.852)} kn · ${nivelViento(kn).txt.split(/[:!]/)[0]}`, voz: tx(`viento de ${Math.round(a.wind_speed_10m)} kilómetros por hora`, `wind ${Math.round(a.wind_speed_10m)} km/h`) });
+  })().catch(() => {}));
+  tareas.push(datosDolar().then(d => {
+    const b = d.find(x => x.casa === "blue"), o = d.find(x => x.casa === "oficial");
+    filas.push({ ic: "💵", orden: 3, et: tx("Dólar", "Dollar"), txt: `Blue $ ${nf(b.venta)} · ${tx("Oficial", "Official")} $ ${nf(o.venta)}`, voz: tx(`el dólar blue está a ${Math.round(b.venta)} pesos`, `the blue dollar is ${Math.round(b.venta)} pesos`) });
+  }).catch(() => {}));
+  tareas.push(feriadosDe(hoy.getFullYear()).then(async f => {
+    let lista = f.filter(x => x.fecha >= hoyIso);
+    if (!lista.length) lista = await feriadosDe(hoy.getFullYear() + 1);
+    const x = lista[0]; if (!x) return;
+    const dias = Math.round((new Date(x.fecha + "T12:00") - new Date(hoyIso + "T12:00")) / 86400000);
+    if (dias > 14) return;
+    filas.push({ ic: "📅", orden: 4, et: tx("Feriado", "Holiday"), txt: dias === 0 ? tx("¡Hoy es feriado! ", "Today is a holiday! ") + x.nombre + " 🎉" : `${x.nombre}: ${dias === 1 ? tx("mañana", "tomorrow") : tx(`en ${dias} días`, `in ${dias} days`)} (${fechaLinda(x.fecha)})`, voz: dias === 0 ? tx("hoy es feriado", "today is a holiday") : tx(`faltan ${dias} días para el feriado`, `${dias} days to the next holiday`) });
+  }).catch(() => {}));
+  const recs = leerRecordatorios().filter(r => new Date(r.cuando).toDateString() === hoy.toDateString()).sort((a, b) => a.cuando - b.cuando);
+  filas.push({ ic: "⏰", orden: 5, et: tx("Recordatorios de hoy", "Today's reminders"), txt: recs.length ? recs.map(r => new Date(r.cuando).toLocaleTimeString(tx("es-AR", "en-US"), { hour: "2-digit", minute: "2-digit", hour12: false }) + " " + r.texto).join(" · ") : tx("Ninguno, día libre 😎", "None, free day 😎"), voz: recs.length ? tx(`tenés ${recs.length} ${recs.length === 1 ? "recordatorio" : "recordatorios"} hoy`, `you have ${recs.length} reminders today`) : "" });
+  tareas.push(intermediario("/noticias", { tema: "" }).then(d => {
+    const n = d.noticias && d.noticias[0]; if (!n) return;
+    filas.push({ ic: "📰", orden: 6, et: tx("Titular del día", "Top headline"), txt: n.titulo + (n.fuente ? " (" + n.fuente + ")" : ""), link: n.link, voz: "" });
+  }).catch(() => {}));
+  await Promise.all(tareas);
+  filas.sort((a, b) => a.orden - b.orden);
+  const h = hoy.getHours(), nombre = perfil.apodo ? ", " + perfil.apodo : "";
+  const saludo = (h < 12 ? tx("¡Buen día", "Good morning") : h < 20 ? tx("¡Buenas tardes", "Good afternoon") : tx("¡Buenas noches", "Good evening")) + nombre + "!";
+  const fecha = hoy.toLocaleDateString(tx("es-AR", "en-US"), { weekday: "long", day: "numeric", month: "long" });
+  const texto = saludo + " " + tx("Hoy es ", "Today is ") + fecha + ".\n" + filas.map(f => `${f.ic} ${f.et}: ${f.txt}`).join("\n");
+  const voz = saludo + " " + tx("Hoy es ", "Today is ") + fecha + ". " + filas.map(f => f.voz).filter(Boolean).join(", ") + ".";
+  return { texto, origen: "☀️ " + tx("Iara · resumen del día", "Iara · daily briefing"), tarjeta: { tipo: "resumen", saludo, fecha, filas: filas.map(({ ic, et, txt, link }) => ({ ic, et, txt, link })), textoBase: texto }, voz };
+}
+function tarjetaResumen(t, conCerrar) {
+  const d = document.createElement("div"); d.className = "tjMsg tResumen";
+  d.innerHTML = `<div class="trCab"><div><div class="trSaludo">${esc(t.saludo)}</div><div class="trFecha">${esc(t.fecha.replace(/^./, c => c.toUpperCase()))}</div></div>
+      <div class="trBotones"><button class="icono trOir" title="${tx("Escuchar", "Listen")}">🔊</button>${conCerrar ? `<button class="icono trCerrar" title="${tx("Cerrar", "Close")}">✕</button>` : ""}</div></div>` +
+    t.filas.map(f => `<div class="trFila"><span class="trIc">${f.ic}</span><div><small>${esc(f.et)}</small><div>${f.link ? `<a href="${esc(f.link)}" target="_blank" rel="noopener">${esc(f.txt)}</a>` : esc(f.txt)}</div></div></div>`).join("");
+  return d;
+}
+let ultimoResumen = null;
+async function mostrarResumenInicio(forzar) {
+  const caja = $("resumenDia"); if (!caja) return;
+  const hoy = new Date().toLocaleDateString("sv");
+  if (!forzar && (!pref("resumenDiario", true) || pref("resumenVisto", "") === hoy)) return;
+  caja.classList.remove("oculto"); caja.innerHTML = `<div class="tjMsg tResumen cargando">☀️ ${tx("Preparando tu resumen del día…", "Preparing your daily briefing…")}</div>`;
+  try {
+    const r = await datosResumen(); ultimoResumen = r;
+    const tj = tarjetaResumen(r.tarjeta, true); caja.innerHTML = ""; caja.appendChild(tj);
+    tj.querySelector(".trOir").onclick = () => hablar(r.voz, true);
+    tj.querySelector(".trCerrar").onclick = () => { caja.classList.add("oculto"); guardarPref("resumenVisto", hoy); };
+  } catch (e) { caja.classList.add("oculto"); }
+}
+async function herramientaResumen(texto) {
+  const p = sinTildes(texto.toLowerCase());
+  if (!/\b(resumen del dia|resumen de hoy|que hay hoy|como viene el dia|daily briefing|my day|resumime el dia)\b/.test(p)) return null;
+  const r = await datosResumen();
+  return { texto: r.texto, origen: r.origen, tarjeta: r.tarjeta };
+}
+$("optResumen").checked = pref("resumenDiario", true);
+$("optResumen").onchange = (e) => guardarPref("resumenDiario", e.target.checked);
+$("btnVerResumen").onclick = () => { mostrarVista("Inicio"); mostrarResumenInicio(true); };
+
+// ---------- 🔎 BÚSQUEDA COMBINADA (varias fuentes en una sola respuesta) ----------
+async function internetCrudo(pregunta) {
+  if (!internetDisponible()) return null;
+  const clave = "internet_" + new Date().toLocaleDateString("sv"), usadas = pref(clave, 0);
+  if (usadas >= LIMITE_INTERNET_DIA) return null;
+  const r = await conTiempo(fetch(BUSCADOR_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta }) }), 15000);
+  guardarPref(clave, usadas + 1);
+  const d = await r.json(); if (d.error) return null;
+  const proveedor = String(d.proveedor || "tavily").toLowerCase().replace(/[^a-z]/g, "");
+  setDoc(doc(db, "aprendizaje", "datos", "estadisticas", new Date().toISOString().slice(0, 7)), { busquedas: increment(1), [proveedor]: increment(1) }, { merge: true }).catch(() => {});
+  return d;
+}
+async function wikiCrudo(tema, idioma) {
+  const api = `https://${idioma}.wikipedia.org/w/api.php?format=json&origin=*&`;
+  const b = await (await conTiempo(fetch(api + "action=query&list=search&srlimit=1&srsearch=" + encodeURIComponent(tema)), 8000)).json();
+  const t = b.query && b.query.search[0] && b.query.search[0].title; if (!t) return null;
+  const e = await (await conTiempo(fetch(api + "action=query&prop=extracts&explaintext=1&exchars=2400&redirects=1&titles=" + encodeURIComponent(t)), 8000)).json();
+  const pag = Object.values((e.query && e.query.pages) || {})[0];
+  if (!pag || !pag.extract || !esRelevante(tema, t, pag.extract.slice(0, 300))) return null;
+  return { fuente: "Wikipedia" + (idioma === "en" ? " (en)" : ""), titulo: t, url: `https://${idioma}.wikipedia.org/wiki/` + encodeURIComponent(t.replace(/ /g, "_")), texto: pag.extract.replace(/\n=+[^=]+=+\n/g, "\n"), peso: 1.2 };
+}
+const VACIAS_COMB = new Set("que como cual cuales cuando donde quien quienes por para porque sobre entre desde hasta con sin los las del una uno unos unas este esta estos estas ese esa eso son fue fueron era ser sus hay mas muy tambien tiene tienen the and for with from that this what how are was were".split(" "));
+const clavesComb = (t) => [...new Set(sinTildes(t.toLowerCase()).match(/[a-z0-9ñ]{3,}/g) || [])].filter(w => !VACIAS_COMB.has(w));
+function oraciones(t) {
+  return (t || "").replace(/\s+/g, " ").split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡"0-9])/).map(s => s.trim())
+    .filter(s => s.length >= 40 && s.length <= 420 && !/cookie|suscrib|newsletter|haga clic|click here|iniciar sesi|copyright|todos los derechos|publicidad|\bhttps?:/i.test(s));
+}
+async function busquedaCombinada(pregunta, tema) {
+  tema = (tema || pregunta).trim().replace(/[¿?¡!]/g, "")
+    .replace(/^(que|qué|quien|quién|quienes|cual|cuál|como|cómo|cuando|cuándo|donde|dónde)\s+(es|son|era|fue|fueron|funciona|funcionan|se forma|se forman|se hace|hace|esta|está|queda)\s+(un|una|el|la|los|las)?\s*/i, "").trim() || pregunta;
+  const clave = "combinada:" + sinTildes(tema.toLowerCase()), g = buscarEnCache(clave);
+  if (g) { try { return { ...JSON.parse(g), origen: "💾 " + tx("caché (búsqueda combinada)", "cache (combined search)") }; } catch (e) {} }
+  const [wes, wen, web] = await Promise.all([wikiCrudo(tema, "es").catch(() => null), wikiCrudo(tema, "en").catch(() => null), internetCrudo(pregunta).catch(() => null)]);
+  const docs = [];
+  if (wes) docs.push(wes);
+  if (web) {
+    if (web.respuesta) docs.push({ fuente: tx("Resumen de internet", "Web summary"), titulo: "", url: "", texto: web.respuesta, peso: 1.15, sinCita: true });
+    for (const x of (web.resultados || []).slice(0, 4)) { let host = ""; try { host = new URL(x.url).hostname.replace(/^www\./, ""); } catch (e) {} docs.push({ fuente: host, titulo: x.titulo, url: x.url, texto: x.texto, peso: 1 }); }
+  }
+  if (wen && (!wes || docs.length < 3)) docs.push(wen);
+  const conTexto = docs.filter(d => d.texto && d.texto.length > 60);
+  if (conTexto.length < 2) return null;   // con una sola fuente no hay nada que combinar
+  // Puntaje de cada oración: cuántas palabras de la pregunta tiene, de qué fuente viene y en qué lugar está
+  const kw = clavesComb(tema), elegidas = [], cand = [];
+  conTexto.forEach((d, di) => oraciones(d.texto).forEach((s, si) => {
+    const w = clavesComb(s), hits = kw.filter(k => w.some(x => x.startsWith(k.slice(0, Math.max(4, k.length - 2))))).length;
+    const puntaje = (hits / Math.max(1, kw.length)) * 3 + d.peso + (si === 0 ? 0.8 : si < 3 ? 0.3 : 0) - si * 0.04;
+    cand.push({ s, d: di, puntaje, w: new Set(w), si });
+  }));
+  cand.sort((a, b) => b.puntaje - a.puntaje);
+  const raiz = (set) => new Set([...set].map(x => x.slice(0, 5)));
+  const parecida = (a, b) => { const ra = raiz(a), rb = raiz(b); let c = 0; ra.forEach(x => { if (rb.has(x)) c++; }); return c / Math.max(1, Math.min(ra.size, rb.size)) > 0.45; };
+  let largo = 0;
+  const porFuente = {};
+  for (const c of cand) {
+    if (elegidas.length >= 8 || largo > 1300) break;
+    if ((porFuente[c.d] || 0) >= 3) continue;   // que no domine una sola fuente
+    if (elegidas.some(e => parecida(e.w, c.w))) continue;   // sin repetir lo mismo con otras palabras
+    elegidas.push(c); largo += c.s.length; porFuente[c.d] = (porFuente[c.d] || 0) + 1;
+  }
+  if (elegidas.length < 2) return null;
+  // Orden lógico: primero la definición (primera oración de la mejor fuente), después el resto por fuente y posición
+  elegidas.sort((a, b) => (b.si === 0 && b.d === 0) - (a.si === 0 && a.d === 0) || a.d - b.d || a.si - b.si);
+  // Números de cita solo para las fuentes con link
+  const citas = [], numero = {};
+  for (const e of elegidas) { const d = conTexto[e.d]; if (!d.sinCita && d.url && !(e.d in numero)) { citas.push(d); numero[e.d] = citas.length; } }
+  let frases = elegidas.map(e => ({ s: e.s, n: numero[e.d] }));
+  // Lo que vino en inglés se traduce (de a una oración, para no pasarse del límite gratis)
+  if (idiomaApp() !== "en") frases = await Promise.all(frases.map(async f => pareceIngles(f.s) ? { ...f, s: await traducir(f.s, "en", "es").catch(() => f.s) } : f));
+  const parrafos = [];
+  for (let i = 0; i < frases.length; i += 3) parrafos.push(frases.slice(i, i + 3).map(f => f.s + (f.n ? ` [${f.n}]` : "")).join(" "));
+  const fuentesTxt = citas.map((c, i) => `[${i + 1}] ${c.titulo || c.fuente} — ${c.url}`).join("\n");
+  const texto = tx(`🔎 Combiné ${conTexto.length} fuentes sobre «${tema}»:\n\n`, `🔎 I combined ${conTexto.length} sources about «${tema}»:\n\n`) + parrafos.join("\n\n") + (fuentesTxt ? "\n\n" + tx("Fuentes:", "Sources:") + "\n" + fuentesTxt : "");
+  const res = { texto, tarjeta: { tipo: "investigacion", tema, nFuentes: conTexto.length, parrafos: parrafos, citas: citas.map(c => ({ titulo: c.titulo || c.fuente, fuente: c.fuente, url: c.url })), textoBase: texto } };
+  ponerEnCache(clave, JSON.stringify(res), 3 * 24 * 3600 * 1000);
+  return { ...res, origen: "🔎 " + tx("Iara · búsqueda combinada", "Iara · combined search") };
+}
+let ultimoTemaBuscado = "";
+async function herramientaCombinada(texto) {
+  const p = sinTildes(texto.toLowerCase()).replace(/[¿?¡!]/g, "").trim();
+  let m = p.match(/^(?:iara,? )?(?:investiga(?:me)?|investigar|busca(?:me)? a fondo|busca en varias (?:paginas|fuentes)|busca mas (?:sobre|de)|dame mas (?:info|informacion) (?:sobre|de)|contame mas (?:sobre|de)|ampliame (?:lo de|sobre)?|quiero saber todo (?:sobre|de)|todo sobre|research|tell me more about)\s*:?\s*(.+)$/);
+  if (!m && /^(contame mas|mas info(rmacion)?|ampliame|ampliar|busca mas|investiga mas|seguí|tell me more)$/.test(p) && ultimoTemaBuscado) m = [p, ultimoTemaBuscado];
+  if (!m) return null;
+  let tema = m[1].replace(/^(sobre|acerca de|de|del|la|el|los|las)\s+/, "").trim();
+  if (tema.length < 3) return null;
+  const orig = texto.replace(/[¿?¡!]/g, "").trim(), i = sinTildes(orig.toLowerCase()).lastIndexOf(tema);
+  if (i >= 0) tema = orig.substr(i, tema.length);
+  ultimoTemaBuscado = tema;
+  const r = await busquedaCombinada(tema, tema);
+  return r || { texto: tx(`No encontré suficientes fuentes distintas sobre «${tema}» para combinar 🤔 Probá preguntándolo de otra forma.`, `I couldn't find enough different sources about «${tema}» 🤔`), origen: "🔎 " + tx("Iara · búsqueda combinada", "Iara · combined search") };
+}
+function tarjetaInvestigacion(t) {
+  const d = document.createElement("div"); d.className = "tjMsg tInvest";
+  const conCitas = (p) => esc(p).replace(/\[(\d+)\]/g, (m, n) => { const c = t.citas[n - 1]; return c ? `<a class="cita" href="${esc(c.url)}" target="_blank" rel="noopener" title="${esc(c.titulo)}">${n}</a>` : ""; });
+  d.innerHTML = `<div class="tiCab">🔎 ${tx("Combiné", "Combined")} <b>${t.nFuentes}</b> ${tx("fuentes sobre", "sources about")} «${esc(t.tema)}»</div>` +
+    t.parrafos.map(p => `<p>${conCitas(p)}</p>`).join("") +
+    (t.citas.length ? `<div class="tiFuentes">${t.citas.map((c, i) => `<a href="${esc(c.url)}" target="_blank" rel="noopener"><span>${i + 1}</span><div><b>${esc(c.titulo)}</b><small>${esc(c.fuente)}</small></div></a>`).join("")}</div>` : "");
+  return d;
+}
+$("optCombinar").checked = pref("combinar", false);
+$("optCombinar").onchange = (e) => { guardarPref("combinar", e.target.checked); aviso(e.target.checked ? tx("Iara va a combinar varias fuentes en cada búsqueda 🔎", "Iara will combine several sources 🔎") : tx("Búsqueda combinada solo cuando la pidas", "Combined search only when you ask")); };
+async function herramientasV36(texto) {
+  for (const h of [herramientaResumen, herramientaCombinada]) {
+    try { const r = await h(texto); if (r) { if (r.tarjeta && !r.tarjeta.textoBase) r.tarjeta.textoBase = r.texto; return r; } }
+    catch (e) { console.log(h.name + ":", e.message); return { texto: tx("Uy, no pude terminar esa búsqueda (", "Oops, I couldn't finish that search (") + e.message + ") 😕", origen: "⚠️ Iara" }; }
+  }
+  return null;
+}
+
 
 // =====================================================================
 // TUTORIAL: video con voz para las cuentas nuevas (y en Ajustes, para verlo cuando quieras)
@@ -4483,6 +4773,8 @@ function dibujarTarjeta(t) {
     if (t.tipo === "metar") return tarjetaMetar(t);
     if (t.tipo === "ruta") return tarjetaRuta(t);
     if (t.tipo === "noticias") return tarjetaNoticias(t);
+    if (t.tipo === "resumen") return tarjetaResumen(t, false);
+    if (t.tipo === "investigacion") return tarjetaInvestigacion(t);
   } catch (e) { console.log("tarjeta:", e.message); }
   return null;
 }
@@ -5378,7 +5670,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 35.01;
+const VERSION_IARA = 36;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -5752,6 +6044,7 @@ onAuthStateChanged(auth, async (user) => {
     catch (e) { aviso("Error con la base de datos: " + e.message); }
     actualizarUsuario(); cargarVoces(); actualizarSaludo(); climaInicio(); $("datoDia").textContent = azar(datosSegunIdioma());
     if (esCuentaNueva && !perfil.tutorialVisto) { esCuentaNueva = false; setTimeout(mostrarTutorial, 700); }
+    else setTimeout(() => mostrarResumenInicio(), 600);
     nuevoChat();
     try { await cargarChats(); } catch (e) { aviso("No pude cargar tus chats: " + e.message); }
     try { esStaff = !!(await user.getIdTokenResult()).claims.staff; } catch (e) { esStaff = false; }
