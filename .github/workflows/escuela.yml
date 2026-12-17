@@ -1,0 +1,68 @@
+# LA ESCUELA DE IARA: todos los días, a las 3 de la mañana (hora argentina), Iara se practica sola,
+# estudia (1 hora, o lo que diga escuela/config.json), rinde su examen y escribe la libreta.
+name: Escuela de Iara
+on:
+  schedule:
+    - cron: "13 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: escuela
+  cancel-in-progress: false
+jobs:
+  clase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar lo que necesita para estudiar
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet "tokenizers==0.21.1" firebase-admin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Instalar el navegador para la práctica
+        run: |
+          npm install --no-save --silent playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Bajar el cerebro de ayer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download cerebro --dir cerebro --clobber || echo "Primer día: el cerebro empieza de cero"
+      - name: Preguntas del día
+        run: python robot/escuela/preguntas.py preguntas-de-hoy.json
+      - name: Práctica (Iara se pregunta sola)
+        continue-on-error: true
+        env:
+          ROBOT_EMAIL: ${{ secrets.ROBOT_EMAIL }}
+          ROBOT_CLAVE: ${{ secrets.ROBOT_CLAVE }}
+        run: node robot/escuela/practica.mjs preguntas-de-hoy.json escuela/practica/ultimo.json
+      - name: Limpiar los chats de práctica
+        continue-on-error: true
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          ROBOT_EMAIL: ${{ secrets.ROBOT_EMAIL }}
+        run: python robot/escuela/limpiar_robot.py
+      - name: Clase, examen y libreta
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          CEREBRO_DIR: cerebro
+        run: python robot/escuela/clase.py
+      - name: Guardar el cerebro
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view cerebro >/dev/null 2>&1 || gh release create cerebro --title "Cerebro de Iara" --notes "El modelo propio de Iara. Se actualiza solo todos los días."
+          gh release upload cerebro cerebro/iara.pt cerebro/iara-liviano.pt cerebro/tokens.json --clobber
+      - name: Guardar la libreta
+        run: |
+          git config user.name "Escuela de Iara"
+          git config user.email "escuela-iara@users.noreply.github.com"
+          git add escuela/
+          git commit -m "Escuela de Iara: día $(python -c 'import json;print(json.load(open("escuela/plan.json"))["dia"])')" || echo "Nada nuevo"
+          git pull --rebase --quiet && git push
