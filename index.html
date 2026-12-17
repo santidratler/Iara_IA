@@ -199,7 +199,9 @@
   .bannerEscuela { display: none; margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px; line-height: 1.55; font-size: 14px;
     background: color-mix(in srgb, var(--acento) 14%, transparent); border: 1px solid color-mix(in srgb, var(--acento) 40%, transparent); }
   .modoEscuela .bannerEscuela { display: block; }
-  .modoEscuela .navLat [data-vista="Memoria"], .modoEscuela .navLat [data-vista="Ajustes"], .modoEscuela #btnNuevoCodigo, .modoEscuela #btnFondo,
+  .modoEscuela #nuevoRecuerdo, .modoEscuela #agregarRecuerdo, .notaEscuela { display: none !important; }
+  .modoEscuela .notaEscuela { display: block !important; margin: 8px 0 4px; font-size: 13.5px; color: var(--suave); }
+  .modoEscuela .navLat [data-vista="Ajustes"], .modoEscuela #btnNuevoCodigo, .modoEscuela #btnFondo,
   .modoEscuela #modoSel, .modoEscuela #chipsCodigo, .modoEscuela .adjuntar, .modoEscuela #resumenDia, .modoEscuela .rejillaInicio > aside,
   .modoEscuela .rejillaInicio .modos, .modoEscuela .rejillaInicio > section > .cabecera:first-child { display: none !important; }
   .modoEscuela .rejillaInicio { grid-template-columns: 1fr !important; }
@@ -434,6 +436,8 @@
   .pagina .display { font-size: clamp(30px, 4vw, 44px); margin: 6px 0 8px; }
   .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; }
   .fila .campo { flex: 1; }
+  .borrarRec { flex: none; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--borde); background: transparent; color: var(--suave); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .borrarRec .i { width: 16px; height: 16px; } .borrarRec:hover { color: #f87171; border-color: #f87171; }
   .recuerdo { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid var(--borde); border-radius: 10px; margin: 8px 0; background: var(--bg); }
   .barraUso { height: 8px; background: var(--bg); border: 1px solid var(--borde); border-radius: 8px; overflow: hidden; margin: 12px 0 8px; }
   .barraUso div { height: 100%; width: 0; background: linear-gradient(90deg, var(--acento2), var(--acento)); transition: width .4s; }
@@ -719,6 +723,7 @@
         <p class="suave" style="margin:0 0 22px">Lo que Iara sabe de vos. También podés decirle en el chat "recordá que...".</p>
         <div class="tarjeta">
           <div class="titulo">Lo que Iara recuerda</div>
+          <div class="notaEscuela">🎓 Mientras Iara se entrena no se guardan recuerdos nuevos. Podés borrar los que ya tenés tocando el tachito.</div>
           <div class="fila"><input id="nuevoRecuerdo" class="campo" placeholder="Ej: me gustan los aviones" maxlength="300"><button id="agregarRecuerdo" class="btn chico">Agregar</button></div>
           <div id="listaRecuerdos"></div>
         </div>
@@ -1760,6 +1765,7 @@ async function cargarRecuerdos() {
   dibujarRecuerdos();
 }
 async function agregarRecuerdo(texto) {
+  if (modoEscuela()) { aviso("Mientras Iara se entrena no se guardan recuerdos nuevos 🎓"); return false; }
   texto = texto.trim().slice(0, 300);
   if (!texto) return false;
   const ref = await guardar("recuerdos", { texto, fecha: Date.now() });
@@ -1780,7 +1786,7 @@ function dibujarRecuerdos() {
   for (const r of recuerdos) {
     const fila = document.createElement("div"); fila.className = "recuerdo";
     const span = document.createElement("span"); span.textContent = r.texto;
-    const btn = document.createElement("button"); btn.textContent = "✕"; btn.title = "Borrar";
+    const btn = document.createElement("button"); btn.className = "borrarRec"; btn.innerHTML = '<svg class="i"><use href="#i-basura"/></svg>'; btn.title = "Borrar";
     btn.onclick = () => borrarRecuerdo(r).then(() => aviso("Recuerdo borrado"));
     fila.append(span, btn); cont.appendChild(fila);
   }
@@ -3513,6 +3519,8 @@ async function responderUno(original) {
   const p = original.toLowerCase().trim();
   const delNucleo = buscarEnNucleo(original);
   if (delNucleo) return { texto: delNucleo, origen: "🧠 núcleo de Iara" };
+  if (modoEscuela() && /^(iara,?\s+)?(recorda|acordate|guarda|anota|memoriza|no te olvides)\b/.test(sinTildes(p)))
+    return { texto: "Por ahora no puedo guardar recuerdos nuevos: me estoy entrenando 🎓. En Memoria podés ver y borrar los que ya tenía. Vuelvo a recordar cosas desde el 1 de enero.", origen: "💬 Iara" };
   const m = modoEscuela() ? null : await memoria(original);  if (m) return { texto: m, origen: "🧠 tu memoria" };
   const h = herramientaNumeros(original);   if (h) return { texto: h, origen: "🔢 Iara (sin internet)" };
   const c = charla(p);                if (c) return { texto: c, origen: "💬 Iara" };
@@ -5781,7 +5789,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 38;
+const VERSION_IARA = 38.1;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -6012,7 +6020,6 @@ function aplicarModoEscuela() {
   const on = modoEscuela();
   document.documentElement.classList.toggle("modoEscuela", on);
   if (on) {
-    if ($("vistaMemoria") && !$("vistaMemoria").classList.contains("oculto")) mostrarVista("Inicio");
   }
 }
 aplicarModoEscuela();
@@ -6130,7 +6137,7 @@ function mostrarAviso(despues) {
     m.querySelector(".avisoVideo").classList.add("oculto"); m.querySelector(".avisoBarra").classList.add("oculto");
     $("avisoSub").textContent = tx("No pude cargar el video. Leé esto antes de entrar:", "Couldn't load the video. Please read this:");
     const t = $("avisoTexto"); t.classList.remove("oculto");
-    t.innerHTML = "<p>Iara se está remodelando: se está convirtiendo en un modelo que aprende, con su propio cerebro que estudia todos los días.</p><p>Como todavía está en desarrollo, puede funcionar mal o equivocarse. Mientras tanto funciona de forma simple: vos preguntás, ella responde, y a veces te pregunta a vos para aprender. Por ahora no hay clima, memoria, ajustes ni fondos.</p><p><b>Se relanza el 1 de enero de 2027</b>, aunque puede seguir teniendo algunos errores.</p>";
+    t.innerHTML = "<p>Iara se está remodelando: se está convirtiendo en un modelo que aprende, con su propio cerebro que estudia todos los días.</p><p>Como todavía está en desarrollo, puede funcionar mal o equivocarse. Mientras tanto funciona de forma simple: vos preguntás, ella responde, y a veces te pregunta a vos para aprender. Por ahora no hay clima, ajustes ni fondos, y en la memoria solo podés borrar cosas, no guardar nuevas.</p><p><b>Se relanza el 1 de enero de 2027</b>, aunque puede seguir teniendo algunos errores.</p>";
     si.textContent = tx("Leé el texto (15 s)...", "Read the text (15 s)..."); setTimeout(habilitar, 15000);
   };
   $("avisoNo").onclick = async () => {
