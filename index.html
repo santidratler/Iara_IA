@@ -187,6 +187,40 @@
   .tiFuentes a:hover { border-color: var(--acento); }
   .tiFuentes span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--acento); color: #0b0d12; font-size: 11px; font-weight: 800; flex-shrink: 0; }
   .tiFuentes div { min-width: 0; } .tiFuentes b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tiFuentes small { color: var(--suave); font-size: 11px; }
+  .escTema { display: grid; grid-template-columns: 170px 1fr 34px; gap: 10px; align-items: center; padding: 5px 0; font-size: 13.5px; }
+  .escBarra { height: 9px; background: var(--panel2); border-radius: 9px; overflow: hidden; } .escBarra i { display: block; height: 100%; border-radius: 9px; transition: width .6s; }
+  .escTema b { text-align: right; font-family: var(--mono); }
+  .escMuestra { font-family: var(--mono); font-size: 12.5px; background: var(--panel2); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; color: var(--suave); white-space: pre-wrap; }
+  .escPlan { margin-top: 10px; font-size: 13.5px; line-height: 1.6; }
+  .escQA { border-top: 1px solid var(--borde); padding: 12px 0; } .escQ { font-weight: 600; margin-bottom: 4px; }
+  .escA { color: var(--suave); font-size: 13.5px; white-space: pre-wrap; max-height: 140px; overflow: auto; } .escAcc { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  @media (max-width: 520px) { .escTema { grid-template-columns: 1fr 1fr 30px; } }
+  /* ===== v38: Iara en entrenamiento ===== */
+  .bannerEscuela { display: none; margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px; line-height: 1.55; font-size: 14px;
+    background: color-mix(in srgb, var(--acento) 14%, transparent); border: 1px solid color-mix(in srgb, var(--acento) 40%, transparent); }
+  .modoEscuela .bannerEscuela { display: block; }
+  .modoEscuela .navLat [data-vista="Memoria"], .modoEscuela .navLat [data-vista="Ajustes"], .modoEscuela #btnNuevoCodigo, .modoEscuela #btnFondo,
+  .modoEscuela #modoSel, .modoEscuela #chipsCodigo, .modoEscuela .adjuntar, .modoEscuela #resumenDia, .modoEscuela .rejillaInicio > aside,
+  .modoEscuela .rejillaInicio .modos, .modoEscuela .rejillaInicio > section > .cabecera:first-child { display: none !important; }
+  .modoEscuela .rejillaInicio { grid-template-columns: 1fr !important; }
+  .modoEscuela #fondo { background-image: none !important; }
+  .msgEnsenar > div:last-child { border: 1px dashed color-mix(in srgb, var(--acento) 60%, transparent); border-radius: 14px; padding: 8px 12px; }
+  .ensenarPie { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+  #avisoModal { position: fixed; inset: 0; z-index: 10001; background: rgba(5,6,12,.92); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 14px; overflow: auto; animation: tutEntra .3s ease; }
+  #avisoModal.saliendo { opacity: 0; transition: opacity .3s; }
+  .avisoCaja { width: min(900px, 100%); max-height: 100%; overflow: auto; background: var(--panel); border: 1px solid color-mix(in srgb, var(--acento) 45%, transparent); border-radius: 20px; padding: 18px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 60px color-mix(in srgb, var(--acento) 25%, transparent); }
+  .avisoTitulo { font-family: var(--display); font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+  .avisoVideo { position: relative; margin-top: 12px; }
+  #avisoVid { width: 100%; border-radius: 12px; background: #000; display: block; aspect-ratio: 16 / 9; cursor: pointer; }
+  .avisoPlay { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; border: 0; cursor: pointer; font-size: 32px; color: #0b0d12;
+    background: linear-gradient(135deg, var(--acento), var(--acento2)); box-shadow: 0 10px 40px rgba(0,0,0,.5); animation: latido 1.4s ease-in-out infinite; }
+  .avisoBarra { height: 5px; border-radius: 5px; background: var(--panel2); margin-top: 8px; overflow: hidden; } .avisoBarra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acento), var(--acento2)); }
+  .avisoTexto { line-height: 1.6; margin-top: 8px; }
+  .avisoAcepto p { font-size: 13.5px; line-height: 1.55; color: var(--suave); margin: 14px 0 10px; }
+  .avisoBotones { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+  #avisoSi:disabled { opacity: .5; cursor: not-allowed; }
+  #avisoSi.brilla { animation: latido 1.2s ease-in-out infinite; }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -574,6 +608,7 @@
           <div class="meta" id="metaInicio">Asistente personal · Clima en vivo · Memoria en la nube</div>
           <h1 class="display" id="saludoInicio">¿En qué te ayudo hoy?</h1>
           <p class="suave">Preguntame cualquier cosa, hablame con el micrófono o elegí uno de los modos de abajo. Todo queda guardado en tu historial de chats.</p>
+          <div class="bannerEscuela">🎓 <b>Iara está en entrenamiento.</b> Por ahora funciona de forma simple y puede equivocarse: preguntale y, cuando ella te pregunte, respondele para enseñarle. Vuelve completa el <b>1 de enero de 2027</b>.</div>
           <div class="modoSel" id="modoSel">
             <button type="button" data-modo="charla" class="activo"><svg class="i"><use href="#i-chat"/></svg>Charla</button>
             <button type="button" data-modo="codigo"><svg class="i"><use href="#i-codigo"/></svg>Código</button>
@@ -832,6 +867,15 @@
     <div class="stats" id="statsInternet"></div>
     <div class="cabecera"><div class="titulo">Lo que IARA aprendió</div></div>
     <div class="stats" id="statsAprendizaje"></div>
+    <div class="cabecera"><div class="titulo">Escuela de Iara 🎓</div><span class="tenue" id="escDia"></span></div>
+    <div class="stats" id="statsEscuela"></div>
+    <div class="dosCol">
+      <div class="tarjeta"><div class="cabecera" style="margin:0 0 10px"><div class="titulo">Libreta de gramática</div><span class="mono meta">NOTAS DEL EXAMEN</span></div><div id="escuelaNotas"></div></div>
+      <div class="tarjeta"><div class="cabecera" style="margin:0 0 10px"><div class="titulo">Lo que escribió hoy</div><span class="mono meta">IARAGPT</span></div><div id="escuelaMuestras"></div></div>
+    </div>
+    <div class="tarjeta" style="margin-top:16px"><div class="cabecera" style="margin:0 0 6px"><div class="titulo">Práctica del día</div><span class="mono meta">CORREGILA VOS</span></div>
+      <p class="tenue" style="margin-top:0">Iara se hizo estas preguntas sola. Marcá 👍 o 👎, o tocá ✏️ y escribí cómo tendría que responder: en la próxima clase lo estudia (lo tuyo es lo que más importancia tiene).</p>
+      <div id="escuelaPractica"></div></div>
     <div class="dosCol">
       <div class="tarjeta"><div class="cabecera" style="margin:0 0 6px"><div class="titulo">Usuarios registrados</div><span class="mono meta" id="staffCuenta"></span></div>
         <table class="tablaStaff"><thead><tr><th>NOMBRE</th><th>ÚLTIMO USO</th><th>MENSAJES</th><th class="ocultarCelu">CHATS</th><th class="ocultarCelu">ESPACIO</th></tr></thead><tbody id="staffTabla"></tbody></table>
@@ -2371,7 +2415,7 @@ const BUSCADOR_URL = "https://iara-buscador.santidratler.workers.dev";
 const LIMITE_INTERNET_DIA = 40;   // búsquedas en internet por día en cada dispositivo (Tavily + Exa: unas 3.500 por mes en total)
 const TTL_NOTICIA = 6 * 60 * 60 * 1000;
 const ES_ACTUAL = /\b(hoy|ayer|esta semana|este mes|noticia|noticias|ultim[oa]s?|actual|actualmente|ahora|reciente|recientemente|todavia|sigue|resultado|gano|2026|2027)\b/;
-const internetDisponible = () => BUSCADOR_URL && !BUSCADOR_URL.startsWith("PEGAR");
+const internetDisponible = () => BUSCADOR_URL && !BUSCADOR_URL.startsWith("PEGAR") && (() => { try { return localStorage.getItem("iara_practica") !== "1"; } catch (e) { return true; } })();   // la práctica del robot no gasta búsquedas
 
 async function buscarEnInternet(pregunta) {
   if (!internetDisponible()) return null;
@@ -2865,10 +2909,12 @@ const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|v
 
 // ---------- Iara bilingüe: en inglés, traduce tu mensaje, lo procesa y te responde en inglés ----------
 async function responder(original) {
+  if (!modoEscuela()) {   // en entrenamiento (hasta el 1/1) Iara funciona simple: sin herramientas ni tarjetas
   try { const a = await herramientaArchivos(original); if (a) return a; } catch (e) { console.log("archivos:", e.message); }
   const v36 = await herramientasV36(original); if (v36) return v36;   // resumen del día, búsqueda combinada
   const v35 = await herramientasV35(original); if (v35) return v35;   // unidades, METAR, rutas, feriados, noticias
   const v34 = await herramientasV34(original); if (v34) return v34;   // recordatorios, traductor, vuelos, windsurf, dólar
+  }
   if (idiomaApp() !== "en") return responderEs(original, "es");
   const propia = await responderEnIngles(original);   // personalidad propia en inglés
   if (propia) return propia;
@@ -3448,11 +3494,11 @@ async function responderEnIngles(original) {
   }
   const texto = principal || original;
   let r = null;
-  const m = await memoriaEn(texto);            if (m) r = { texto: m, origen: "🧠 your memory" };
+  const m = modoEscuela() ? null : await memoriaEn(texto);            if (m) r = { texto: m, origen: "🧠 your memory" };
   if (!r) { const c = charlaEn(texto);         if (c) r = { texto: c, origen: "💬 Iara" }; }
   if (!r) { const n = numerosEn(texto);        if (n) r = { texto: n, origen: "🔢 Iara (offline)" }; }
   if (!r) { const k = calculadoraEn(texto);    if (k) r = { texto: k, origen: "⚡ calculated on your device" }; }
-  if (!r) { r = await climaEn(texto); }
+  if (!r && !modoEscuela()) { r = await climaEn(texto); }
   if (!r) {   // lo demás (búsquedas, etc.): se traduce al español, se procesa y se traduce la respuesta
     let pregunta = texto;
     try { pregunta = await traducir(numerosAFormatoAR(texto), "en", "es"); } catch (e) { console.log("No pude traducir la pregunta:", e.message); }
@@ -3467,11 +3513,11 @@ async function responderUno(original) {
   const p = original.toLowerCase().trim();
   const delNucleo = buscarEnNucleo(original);
   if (delNucleo) return { texto: delNucleo, origen: "🧠 núcleo de Iara" };
-  const m = await memoria(original);  if (m) return { texto: m, origen: "🧠 tu memoria" };
+  const m = modoEscuela() ? null : await memoria(original);  if (m) return { texto: m, origen: "🧠 tu memoria" };
   const h = herramientaNumeros(original);   if (h) return { texto: h, origen: "🔢 Iara (sin internet)" };
   const c = charla(p);                if (c) return { texto: c, origen: "💬 Iara" };
   const k = calculadora(p);           if (k) return { texto: k, origen: "⚡ calculado en tu teléfono" };
-  const w = await clima(p);           if (w) return w;
+  const w = modoEscuela() ? null : await clima(p);           if (w) return w;
   // Tareas (escribí, pasá, traducí...) que todavía no sabe hacer: no gasta búsquedas de internet
   const pt = sinTildes(p).replace(/^(iara,?\s+)?(por favor\s+)?/, "");
   if (ES_TAREA.test(pt) && !/\b(foto|fotos|imagen|imagenes)\b/.test(pt)) {
@@ -3930,7 +3976,7 @@ function burbuja(texto, quien, origen, link, fecha, linkTexto, prefijo, imagen, 
     const cuerpo = document.createElement("div");
     const n = document.createElement("div"); n.className = "nombre"; n.textContent = "Iara"; cuerpo.appendChild(n);
     const t = document.createElement("div"); if (texto.includes("```")) dibujarRico(t, texto); else textoConLinks(t, texto);
-    const tj = tarjeta && typeof dibujarTarjeta === "function" ? dibujarTarjeta(tarjeta) : null;
+    const tj = tarjeta && !modoEscuela() && typeof dibujarTarjeta === "function" ? dibujarTarjeta(tarjeta) : null;
     if (tj) {   // con tarjeta: arriba solo el saludo o la frase previa (si hay), y la tarjeta reemplaza al texto
       const base = tarjeta.textoBase || "", antes = base && texto.endsWith(base) ? texto.slice(0, -base.length).trim() : "";
       if (antes) { textoConLinks(t, antes); cuerpo.appendChild(t); }
@@ -3997,6 +4043,7 @@ async function enviar(q) {
   }
   if (q) aprenderEstilo(q);
   guardarMensaje({ texto: visible, quien: "yo" });
+  if (!adj && preguntaPendiente && await atenderEnsenanza(q)) { ocupada = false; return; }   // le estaba respondiendo a Iara
   if (adj) {   // ---- ARCHIVO ADJUNTO: se examina en el dispositivo ----
     const puntos = escribiendo();
     try {
@@ -4043,6 +4090,8 @@ async function enviar(q) {
     sonido.recibir(); hablar(r.texto);
     await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link && !r.link.startsWith("blob:") ? { link: r.link, linkTexto: r.linkTexto || "" } : {}), ...(r.imagen ? { imagen: r.imagen } : {}), ...(r.tarjeta ? { tarjeta: r.tarjeta } : {}) });
     tocarChat();
+    if (!/memoria|memory|archivo|file/i.test(r.origen || "")) guardarCharla(q, r.texto, "charla");   // solo si aceptó (anónimo)
+    ocupada = false; quizasPreguntarle(); return;
   } catch (e) {
     puntos.remove(); sonido.error();
     burbuja("Uy, algo falló. ¿Tenés internet? (" + e.message + ")", "ia");
@@ -4109,7 +4158,7 @@ function actualizarSaludo() {
   $("saludoInicio").innerHTML = "";
   $("saludoInicio").append(document.createTextNode(l1), document.createElement("br"));
   const s = document.createElement("span"); s.className = "degrade"; s.textContent = l2; $("saludoInicio").appendChild(s);
-  $("metaInicio").textContent = new Date().toLocaleDateString(tx("es-AR", "en-US"), { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + (esDiaDeEntrenamiento() ? tx(" · 🧪 Hoy es día de entrenamiento", " · 🧪 Training day today") : tx(" · Clima en vivo · Memoria en la nube", " · Live weather · Cloud memory"));
+  $("metaInicio").textContent = new Date().toLocaleDateString(tx("es-AR", "en-US"), { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase()) + (modoEscuela() ? tx(" · 🎓 Iara en entrenamiento", " · 🎓 Iara in training") : esDiaDeEntrenamiento() ? tx(" · 🧪 Hoy es día de entrenamiento", " · 🧪 Training day today") : tx(" · Clima en vivo · Memoria en la nube", " · Live weather · Cloud memory"));
 }
 const ICONO_CLIMA = (c) => c === 0 || c === 1 ? "sol" : c <= 48 ? "nube" : c <= 67 || (c >= 80 && c <= 82) ? "lluvia" : c <= 77 ? "nieve" : "lluvia";
 async function climaInicio() {
@@ -4128,6 +4177,68 @@ async function climaInicio() {
   } catch (e) { $("climaDetalle").textContent = "Sin conexión"; }
 }
 $("otroDato").onclick = () => $("datoDia").textContent = azar(datosSegunIdioma());
+
+// =====================================================================
+// v37: ESCUELA DE IARA en el panel de staff (libreta, notas, práctica y correcciones de Santi)
+// =====================================================================
+const REPO_IARA = "santidratler/Iara_IA";
+const crudo = (ruta) => fetch(`https://raw.githubusercontent.com/${REPO_IARA}/main/${ruta}?v=${Date.now()}`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null);
+const NOMBRE_TEMA = { concordancia: "Concordancia (el/la, o/a)", numero: "Singular y plural", verbos: "Verbos", tildes: "Tildes", orden: "Orden de las palabras", signos: "Comas y signos" };
+function graficoHistorial(hist) {
+  if (!hist || hist.length < 2) return `<p class="tenue">El gráfico aparece después del segundo día de clase.</p>`;
+  const W = 560, H = 140, pts = hist.slice(-60), n = pts.length;
+  const x = (i) => 30 + i * (W - 40) / (n - 1), y = (v) => H - 20 - (v / 100) * (H - 35);
+  const linea = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.promedio).toFixed(1)}`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+    ${[0, 50, 100].map(v => `<line x1="30" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--borde)"/><text x="4" y="${y(v) + 4}" font-size="10" fill="var(--tenue)">${v}</text>`).join("")}
+    <path d="${linea}" fill="none" stroke="var(--acento)" stroke-width="2.5" stroke-linejoin="round"/>
+    ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.promedio)}" r="3" fill="var(--acento)"><title>Día ${p.dia}: ${p.promedio}/100</title></circle>`).join("")}
+    <text x="${x(0)}" y="${H - 4}" font-size="10" fill="var(--tenue)">día ${pts[0].dia}</text><text x="${x(n - 1) - 30}" y="${H - 4}" font-size="10" fill="var(--tenue)">día ${pts[n - 1].dia}</text></svg>`;
+}
+async function cargarEscuela() {
+  const S = $("statsEscuela"); if (!S) return;
+  const [lib, hist, prac] = await Promise.all([crudo("escuela/libreta.json"), crudo("escuela/historial.json"), crudo("escuela/practica/ultimo.json")]);
+  S.innerHTML = "";
+  if (!lib) { S.append(tarjetaStat("Escuela", "—", "todavía no tuvo su primera clase")); $("escuelaNotas").innerHTML = ""; $("escuelaMuestras").innerHTML = ""; $("escuelaPractica").innerHTML = ""; return; }
+  const ant = hist && hist.length > 1 ? hist[hist.length - 2] : null;
+  $("escDia").textContent = "Día " + lib.dia + " · " + new Date(lib.fecha).toLocaleDateString("es-AR", { day: "numeric", month: "long" });
+  S.append(tarjetaStat("Promedio de gramática", lib.promedio + "/100", ant ? (lib.promedio >= ant.promedio ? "▲ " : "▼ ") + Math.abs(lib.promedio - ant.promedio) + " desde ayer" : "primer examen"),
+           tarjetaStat("Estudió hoy", lib.minutos + " min", lib.pasos_hoy.toLocaleString("es-AR") + " pasos · " + (lib.tokens_hoy / 1e6).toFixed(1) + " M tokens"),
+           tarjetaStat("Errores al escribir", lib.languagetool ? lib.languagetool.errores_cada_100 : "—", "cada 100 palabras (LanguageTool)"),
+           tarjetaStat("Tamaño del cerebro", (lib.parametros / 1e6).toFixed(1) + " M", lib.pasos_totales.toLocaleString("es-AR") + " pasos en total"));
+  if (lib.material && lib.material.charlas != null) S.append(tarjetaStat("Charlas de usuarios", lib.material.charlas.toLocaleString("es-AR"), "anónimas, se borran a los 6 meses"));
+  $("escuelaNotas").innerHTML = Object.entries(lib.notas).map(([t, n]) => `<div class="escTema"><span>${NOMBRE_TEMA[t] || t}</span><div class="escBarra"><i style="width:${n.nota}%;background:${n.nota >= 85 ? "#22c55e" : n.nota >= 65 ? "#f59e0b" : "#ef4444"}"></i></div><b>${n.nota}</b></div>`).join("") +
+    `<div style="margin-top:14px">${graficoHistorial(hist)}</div>`;
+  const M = $("escuelaMuestras"); M.innerHTML = "";
+  for (const m of lib.muestras || []) { const d = document.createElement("div"); d.className = "escMuestra"; d.textContent = "“" + m + "”"; M.appendChild(d); }
+  const plan = document.createElement("div"); plan.className = "escPlan"; plan.innerHTML = "<b>📋 Plan para mañana</b>"; (lib.plan_manana || []).forEach(c => { const p = document.createElement("div"); p.textContent = "• " + c; plan.appendChild(p); }); M.appendChild(plan);
+  const P = $("escuelaPractica"); P.innerHTML = "";
+  const items = (prac && prac.items) || [];
+  if (!items.length) { P.innerHTML = `<p class="tenue">Todavía no hay práctica. Revisá que la cuenta robot esté configurada (ROBOT_EMAIL y ROBOT_CLAVE en GitHub).</p>`; return; }
+  for (const it of items) {
+    const c = document.createElement("div"); c.className = "escQA";
+    const q = document.createElement("div"); q.className = "escQ"; q.textContent = "🙋 " + it.pregunta;
+    const a = document.createElement("div"); a.className = "escA"; a.textContent = it.respuesta || ("⚠️ " + (it.error || "sin respuesta"));
+    const acc = document.createElement("div"); acc.className = "escAcc";
+    const guardar = async (datos, boton) => {
+      try { await addDoc(collection(db, "escuela", "datos", "correcciones"), { pregunta: it.pregunta.slice(0, 300), respuesta: (it.respuesta || "").slice(0, 1500), ...datos, fecha: serverTimestamp() });
+        boton.textContent = "✓ Guardado"; acc.querySelectorAll("button").forEach(b => b.disabled = true); aviso("Iara lo va a estudiar en la próxima clase 📚"); }
+      catch (e) { aviso("No pude guardar: " + e.message + " (¿subiste las reglas nuevas?)"); }
+    };
+    const si = document.createElement("button"); si.className = "btn sec chico"; si.textContent = "👍 Bien"; si.onclick = () => guardar({ voto: 1 }, si);
+    const no = document.createElement("button"); no.className = "btn sec chico"; no.textContent = "👎 Mal"; no.onclick = () => guardar({ voto: -1 }, no);
+    const ed = document.createElement("button"); ed.className = "btn chico"; ed.textContent = "✏️ Corregir";
+    ed.onclick = () => {
+      if (c.querySelector("textarea")) return;
+      const ta = document.createElement("textarea"); ta.className = "campo"; ta.rows = 3; ta.placeholder = "Escribí cómo tendría que haber respondido Iara..."; ta.style.width = "100%"; ta.style.marginTop = "8px";
+      const ok = document.createElement("button"); ok.className = "btn chico"; ok.textContent = "Guardar corrección"; ok.style.marginTop = "6px";
+      ok.onclick = () => { const t = ta.value.trim(); if (t.length < 3) return aviso("Escribí la respuesta correcta"); guardar({ voto: -1, correccion: t.slice(0, 1500) }, ok); };
+      c.append(ta, ok); ta.focus();
+    };
+    acc.append(si, no, ed); c.append(q, a, acc); P.appendChild(c);
+  }
+}
+
 
 // =====================================================================
 // v36: RESUMEN DEL DÍA, MODO CLARO/OSCURO, TAMAÑO DE LETRA Y BÚSQUEDA COMBINADA
@@ -5670,7 +5781,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 36;
+const VERSION_IARA = 38;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -5886,6 +5997,158 @@ $("btnComenzar").onclick = async () => {
   entro = true; mostrarPantalla();
   if (usuario) setTimeout(() => hablar(conNombre(azar(["¡Hola{n}! Qué bueno verte.", "¡Hola{n}! ¿En qué te ayudo hoy?"]))), 600);
 };
+
+// =====================================================================
+// v38: IARA EN ENTRENAMIENTO — video obligatorio + aceptar, chat simple y "Iara te pregunta"
+// =====================================================================
+const RELANZAMIENTO = new Date(2027, 0, 1, 0, 0, 0);          // 1 de enero de 2027: vuelve la Iara completa
+const ID_AVISO = "escuela-2026-12";                             // si cambia, todos vuelven a ver el video una vez
+const VIDEO_AVISO = "aviso-iara.mp4";
+const MESES_GUARDADO = 6;
+const enPracticaRobot = () => { try { return localStorage.getItem("iara_practica") === "1"; } catch (e) { return false; } };
+const modoEscuela = () => Date.now() < RELANZAMIENTO.getTime() && !enPracticaRobot();
+const aceptoEntrenar = () => !!(usuario && perfil && perfil.aviso === ID_AVISO && !enPracticaRobot());
+function aplicarModoEscuela() {
+  const on = modoEscuela();
+  document.documentElement.classList.toggle("modoEscuela", on);
+  if (on) {
+    if ($("vistaMemoria") && !$("vistaMemoria").classList.contains("oculto")) mostrarVista("Inicio");
+  }
+}
+aplicarModoEscuela();
+setInterval(aplicarModoEscuela, 60000);                         // a las 00:00 del 1/1 se vuelve sola a la Iara completa
+
+// ---------- Guardar charlas para entrenar (anónimas: sin uid, sin nombre, sin mail) ----------
+const DATO_PERSONAL = /[\w.+-]+@[\w-]+\.\w+|\d{6,}|\b(contraseñ|clave|password|dni|cuil|cuit|tarjeta de cr|cbu|alias|direcci[oó]n|tel[eé]fono|celular)/i;
+async function guardarCharla(pregunta, respuesta, tipo) {
+  if (!aceptoEntrenar()) return;
+  const sinApodo = (x) => { const a = (perfil.apodo || "").trim(); return a.length > 1 ? x.split(", " + a).join("").split(" " + a).join("").split(a).join("") : x; };   // nunca se guarda tu nombre
+  pregunta = sinApodo((pregunta || "").trim()); respuesta = sinApodo((respuesta || "").trim());
+  if (pregunta.length < 2 || respuesta.length < 2 || DATO_PERSONAL.test(pregunta) || DATO_PERSONAL.test(respuesta)) return;
+  try { await addDoc(collection(db, "escuela", "datos", "charlas"), { pregunta: pregunta.slice(0, 500), respuesta: respuesta.slice(0, 2000), tipo, fecha: serverTimestamp() }); }
+  catch (e) { console.log("charla:", e.message); }
+}
+
+// ---------- Iara te pregunta a vos (para que le enseñes) ----------
+let preguntaPendiente = null, respuestasDesdePregunta = 0, preguntasDeSanti = null;
+const PALABRAS_ENSENAR = ["montaña", "avión", "lluvia", "amigo", "escuela", "mar", "viento", "perro", "libro", "música", "invierno", "ciudad", "fútbol", "estrella", "familia", "computadora", "bosque", "tren", "verano", "comida"];
+const PREGUNTAS_ENSENAR = [
+  () => `Escribí una oración con la palabra «${azar(PALABRAS_ENSENAR)}»`,
+  () => `¿Cómo le explicarías a un chico qué es ${azar(["la lluvia", "un avión", "el viento", "la luna", "un volcán", "el arcoíris", "la nieve"])}?`,
+  () => "¿Cómo saludarías a alguien que recién conocés?",
+  () => "¿Cómo le pedirías ayuda a alguien de forma amable?",
+  () => "Si te pregunto «¿cómo estás?», ¿qué me responderías?",
+  () => "¿Cómo despedirías a un amigo al final de una charla?",
+  () => "Contame en una oración algo que te guste hacer",
+  () => "¿Cómo le darías las gracias a alguien que te ayudó?",
+];
+async function elegirPreguntaParaVos() {
+  if (preguntasDeSanti === null) {
+    preguntasDeSanti = [];
+    try {
+      const r = await fetch(`https://raw.githubusercontent.com/${REPO_IARA}/main/escuela/preguntas.txt?v=${Date.now()}`, { cache: "no-store" });
+      const t = r.ok ? await r.text() : "";
+      preguntasDeSanti = t.split("\n").map(x => x.trim()).filter(x => x && !x.startsWith("#") && x.length < 200);
+    } catch (e) {}
+  }
+  return preguntasDeSanti.length && Math.random() < 0.4 ? azar(preguntasDeSanti) : azar(PREGUNTAS_ENSENAR)();
+}
+async function quizasPreguntarle() {
+  if (!modoEscuela() || !aceptoEntrenar() || preguntaPendiente || idiomaApp() === "en") return;
+  respuestasDesdePregunta++;
+  if (respuestasDesdePregunta < 3 || Math.random() > 0.6) return;
+  respuestasDesdePregunta = 0;
+  const q = await elegirPreguntaParaVos();
+  await esperar(1100);
+  if (ocupada || preguntaPendiente) return;
+  preguntaPendiente = q;
+  const texto = "🎓 Ahora te pregunto yo, para aprender: " + q;
+  const d = burbuja(texto, "ia", "🎓 Iara aprende");
+  const ultimo = [...document.querySelectorAll("#mensajes .msg.ia")].pop();
+  if (ultimo) {
+    ultimo.classList.add("msgEnsenar");
+    const pie = document.createElement("div"); pie.className = "ensenarPie";
+    pie.innerHTML = `<span class="tenue">${tx("Respondé abajo como lo dirías vos 👇", "Answer below 👇")}</span>`;
+    const saltar = document.createElement("button"); saltar.className = "btn sec chico"; saltar.textContent = tx("Saltar", "Skip");
+    saltar.onclick = () => { preguntaPendiente = null; pie.innerHTML = `<span class="tenue">${tx("Pregunta salteada", "Skipped")}</span>`; };
+    pie.appendChild(saltar);
+    (ultimo.querySelector(".nombre") || ultimo).parentElement.appendChild(pie);
+  }
+  sonido.recibir(); hablar(texto);
+  guardarMensaje({ texto, quien: "ia", origen: "🎓 Iara aprende" }).catch(() => {});
+  ultimo && ultimo.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+// Devuelve true si el mensaje era la respuesta a la pregunta de Iara (ya lo respondió acá)
+async function atenderEnsenanza(q) {
+  if (!preguntaPendiente || !q) return false;
+  const pregunta = preguntaPendiente; preguntaPendiente = null;
+  document.querySelectorAll(".ensenarPie").forEach(p => p.remove());
+  await guardarCharla(pregunta, q, "enseñanza");
+  await esperar(500);
+  const t = azar(["¡Gracias! Lo anoto para estudiarlo esta noche 📚", "¡Buenísimo! Con esto aprendo a hablar mejor 🧠", "¡Anotado! Gracias por enseñarme 💜"]);
+  burbuja(t, "ia", "🎓 Iara aprende"); sonido.recibir(); hablar(t);
+  await guardarMensaje({ texto: t, quien: "ia", origen: "🎓 Iara aprende" });
+  tocarChat();
+  return true;
+}
+
+// ---------- El video obligatorio antes de entrar ----------
+const necesitaAviso = () => usuario && !enPracticaRobot() && perfil.aviso !== ID_AVISO;
+function mostrarAviso(despues) {
+  if ($("avisoModal")) return;
+  const bienvenida = $("btnComenzar");
+  if (bienvenida && bienvenida.offsetParent !== null) { bienvenida.addEventListener("click", () => setTimeout(() => mostrarAviso(despues), 600), { once: true }); return; }
+  const m = document.createElement("div"); m.id = "avisoModal";
+  m.innerHTML = `<div class="avisoCaja">
+      <div class="avisoTitulo">${tx("Iara se está entrenando 🎓", "Iara is in training 🎓")}</div>
+      <div class="tenue" id="avisoSub">${tx("Antes de entrar, mirá este video. Es obligatorio y dura poco más de un minuto.", "Before entering, watch this short video (in Spanish). It's required.")}</div>
+      <div class="avisoVideo">
+        <video id="avisoVid" src="${VIDEO_AVISO}" playsinline preload="auto"></video>
+        <button id="avisoPlay" class="avisoPlay" title="Reproducir">▶</button>
+      </div>
+      <div class="avisoBarra"><i id="avisoProg"></i></div>
+      <div class="avisoTexto oculto" id="avisoTexto"></div>
+      <div class="avisoAcepto" id="avisoAcepto">
+        <p>${tx(`Al tocar <b>Aceptar</b>, aceptás que tus preguntas y las respuestas de Iara se guarden <b>de forma anónima</b> (sin tu nombre ni tu mail) durante <b>${MESES_GUARDADO} meses</b> para entrenarla, y que Iara puede equivocarse porque todavía está en desarrollo. No escribas datos personales.`,
+          `By tapping <b>Accept</b> you agree that your questions and Iara's answers are stored <b>anonymously</b> for <b>${MESES_GUARDADO} months</b> to train her, and that Iara may make mistakes while in development.`)}</p>
+        <div class="avisoBotones"><button class="btn sec chico" id="avisoNo">${tx("No acepto", "I don't accept")}</button>
+          <button class="btn" id="avisoSi" disabled>${tx("Mirá el video para continuar", "Watch the video to continue")}</button></div>
+      </div>
+    </div>`;
+  document.body.appendChild(m);
+  const v = $("avisoVid"), play = $("avisoPlay"), si = $("avisoSi");
+  let maxVisto = 0, listo = false;
+  const habilitar = () => { if (listo) return; listo = true; si.disabled = false; si.textContent = tx("Aceptar y entrar", "Accept and enter"); si.classList.add("brilla"); play.classList.add("oculto"); };
+  play.onclick = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); v.play().catch(() => {}); };
+  v.onplay = () => play.classList.add("oculto");
+  v.onpause = () => { if (!v.ended) { play.textContent = "▶"; play.classList.remove("oculto"); } };
+  v.onclick = () => { if (!v.paused) v.pause(); };
+  v.ontimeupdate = () => { if (!v.seeking && v.currentTime > maxVisto && v.currentTime - maxVisto < 1.5) maxVisto = v.currentTime; if (v.duration) $("avisoProg").style.width = (100 * v.currentTime / v.duration) + "%"; };
+  v.onseeking = () => { if (v.currentTime > maxVisto + 0.6) v.currentTime = maxVisto; };   // no se puede adelantar
+  v.onended = () => { $("avisoProg").style.width = "100%"; play.textContent = "↻"; play.classList.remove("oculto"); habilitar(); };
+  v.onerror = () => {   // sin video (sin internet): se muestra el texto y se puede aceptar después de leerlo
+    m.querySelector(".avisoVideo").classList.add("oculto"); m.querySelector(".avisoBarra").classList.add("oculto");
+    $("avisoSub").textContent = tx("No pude cargar el video. Leé esto antes de entrar:", "Couldn't load the video. Please read this:");
+    const t = $("avisoTexto"); t.classList.remove("oculto");
+    t.innerHTML = "<p>Iara se está remodelando: se está convirtiendo en un modelo que aprende, con su propio cerebro que estudia todos los días.</p><p>Como todavía está en desarrollo, puede funcionar mal o equivocarse. Mientras tanto funciona de forma simple: vos preguntás, ella responde, y a veces te pregunta a vos para aprender. Por ahora no hay clima, memoria, ajustes ni fondos.</p><p><b>Se relanza el 1 de enero de 2027</b>, aunque puede seguir teniendo algunos errores.</p>";
+    si.textContent = tx("Leé el texto (15 s)...", "Read the text (15 s)..."); setTimeout(habilitar, 15000);
+  };
+  $("avisoNo").onclick = async () => {
+    v.pause(); m.remove(); aviso(tx("Sin aceptar no podés usar Iara por ahora. ¡Te esperamos!", "You need to accept to use Iara for now."));
+    try { await signOut(auth); } catch (e) {}
+  };
+  si.onclick = async () => {
+    if (si.disabled) return;
+    si.disabled = true;
+    perfil.aviso = ID_AVISO;
+    try { await setDoc(docPerfil(), { aviso: ID_AVISO, aceptoEntrenar: { fecha: Date.now(), meses: MESES_GUARDADO } }, { merge: true }); } catch (e) { console.log("aviso:", e.message); }
+    v.pause(); m.classList.add("saliendo"); setTimeout(() => m.remove(), 300);
+    sonido.recibir && sonido.recibir();
+    aviso(tx("¡Gracias por ayudar a Iara a aprender! 💜", "Thanks for helping Iara learn! 💜"));
+    if (despues) setTimeout(despues, 500);
+  };
+}
+
 let esStaff = false, verPanel = false;
 function mostrarPantalla() {
   if (!entro) return;
@@ -5968,6 +6231,7 @@ async function cargarPanel() {
     if (!top.length) P.textContent = "Nada pendiente 🎉";
     top.forEach(x => { const d = document.createElement("div"); d.textContent = "• " + x.tema + "  (" + (x.veces || 1) + "×)"; P.appendChild(d); });
     $("staffHora").textContent = "Actualizado " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+    cargarEscuela().catch(e => console.log("escuela:", e.message));
   } catch (err) {
     $("staffHora").textContent = "Error: " + err.message + " (¿publicaste las reglas nuevas?)";
   }
@@ -6043,8 +6307,11 @@ onAuthStateChanged(auth, async (user) => {
     }
     catch (e) { aviso("Error con la base de datos: " + e.message); }
     actualizarUsuario(); cargarVoces(); actualizarSaludo(); climaInicio(); $("datoDia").textContent = azar(datosSegunIdioma());
-    if (esCuentaNueva && !perfil.tutorialVisto) { esCuentaNueva = false; setTimeout(mostrarTutorial, 700); }
-    else setTimeout(() => mostrarResumenInicio(), 600);
+    aplicarModoEscuela();
+    const tutorialPendiente = esCuentaNueva && !perfil.tutorialVisto && !modoEscuela(); esCuentaNueva = false;
+    if (necesitaAviso()) setTimeout(() => mostrarAviso(tutorialPendiente ? mostrarTutorial : null), 700);   // video obligatorio + Aceptar
+    else if (tutorialPendiente) setTimeout(mostrarTutorial, 700);
+    else if (!modoEscuela()) setTimeout(() => mostrarResumenInicio(), 600);
     nuevoChat();
     try { await cargarChats(); } catch (e) { aviso("No pude cargar tus chats: " + e.message); }
     try { esStaff = !!(await user.getIdTokenResult()).claims.staff; } catch (e) { esStaff = false; }
