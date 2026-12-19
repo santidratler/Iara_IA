@@ -1,19 +1,27 @@
 {
-  "favoritos": [],
+  "favoritos": [
+    "¡Hey{n}! Contame, ¿qué tenés ganas de saber?",
+    "¡Hola{n}!",
+    "¡Gracias! Lo anoto para estudiarlo esta noche 📚"
+  ],
   "evitar": [],
   "respuestas": {},
   "tipos": {
+    "Iara": {
+      "positivos": 7,
+      "negativos": 0
+    },
     "Comparación": {
       "positivos": 1,
       "negativos": 1
     },
-    "Iara": {
-      "positivos": 5,
-      "negativos": 0
-    },
     "Saludo y conector": {
-      "positivos": 4,
+      "positivos": 6,
       "negativos": 2
+    },
+    "Iara aprende": {
+      "positivos": 4,
+      "negativos": 0
     },
     "Iara cotizaciones  DolarApi": {
       "positivos": 1,
@@ -28,8 +36,16 @@
       "negativos": 0
     },
     "Internet Tavily": {
-      "positivos": 2,
+      "positivos": 3,
       "negativos": 2
+    },
+    "caché  Wikipedia": {
+      "positivos": 1,
+      "negativos": 0
+    },
+    "calculado en tu teléfono": {
+      "positivos": 1,
+      "negativos": 0
     }
   },
   "pendientes": []
