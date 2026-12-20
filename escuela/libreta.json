@@ -1,0 +1,127 @@
+{
+ "dia": 1,
+ "fecha": "2026-12-20T01:52:15.208353+00:00",
+ "minutos": 53,
+ "pasos_totales": 2486,
+ "pasos_hoy": 2486,
+ "tokens_hoy": 10182656,
+ "error": 0.174,
+ "notas": {
+  "concordancia": {
+   "nota": 93,
+   "preguntas": 120,
+   "fallos": [
+    {
+     "bien": "La historia del club tiene sus orígenes en la victoria de la selección de béisbol de Venezuela en la Serie Mundial de Béisbol de 1941.",
+     "eligio": "La historia del club tiene sus orígenes en la victoria de la selección de béisbol de Venezuela en el Serie Mundial de Béisbol de 1941."
+    },
+    {
+     "bien": "Sus fuerzas derrotaron a las de Mahmud Jan Puladín, pero pronto fueron disueltas por nuevos refuerzos.",
+     "eligio": "Sus fuerzas derrotaron a los de Mahmud Jan Puladín, pero pronto fueron disueltas por nuevos refuerzos."
+    }
+   ]
+  },
+  "numero": {
+   "nota": 87,
+   "preguntas": 110,
+   "fallos": [
+    {
+     "bien": "El pez ángel emperador es una especie de actinopterigio perciforme pomacántido que vive en los arrecifes coralinos del Indopacífico.",
+     "eligio": "El pez ángel emperador es una especie de actinopterigio perciforme pomacántido que vive en el arrecifes coralinos del Indopacífico."
+    },
+    {
+     "bien": "Antes de formar parte de la Real Fuerza Aérea Británica, tocó con el grupo de artistas \"The Allies\", un grupo de voluntarios que interpretaba para los soldados heridos que convalecían en la zona de Birmingham.",
+     "eligio": "Antes de formar parte de la Real Fuerza Aérea Británica, tocó con el grupo de artistas \"The Allies\", un grupo de voluntarios que interpretaba para el soldados heridos que convalecían en la zona de Birmingham."
+    }
+   ]
+  },
+  "verbos": {
+   "nota": 78,
+   "preguntas": 46,
+   "fallos": [
+    {
+     "bien": "En el predimensionamiento intervienen una serie de aspectos que involucran el criterio a considerar, por lo cual se tiene que tener en cuenta que estos parámetros pueden variar dependiendo de aspectos como la calidad de material, mano de obra calificada, etc.",
+     "eligio": "En el predimensionamiento intervienen una serie de aspectos que involucran el criterio a considerar, por lo cual se tiene que tener en cuenta que estos parámetros puede variar dependiendo de aspectos como la calidad de material, mano de obra calificada, etc."
+    },
+    {
+     "bien": "En la categoría reina, tuvo una nota negativa por el grave accidente del británico Barry Sheene, resultado del cual tuvo que serle amputado el meñique izquierdo.​ También sufrió un grave accidente el francés Christian Sarron, que tuvo que perderse el resto de la temporada.",
+     "eligio": "En la categoría reina, tuvo una nota negativa por el grave accidente del británico Barry Sheene, resultado del cual tuvo que serle amputado el meñique izquierdo.​ También sufrió un grave accidente el francés Christia Sarron, que tuvo que perderse el resto de la temporada."
+    }
+   ]
+  },
+  "tildes": {
+   "nota": 94,
+   "preguntas": 120,
+   "fallos": [
+    {
+     "bien": "Claves para reflexionar sobre un problema​ una guía pionera para afrontar y analizar la prostitución, la explotación sexual, el proxenetismo, el tráfico de mujeres y menores y la relación entre prostitución y violencia de género.",
+     "eligio": "Claves para reflexionar sobre un problema​ una guía pionera para afrontar y analizar la prostitución, la explotación sexual, el proxenetismo, el trafico de mujeres y menores y la relación entre prostitución y violencia de género."
+    },
+    {
+     "bien": "La primera que consiguió, de lente única, fue gracias a un préstamo que le hizo la propia familia con la que trabajaba.",
+     "eligio": "La primera que consiguio, de lente única, fue gracias a un préstamo que le hizo la propia familia con la que trabajaba."
+    }
+   ]
+  },
+  "orden": {
+   "nota": 92,
+   "preguntas": 120,
+   "fallos": [
+    {
+     "bien": "Participó el 25 de septiembre de 1828, en Bogotá, en el atentado contra el general Simón Bolívar denominado Conspiración Septembrina.",
+     "eligio": "Participó el 25 de septiembre de 1828, Bogotá, en en el atentado contra el general Simón Bolívar denominado Conspiración Septembrina."
+    },
+    {
+     "bien": "Es un aluminosilicato de sodio y calcio, con mucho más sodio que calcio .",
+     "eligio": "Es un aluminosilicato de sodio y calcio, mucho con más sodio que calcio ."
+    }
+   ]
+  },
+  "signos": {
+   "nota": 95,
+   "preguntas": 120,
+   "fallos": [
+    {
+     "bien": "En sus novelas describe las desigualdades del matrimonio, y siempre trataba sobre los derechos de la mujer en sus escritos.",
+     "eligio": "En sus novelas describe las desigualdades del matrimonio y, siempre trataba sobre los derechos de la mujer en sus escritos."
+    },
+    {
+     "bien": "Había sido reconocido previamente como una especie distinta por Jöns Jacob Berzelius en 1824, y fue nombrado por él como soda-spodumene , debido a su semejanza en aspecto al espodumena.",
+     "eligio": "Había sido reconocido previamente como una especie distinta por Jöns Jacob Berzelius en 1824 y, fue nombrado por él como soda-spodumene , debido a su semejanza en aspecto al espodumena."
+    }
+   ]
+  }
+ },
+ "promedio": 90,
+ "languagetool": {
+  "errores_cada_100": 6.4,
+  "tipos": {
+   "Posible error ortográfico": 3,
+   "Tipografía": 3,
+   "Diacríticos (tilde)": 1,
+   "Gramática": 1
+  }
+ },
+ "muestras": [
+  "La ciudad de Wakayama, Sawako Ariyoshi pasó parte de su infancia en Java. La regularidad H1 de u es suficiente para que esta ecuación integral",
+  "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a",
+  "Hola, soy Iara y la Universidad encabeza la investigación científica del país y prepara profesores e investigadores para todos otros universidades y instituciones. El año c",
+  "En el año 2010 tenía una población de 729 habitantes y una densidad poblacional de 8,32 personas por km².​\nEl municipio de Ellsworth se encuentra ubicado en las coordenadas 38°44",
+  "Los animales: encargo y búsqueda de personas desaparecidas ; búsqueda de prófugos de la justicia ; y búsqueda de armas de fuego . Este ro",
+  "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
+  "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
+ ],
+ "plan_manana": [
+  "Mañana estudia más «verbos» (nota 78).",
+  "Mañana estudia más «numero» (nota 87)."
+ ],
+ "parametros": 4846240,
+ "material": {
+  "wikipedia": 66,
+  "oraciones": 255,
+  "identidad": 3,
+  "practica": 0,
+  "correcciones_santi": 0,
+  "charlas": 13
+ }
+}

@@ -1,0 +1,18 @@
+[
+ {
+  "dia": 1,
+  "fecha": "2026-12-20",
+  "promedio": 90,
+  "error": 0.174,
+  "notas": {
+   "concordancia": 93,
+   "numero": 87,
+   "verbos": 78,
+   "tildes": 94,
+   "orden": 92,
+   "signos": 95
+  },
+  "lt": 6.4,
+  "muestra": "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a"
+ }
+]
