@@ -14,5 +14,21 @@
   },
   "lt": 6.4,
   "muestra": "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a"
+ },
+ {
+  "dia": 2,
+  "fecha": "2026-12-20",
+  "promedio": 91,
+  "error": 0.143,
+  "notas": {
+   "concordancia": 96,
+   "numero": 89,
+   "verbos": 83,
+   "tildes": 91,
+   "orden": 91,
+   "signos": 94
+  },
+  "lt": 8.8,
+  "muestra": "El avión denomington puede referirse a alguno de los siguientes lugares en Estados Unidos:\nMunicipio de Wilmington , un municipio ubicado"
  }
 ]

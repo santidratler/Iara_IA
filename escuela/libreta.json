@@ -1,127 +1,126 @@
 {
- "dia": 1,
- "fecha": "2026-12-20T01:52:15.208353+00:00",
+ "dia": 2,
+ "fecha": "2026-12-20T12:56:33.521178+00:00",
  "minutos": 53,
- "pasos_totales": 2486,
- "pasos_hoy": 2486,
- "tokens_hoy": 10182656,
- "error": 0.174,
+ "pasos_totales": 6083,
+ "pasos_hoy": 3597,
+ "tokens_hoy": 14733312,
+ "error": 0.143,
  "notas": {
   "concordancia": {
-   "nota": 93,
+   "nota": 96,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "La historia del club tiene sus orígenes en la victoria de la selección de béisbol de Venezuela en la Serie Mundial de Béisbol de 1941.",
-     "eligio": "La historia del club tiene sus orígenes en la victoria de la selección de béisbol de Venezuela en el Serie Mundial de Béisbol de 1941."
+     "bien": "Después de la secundaria, estudió en el Conservatorio de Róterdam.",
+     "eligio": "Después de la secundaria, estudió en la Conservatorio de Róterdam."
     },
     {
-     "bien": "Sus fuerzas derrotaron a las de Mahmud Jan Puladín, pero pronto fueron disueltas por nuevos refuerzos.",
-     "eligio": "Sus fuerzas derrotaron a los de Mahmud Jan Puladín, pero pronto fueron disueltas por nuevos refuerzos."
+     "bien": "La serie tuvo una gran acogida en la Unión Soviética, y a menudo suelen proyectar reposiciones.",
+     "eligio": "La serie tuvo un gran acogida en la Unión Soviética, y a menudo suelen proyectar reposiciones."
     }
    ]
   },
   "numero": {
-   "nota": 87,
-   "preguntas": 110,
+   "nota": 89,
+   "preguntas": 96,
    "fallos": [
     {
-     "bien": "El pez ángel emperador es una especie de actinopterigio perciforme pomacántido que vive en los arrecifes coralinos del Indopacífico.",
-     "eligio": "El pez ángel emperador es una especie de actinopterigio perciforme pomacántido que vive en el arrecifes coralinos del Indopacífico."
+     "bien": "Las fotografías que realizó como aficionado destacan especialmente la transformación de San Sebastián en el último…",
+     "eligio": "La fotografías que realizó como aficionado destacan especialmente la transformación de San Sebastián en el último…"
     },
     {
-     "bien": "Antes de formar parte de la Real Fuerza Aérea Británica, tocó con el grupo de artistas \"The Allies\", un grupo de voluntarios que interpretaba para los soldados heridos que convalecían en la zona de Birmingham.",
-     "eligio": "Antes de formar parte de la Real Fuerza Aérea Británica, tocó con el grupo de artistas \"The Allies\", un grupo de voluntarios que interpretaba para el soldados heridos que convalecían en la zona de Birmingham."
+     "bien": "La germinación de la semilla es muy alta, generalmente por encima del 80% en la mayoría de los lugares.",
+     "eligio": "La germinación de la semilla es muy alta, generalmente por encima del 80% en la mayoría de el lugares."
     }
    ]
   },
   "verbos": {
-   "nota": 78,
-   "preguntas": 46,
+   "nota": 83,
+   "preguntas": 52,
    "fallos": [
     {
-     "bien": "En el predimensionamiento intervienen una serie de aspectos que involucran el criterio a considerar, por lo cual se tiene que tener en cuenta que estos parámetros pueden variar dependiendo de aspectos como la calidad de material, mano de obra calificada, etc.",
-     "eligio": "En el predimensionamiento intervienen una serie de aspectos que involucran el criterio a considerar, por lo cual se tiene que tener en cuenta que estos parámetros puede variar dependiendo de aspectos como la calidad de material, mano de obra calificada, etc."
+     "bien": "Habitan el dosel y los bordes de bosques montanos de altitud, principalmente entre los 2100 y 3000 m.​\nEl género Cnemoscopus fue introducido por los ornitólogos estadounidenses Outram Bangs & Thomas Edward Penard en 1919, la especie tipo…",
+     "eligio": "Habita el dosel y los bordes de bosques montanos de altitud, principalmente entre los 2100 y 3000 m.​\nEl género Cnemoscopus fue introducido por los ornitólogos estadounidenses Outram Bangs & Thomas Edward Penard en 1919, la especie tipo…"
     },
     {
-     "bien": "En la categoría reina, tuvo una nota negativa por el grave accidente del británico Barry Sheene, resultado del cual tuvo que serle amputado el meñique izquierdo.​ También sufrió un grave accidente el francés Christian Sarron, que tuvo que perderse el resto de la temporada.",
-     "eligio": "En la categoría reina, tuvo una nota negativa por el grave accidente del británico Barry Sheene, resultado del cual tuvo que serle amputado el meñique izquierdo.​ También sufrió un grave accidente el francés Christia Sarron, que tuvo que perderse el resto de la temporada."
+     "bien": "Siendo alumno en Polonia en la parte ocupada por los alemanes, fue procesado por hablar en polaco en la escuela, por lo que sus padres lo enviaron a Lieja.",
+     "eligio": "Siendo alumno en Polonia en la parte ocupada por los alemanes, fue procesado por hablar en polaco en la escuela, por lo que sus padres lo envió a Lieja."
     }
    ]
   },
   "tildes": {
-   "nota": 94,
+   "nota": 91,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Claves para reflexionar sobre un problema​ una guía pionera para afrontar y analizar la prostitución, la explotación sexual, el proxenetismo, el tráfico de mujeres y menores y la relación entre prostitución y violencia de género.",
-     "eligio": "Claves para reflexionar sobre un problema​ una guía pionera para afrontar y analizar la prostitución, la explotación sexual, el proxenetismo, el trafico de mujeres y menores y la relación entre prostitución y violencia de género."
+     "bien": "Se halla situado en los 123°50′ de longitud y los 13°56′ de latitud; en terreno llano, a la orilla izquierda de un río.",
+     "eligio": "Se halla situado en los 123°50′ de longitud y los 13°56′ de latitud; en terreno llano, a la orilla izquierda de un rio."
     },
     {
-     "bien": "La primera que consiguió, de lente única, fue gracias a un préstamo que le hizo la propia familia con la que trabajaba.",
-     "eligio": "La primera que consiguio, de lente única, fue gracias a un préstamo que le hizo la propia familia con la que trabajaba."
+     "bien": "Él está casado hace bastante tiempo con Elena , mujer a la que ama y con la que tiene una hija, pero aun así no puede evitar ser infiel y traicionarla.",
+     "eligio": "Él está casado hace bastante tiempo con Elena , mujer a la que ama y con la que tiene una hija, pero aun asi no puede evitar ser infiel y traicionarla."
     }
    ]
   },
   "orden": {
-   "nota": 92,
+   "nota": 91,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Participó el 25 de septiembre de 1828, en Bogotá, en el atentado contra el general Simón Bolívar denominado Conspiración Septembrina.",
-     "eligio": "Participó el 25 de septiembre de 1828, Bogotá, en en el atentado contra el general Simón Bolívar denominado Conspiración Septembrina."
+     "bien": "Craig Breen fue un piloto de rally irlandés que compitió en el Campeonato Mundial de Rally y el Campeonato Europeo de Rally.​\nBreen comenzó su carrera siendo piloto de karting​ debutando en 1999 en campeonatos de Irlanda, y tiempo después se pasó a lo rallyes.",
+     "eligio": "Craig Breen fue un piloto de rally irlandés que compitió en el Campeonato Mundial de Rally y el Campeonato Europeo de Rally.​\nBreen comenzó su carrera siendo de piloto karting​ debutando en 1999 en campeonatos de Irlanda, y tiempo después se pasó a lo rallyes."
     },
     {
-     "bien": "Es un aluminosilicato de sodio y calcio, con mucho más sodio que calcio .",
-     "eligio": "Es un aluminosilicato de sodio y calcio, mucho con más sodio que calcio ."
+     "bien": "Empata a puntos con el estonio Egon Kaur, pero consiguió el campeonato al tener mayor número de tramos ganados en toda la temporada.",
+     "eligio": "Empata a puntos con el estonio Egon Kaur, pero consiguió el campeonato al tener mayor número de tramos en ganados toda la temporada."
     }
    ]
   },
   "signos": {
-   "nota": 95,
+   "nota": 94,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "En sus novelas describe las desigualdades del matrimonio, y siempre trataba sobre los derechos de la mujer en sus escritos.",
-     "eligio": "En sus novelas describe las desigualdades del matrimonio y, siempre trataba sobre los derechos de la mujer en sus escritos."
+     "bien": "Pecho profundo, lomo bien arqueado, riñón caído hacia la cola.",
+     "eligio": "Pecho profundo, lomo bien arqueado riñón, caído hacia la cola."
     },
     {
-     "bien": "Había sido reconocido previamente como una especie distinta por Jöns Jacob Berzelius en 1824, y fue nombrado por él como soda-spodumene , debido a su semejanza en aspecto al espodumena.",
-     "eligio": "Había sido reconocido previamente como una especie distinta por Jöns Jacob Berzelius en 1824 y, fue nombrado por él como soda-spodumene , debido a su semejanza en aspecto al espodumena."
+     "bien": "Litiga, arbitra y representa a clientes ante las agencias gubernamentales.",
+     "eligio": "Litiga arbitra, y representa a clientes ante las agencias gubernamentales."
     }
    ]
   }
  },
- "promedio": 90,
+ "promedio": 91,
  "languagetool": {
-  "errores_cada_100": 6.4,
+  "errores_cada_100": 8.8,
   "tipos": {
-   "Posible error ortográfico": 3,
-   "Tipografía": 3,
-   "Diacríticos (tilde)": 1,
-   "Gramática": 1
+   "Posible error ortográfico": 8,
+   "Tipografía": 1,
+   "Confusiones": 1
   }
  },
  "muestras": [
-  "La ciudad de Wakayama, Sawako Ariyoshi pasó parte de su infancia en Java. La regularidad H1 de u es suficiente para que esta ecuación integral",
-  "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a",
-  "Hola, soy Iara y la Universidad encabeza la investigación científica del país y prepara profesores e investigadores para todos otros universidades y instituciones. El año c",
-  "En el año 2010 tenía una población de 729 habitantes y una densidad poblacional de 8,32 personas por km².​\nEl municipio de Ellsworth se encuentra ubicado en las coordenadas 38°44",
-  "Los animales: encargo y búsqueda de personas desaparecidas ; búsqueda de prófugos de la justicia ; y búsqueda de armas de fuego . Este ro",
+  "La ciudad de Fleurieu es una península de Australia localizada en la parte central de la costa austral, en",
+  "El avión denomington puede referirse a alguno de los siguientes lugares en Estados Unidos:\nMunicipio de Wilmington , un municipio ubicado",
+  "Hola, soy Iara y en la primera mitad del siglo XX. La segunda \"Faunesa\" mantenía la cabeza en una posición más suave y estaba lig",
+  "En el año 2010 tenía una población de 176 habitantes y una densidad poblacional de 0,94 personas por km².​\nEl municipio 10 se encuentra ubicado en las coordenadas 39",
+  "Los animales ylo.​\nEl Distressor fue incluido en el Salón de la Fama de la TECnología en 2016 y ha",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
  "plan_manana": [
-  "Mañana estudia más «verbos» (nota 78).",
-  "Mañana estudia más «numero» (nota 87)."
+  "Mañana estudia más «verbos» (nota 83).",
+  "Mañana estudia más «numero» (nota 89)."
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 66,
-  "oraciones": 255,
+  "wikipedia": 59,
+  "oraciones": 234,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
-  "charlas": 13
+  "charlas": 14
  }
 }
