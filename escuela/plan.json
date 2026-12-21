@@ -1,12 +1,14 @@
 {
- "dia": 2,
+ "dia": 3,
  "foco": {
-  "verbos": 0.17,
-  "numero": 0.11
+  "verbos": 0.22,
+  "signos": 0.14,
+  "concordancia": 0.12
  },
  "consejos": [
-  "Mañana estudia más «verbos» (nota 83).",
-  "Mañana estudia más «numero» (nota 89)."
+  "Mañana estudia más «verbos» (nota 78).",
+  "Mañana estudia más «signos» (nota 86).",
+  "Mañana estudia más «concordancia» (nota 88)."
  ],
- "fecha": "2026-12-20"
+ "fecha": "2026-12-21"
 }

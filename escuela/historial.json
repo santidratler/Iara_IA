@@ -30,5 +30,21 @@
   },
   "lt": 8.8,
   "muestra": "El avión denomington puede referirse a alguno de los siguientes lugares en Estados Unidos:\nMunicipio de Wilmington , un municipio ubicado"
+ },
+ {
+  "dia": 3,
+  "fecha": "2026-12-21",
+  "promedio": 88,
+  "error": 0.145,
+  "notas": {
+   "concordancia": 88,
+   "numero": 91,
+   "verbos": 78,
+   "tildes": 89,
+   "orden": 93,
+   "signos": 86
+  },
+  "lt": 5.6,
+  "muestra": "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a"
  }
 ]

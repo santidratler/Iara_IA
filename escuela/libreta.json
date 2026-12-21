@@ -1,123 +1,124 @@
 {
- "dia": 2,
- "fecha": "2026-12-20T12:56:33.521178+00:00",
- "minutos": 53,
- "pasos_totales": 6083,
- "pasos_hoy": 3597,
- "tokens_hoy": 14733312,
- "error": 0.143,
+ "dia": 3,
+ "fecha": "2026-12-21T01:59:00.238362+00:00",
+ "minutos": 54,
+ "pasos_totales": 8162,
+ "pasos_hoy": 2079,
+ "tokens_hoy": 8515584,
+ "error": 0.145,
  "notas": {
   "concordancia": {
-   "nota": 96,
+   "nota": 88,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Después de la secundaria, estudió en el Conservatorio de Róterdam.",
-     "eligio": "Después de la secundaria, estudió en la Conservatorio de Róterdam."
+     "bien": "Nunca completó la secundaria, pero fue admitido en la «American University» de Tennessee en 1905.",
+     "eligio": "Nunca completó la secundaria, pero fue admitido en el «American University» de Tennessee en 1905."
     },
     {
-     "bien": "La serie tuvo una gran acogida en la Unión Soviética, y a menudo suelen proyectar reposiciones.",
-     "eligio": "La serie tuvo un gran acogida en la Unión Soviética, y a menudo suelen proyectar reposiciones."
+     "bien": "Tiene una altura de 5.438 m s. n. m.​​\nEl término \"Jatun Mundo Quri Warani\" contiene palabras en quechua y/o aymara .​​ Mundo es posiblemente una palabra hispanizada o una palabra de origen nativo alterada.",
+     "eligio": "Tiene un altura de 5.438 m s. n. m.​​\nEl término \"Jatun Mundo Quri Warani\" contiene palabras en quechua y/o aymara .​​ Mundo es posiblemente una palabra hispanizada o una palabra de origen nativo alterada."
     }
    ]
   },
   "numero": {
-   "nota": 89,
-   "preguntas": 96,
+   "nota": 91,
+   "preguntas": 88,
    "fallos": [
     {
-     "bien": "Las fotografías que realizó como aficionado destacan especialmente la transformación de San Sebastián en el último…",
-     "eligio": "La fotografías que realizó como aficionado destacan especialmente la transformación de San Sebastián en el último…"
+     "bien": "A un minuto de estos hombres se forma un grupo perseguidor de unas treinta unidades donde está Miguel Poblet pero…",
+     "eligio": "A un minuto de estos hombres se forma un grupo perseguidor de una treinta unidades donde está Miguel Poblet pero…"
     },
     {
-     "bien": "La germinación de la semilla es muy alta, generalmente por encima del 80% en la mayoría de los lugares.",
-     "eligio": "La germinación de la semilla es muy alta, generalmente por encima del 80% en la mayoría de el lugares."
+     "bien": "Allí dejó de meterse en líos, descubrió las chicas y todo \"fue genial\" porque ellos \"eran muy permisivos\".​ \nSu madre se les unió después; a los…",
+     "eligio": "Allí dejó de meterse en líos, descubrió la chicas y todo \"fue genial\" porque ellos \"eran muy permisivos\".​ \nSu madre se les unió después; a los…"
     }
    ]
   },
   "verbos": {
-   "nota": 83,
-   "preguntas": 52,
+   "nota": 78,
+   "preguntas": 54,
    "fallos": [
     {
-     "bien": "Habitan el dosel y los bordes de bosques montanos de altitud, principalmente entre los 2100 y 3000 m.​\nEl género Cnemoscopus fue introducido por los ornitólogos estadounidenses Outram Bangs & Thomas Edward Penard en 1919, la especie tipo…",
-     "eligio": "Habita el dosel y los bordes de bosques montanos de altitud, principalmente entre los 2100 y 3000 m.​\nEl género Cnemoscopus fue introducido por los ornitólogos estadounidenses Outram Bangs & Thomas Edward Penard en 1919, la especie tipo…"
+     "bien": "Otras características inusuales incluyen la presencia de dos aletas en forma de hoz y la carencia de los surcos en la garganta baja característicos de los rorcuales.",
+     "eligio": "Otras características inusuales incluye la presencia de dos aletas en forma de hoz y la carencia de los surcos en la garganta baja característicos de los rorcuales."
     },
     {
-     "bien": "Siendo alumno en Polonia en la parte ocupada por los alemanes, fue procesado por hablar en polaco en la escuela, por lo que sus padres lo enviaron a Lieja.",
-     "eligio": "Siendo alumno en Polonia en la parte ocupada por los alemanes, fue procesado por hablar en polaco en la escuela, por lo que sus padres lo envió a Lieja."
+     "bien": "La era Meiji fue un periodo en el que Japón se estaba occidentalizando, y muchos samuráis que perdieron su trabajo recibieron empleos que les eran totalmente nuevos.",
+     "eligio": "La era Meiji fue un periodo en el que Japón se estaba occidentalizando, y muchos samuráis que perdieron su trabajo recibió empleos que les eran totalmente nuevos."
     }
    ]
   },
   "tildes": {
-   "nota": 91,
+   "nota": 89,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Se halla situado en los 123°50′ de longitud y los 13°56′ de latitud; en terreno llano, a la orilla izquierda de un río.",
-     "eligio": "Se halla situado en los 123°50′ de longitud y los 13°56′ de latitud; en terreno llano, a la orilla izquierda de un rio."
+     "bien": "Dinorah Varsi ​ fue una pianista uruguaya de música clásica, considerada una de las mejores intérpretes de Chopin a nivel mundial.​​\nInició sus estudios de piano con Sarah Bourdillon en la Escuela Normal de Música de Montevideo.",
+     "eligio": "Dinorah Varsi ​ fue una pianista uruguaya de música clasica, considerada una de las mejores intérpretes de Chopin a nivel mundial.​​\nInició sus estudios de piano con Sarah Bourdillon en la Escuela Normal de Música de Montevideo."
     },
     {
-     "bien": "Él está casado hace bastante tiempo con Elena , mujer a la que ama y con la que tiene una hija, pero aun así no puede evitar ser infiel y traicionarla.",
-     "eligio": "Él está casado hace bastante tiempo con Elena , mujer a la que ama y con la que tiene una hija, pero aun asi no puede evitar ser infiel y traicionarla."
+     "bien": "La mayoría de los ataques de la Brigada a las fuerzas de la Corona fueron llevados a cabo por una Unidad de Servicio Activo dentro del 1.er Batallón, dirigida por Roger McCorley.",
+     "eligio": "La mayoría de los ataques de la Brigada a las fuerzas de la Corona fueron llevados a cabo por una Unidad de Servicio Activo dentro del 1.er Batallon, dirigida por Roger McCorley."
     }
    ]
   },
   "orden": {
-   "nota": 91,
+   "nota": 93,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Craig Breen fue un piloto de rally irlandés que compitió en el Campeonato Mundial de Rally y el Campeonato Europeo de Rally.​\nBreen comenzó su carrera siendo piloto de karting​ debutando en 1999 en campeonatos de Irlanda, y tiempo después se pasó a lo rallyes.",
-     "eligio": "Craig Breen fue un piloto de rally irlandés que compitió en el Campeonato Mundial de Rally y el Campeonato Europeo de Rally.​\nBreen comenzó su carrera siendo de piloto karting​ debutando en 1999 en campeonatos de Irlanda, y tiempo después se pasó a lo rallyes."
+     "bien": "El de panadero occidental fue uno de ellos.",
+     "eligio": "El panadero de occidental fue uno de ellos."
     },
     {
-     "bien": "Empata a puntos con el estonio Egon Kaur, pero consiguió el campeonato al tener mayor número de tramos ganados en toda la temporada.",
-     "eligio": "Empata a puntos con el estonio Egon Kaur, pero consiguió el campeonato al tener mayor número de tramos en ganados toda la temporada."
+     "bien": "Sena/Quina, la imortalidad del cangrejo es una película boliviana de Paolo Agazzi, estrenada el año 2005.",
+     "eligio": "Sena/Quina, la imortalidad del cangrejo es una película boliviana de Agazzi, Paolo estrenada el año 2005."
     }
    ]
   },
   "signos": {
-   "nota": 94,
+   "nota": 86,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Pecho profundo, lomo bien arqueado, riñón caído hacia la cola.",
-     "eligio": "Pecho profundo, lomo bien arqueado riñón, caído hacia la cola."
+     "bien": "La era Meiji fue un periodo en el que Japón se estaba occidentalizando, y muchos samuráis que perdieron su trabajo recibieron empleos que les eran totalmente nuevos.",
+     "eligio": "La era Meiji fue un periodo en el que Japón se estaba occidentalizando y, muchos samuráis que perdieron su trabajo recibieron empleos que les eran totalmente nuevos."
     },
     {
-     "bien": "Litiga, arbitra y representa a clientes ante las agencias gubernamentales.",
-     "eligio": "Litiga arbitra, y representa a clientes ante las agencias gubernamentales."
+     "bien": "Su cabecera es la localidad de San Juan Bautista Tlacoatzintepec.​\nEl municipio abarca 50.14 km² y se encuentra a una altitud promedio de 520 m s. n. m., oscilando entre 2000 y 100 m s. n. m.​​\nEn el censo de 2020 el municipio de San Juan Bautista Tlacoatzintepec contaba con 9 localidades.​",
+     "eligio": "Su cabecera es la localidad de San Juan Bautista Tlacoatzintepec.​\nEl municipio abarca 50.14 km² y se encuentra a una altitud promedio de 520 m s. n. m. oscilando, entre 2000 y 100 m s. n. m.​​\nEn el censo de 2020 el municipio de San Juan Bautista Tlacoatzintepec contaba con 9 localidades.​"
     }
    ]
   }
  },
- "promedio": 91,
+ "promedio": 88,
  "languagetool": {
-  "errores_cada_100": 8.8,
+  "errores_cada_100": 5.6,
   "tipos": {
-   "Posible error ortográfico": 8,
-   "Tipografía": 1,
-   "Confusiones": 1
+   "Posible error ortográfico": 4,
+   "Diacríticos (tilde)": 1,
+   "Tipografía": 1
   }
  },
  "muestras": [
-  "La ciudad de Fleurieu es una península de Australia localizada en la parte central de la costa austral, en",
-  "El avión denomington puede referirse a alguno de los siguientes lugares en Estados Unidos:\nMunicipio de Wilmington , un municipio ubicado",
-  "Hola, soy Iara y en la primera mitad del siglo XX. La segunda \"Faunesa\" mantenía la cabeza en una posición más suave y estaba lig",
-  "En el año 2010 tenía una población de 176 habitantes y una densidad poblacional de 0,94 personas por km².​\nEl municipio 10 se encuentra ubicado en las coordenadas 39",
-  "Los animales ylo.​\nEl Distressor fue incluido en el Salón de la Fama de la TECnología en 2016 y ha",
+  "La ciudad de Pakistán han dejado un saldo de 1355 muertes.​ Las inundaciones se causaron luego de una fuerte ola de cal",
+  "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a",
+  "Hola, soy Iara y después de29. Sky Tonia Ferreira es una cantante, compositora, modelo y actriz estadounidense. En sus h",
+  "En el año 2010 tenía una población de 697 habitantes y una densidad poblacional de 6,35 personas por km².​\nEl municipio de Dell Grove se encuentra ubicado en las",
+  "Los animales:.​\nLa oficina tiene su sede en Kiev, en la avenida Peremohy n.º 14 . El Adidas",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
  "plan_manana": [
-  "Mañana estudia más «verbos» (nota 83).",
-  "Mañana estudia más «numero» (nota 89)."
+  "Mañana estudia más «verbos» (nota 78).",
+  "Mañana estudia más «signos» (nota 86).",
+  "Mañana estudia más «concordancia» (nota 88)."
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 59,
-  "oraciones": 234,
+  "wikipedia": 58,
+  "oraciones": 221,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
