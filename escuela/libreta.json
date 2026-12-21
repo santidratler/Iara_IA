@@ -1,124 +1,123 @@
 {
- "dia": 3,
- "fecha": "2026-12-21T01:59:00.238362+00:00",
- "minutos": 54,
- "pasos_totales": 8162,
- "pasos_hoy": 2079,
- "tokens_hoy": 8515584,
- "error": 0.145,
+ "dia": 4,
+ "fecha": "2026-12-21T15:53:44.465836+00:00",
+ "minutos": 53,
+ "pasos_totales": 10995,
+ "pasos_hoy": 2833,
+ "tokens_hoy": 11603968,
+ "error": 0.137,
  "notas": {
   "concordancia": {
-   "nota": 88,
+   "nota": 89,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Nunca completó la secundaria, pero fue admitido en la «American University» de Tennessee en 1905.",
-     "eligio": "Nunca completó la secundaria, pero fue admitido en el «American University» de Tennessee en 1905."
+     "bien": "OO. de Atlanta de 1996 gana el oro en suelo, por delante del chino Li Xiaoshuang y del ruso Alexei Nemov .",
+     "eligio": "OO. de Atlanta de 1996 gana la oro en suelo, por delante del chino Li Xiaoshuang y del ruso Alexei Nemov ."
     },
     {
-     "bien": "Tiene una altura de 5.438 m s. n. m.​​\nEl término \"Jatun Mundo Quri Warani\" contiene palabras en quechua y/o aymara .​​ Mundo es posiblemente una palabra hispanizada o una palabra de origen nativo alterada.",
-     "eligio": "Tiene un altura de 5.438 m s. n. m.​​\nEl término \"Jatun Mundo Quri Warani\" contiene palabras en quechua y/o aymara .​​ Mundo es posiblemente una palabra hispanizada o una palabra de origen nativo alterada."
+     "bien": "Todos los varones Selk´nam, habitantes de la Tierra de Fuego, debían someterse a este proceso y solo durante ese periodo serían considerados bajo el término de klóketen.",
+     "eligio": "Todos los varones Selk´nam, habitantes de la Tierra de Fuego, debían someterse a esta proceso y solo durante ese periodo serían considerados bajo el término de klóketen."
     }
    ]
   },
   "numero": {
    "nota": 91,
-   "preguntas": 88,
+   "preguntas": 93,
    "fallos": [
     {
-     "bien": "A un minuto de estos hombres se forma un grupo perseguidor de unas treinta unidades donde está Miguel Poblet pero…",
-     "eligio": "A un minuto de estos hombres se forma un grupo perseguidor de una treinta unidades donde está Miguel Poblet pero…"
+     "bien": "Sirve para elaborar muchos postres, como el Baklava, así como comidas saladas como los briks y los böreks.",
+     "eligio": "Sirve para elaborar muchos postres, como el Baklava, así como comidas saladas como los briks y el böreks."
     },
     {
-     "bien": "Allí dejó de meterse en líos, descubrió las chicas y todo \"fue genial\" porque ellos \"eran muy permisivos\".​ \nSu madre se les unió después; a los…",
-     "eligio": "Allí dejó de meterse en líos, descubrió la chicas y todo \"fue genial\" porque ellos \"eran muy permisivos\".​ \nSu madre se les unió después; a los…"
+     "bien": "En el año 2010 tenía una población de 16470 habitantes y una densidad poblacional de 84,74 personas por km².​\nEl municipio de Platte se encuentra ubicado en las coordenadas 39°22′51″N 94°31′49″O.",
+     "eligio": "En el año 2010 tenía una población de 16470 habitantes y una densidad poblacional de 84,74 personas por km².​\nEl municipio de Platte se encuentra ubicado en la coordenadas 39°22′51″N 94°31′49″O."
     }
    ]
   },
   "verbos": {
-   "nota": 78,
-   "preguntas": 54,
+   "nota": 85,
+   "preguntas": 48,
    "fallos": [
     {
-     "bien": "Otras características inusuales incluyen la presencia de dos aletas en forma de hoz y la carencia de los surcos en la garganta baja característicos de los rorcuales.",
-     "eligio": "Otras características inusuales incluye la presencia de dos aletas en forma de hoz y la carencia de los surcos en la garganta baja característicos de los rorcuales."
+     "bien": "Fue artista estable en Berna desde 1961-63, en Wiesbaden de 1964-66 y en Colonia hasta 1969.",
+     "eligio": "Fue artista estable en Berna desde 1961-63, en Wiesbade de 1964-66 y en Colonia hasta 1969."
     },
     {
-     "bien": "La era Meiji fue un periodo en el que Japón se estaba occidentalizando, y muchos samuráis que perdieron su trabajo recibieron empleos que les eran totalmente nuevos.",
-     "eligio": "La era Meiji fue un periodo en el que Japón se estaba occidentalizando, y muchos samuráis que perdieron su trabajo recibió empleos que les eran totalmente nuevos."
+     "bien": "Nixon y Agnew derrotaron a los candidatos demócratas, el senador George McGovern, de Dakota del Sur, y su compañero de fórmula, el embajador de Estados Unidos Sargent Shriver, de Maryland.",
+     "eligio": "Nixon y Agnew derrotó a los candidatos demócratas, el senador George McGovern, de Dakota del Sur, y su compañero de fórmula, el embajador de Estados Unidos Sargent Shriver, de Maryland."
     }
    ]
   },
   "tildes": {
-   "nota": 89,
+   "nota": 97,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Dinorah Varsi ​ fue una pianista uruguaya de música clásica, considerada una de las mejores intérpretes de Chopin a nivel mundial.​​\nInició sus estudios de piano con Sarah Bourdillon en la Escuela Normal de Música de Montevideo.",
-     "eligio": "Dinorah Varsi ​ fue una pianista uruguaya de música clasica, considerada una de las mejores intérpretes de Chopin a nivel mundial.​​\nInició sus estudios de piano con Sarah Bourdillon en la Escuela Normal de Música de Montevideo."
+     "bien": "La sala de espectadores es de estilo Renacimiento Italiano.​\nEl diario El Comercio señaló respecto a la primera noche del teatro lo siguiente:\n \nEn 1929, el Teatro Forero fue comprado por la Municipalidad Metropolitana de Lima y su nombre fue cambiado, pasando a ser el Teatro Municipal…",
+     "eligio": "La sala de espectadores es de estilo Renacimiento Italiano.​\nEl diario El Comercio señalo respecto a la primera noche del teatro lo siguiente:\n \nEn 1929, el Teatro Forero fue comprado por la Municipalidad Metropolitana de Lima y su nombre fue cambiado, pasando a ser el Teatro Municipal…"
     },
     {
-     "bien": "La mayoría de los ataques de la Brigada a las fuerzas de la Corona fueron llevados a cabo por una Unidad de Servicio Activo dentro del 1.er Batallón, dirigida por Roger McCorley.",
-     "eligio": "La mayoría de los ataques de la Brigada a las fuerzas de la Corona fueron llevados a cabo por una Unidad de Servicio Activo dentro del 1.er Batallon, dirigida por Roger McCorley."
+     "bien": "La diócesis de Khammam es una circunscripción eclesiástica de la Iglesia católica en India.",
+     "eligio": "La diócesis de Khammam es una circunscripción eclesiástica de la Iglesia catolica en India."
     }
    ]
   },
   "orden": {
-   "nota": 93,
+   "nota": 95,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "El de panadero occidental fue uno de ellos.",
-     "eligio": "El panadero de occidental fue uno de ellos."
+     "bien": "Tenía 62 864 habitantes en 2010​\nLa ciudad más cercana es Kurgáninsk, 30 km al norte.",
+     "eligio": "Tenía 864 62 habitantes en 2010​\nLa ciudad más cercana es Kurgáninsk, 30 km al norte."
     },
     {
-     "bien": "Sena/Quina, la imortalidad del cangrejo es una película boliviana de Paolo Agazzi, estrenada el año 2005.",
-     "eligio": "Sena/Quina, la imortalidad del cangrejo es una película boliviana de Agazzi, Paolo estrenada el año 2005."
+     "bien": "Fue nombrado en honor a Donald SC y Delia West de Wareham, Dorset.",
+     "eligio": "Fue en nombrado honor a Donald SC y Delia West de Wareham, Dorset."
     }
    ]
   },
   "signos": {
-   "nota": 86,
+   "nota": 93,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "La era Meiji fue un periodo en el que Japón se estaba occidentalizando, y muchos samuráis que perdieron su trabajo recibieron empleos que les eran totalmente nuevos.",
-     "eligio": "La era Meiji fue un periodo en el que Japón se estaba occidentalizando y, muchos samuráis que perdieron su trabajo recibieron empleos que les eran totalmente nuevos."
+     "bien": "Especialmente en el Frente Oriental, los términos \"partisano\" y \"bandido\" fueron aplicados por el aparato de seguridad nazi a judíos, comunistas, funcionarios estatales soviéticos, rezagados del Ejército Rojo y cualquier otra persona que se considerara un riesgo para la seguridad.",
+     "eligio": "Especialmente en el Frente Oriental, los términos \"partisano\" y \"bandido\" fueron aplicados por el aparato de seguridad nazi a judíos comunistas,, funcionarios estatales soviéticos, rezagados del Ejército Rojo y cualquier otra persona que se considerara un riesgo para la seguridad."
     },
     {
-     "bien": "Su cabecera es la localidad de San Juan Bautista Tlacoatzintepec.​\nEl municipio abarca 50.14 km² y se encuentra a una altitud promedio de 520 m s. n. m., oscilando entre 2000 y 100 m s. n. m.​​\nEn el censo de 2020 el municipio de San Juan Bautista Tlacoatzintepec contaba con 9 localidades.​",
-     "eligio": "Su cabecera es la localidad de San Juan Bautista Tlacoatzintepec.​\nEl municipio abarca 50.14 km² y se encuentra a una altitud promedio de 520 m s. n. m. oscilando, entre 2000 y 100 m s. n. m.​​\nEn el censo de 2020 el municipio de San Juan Bautista Tlacoatzintepec contaba con 9 localidades.​"
+     "bien": "A partir de 2010 dirigió un desarrollo de esa obra, que el diario El País publicó a partir de 2011 bajo el título La Enciclopedia de El País, en 16 tomos y 2.048 páginas.",
+     "eligio": "A partir de 2010 dirigió un desarrollo de esa obra, que el diario El País publicó a partir de 2011 bajo el título La Enciclopedia de El País en, 16 tomos y 2.048 páginas."
     }
    ]
   }
  },
- "promedio": 88,
+ "promedio": 92,
  "languagetool": {
-  "errores_cada_100": 5.6,
+  "errores_cada_100": 7.1,
   "tipos": {
-   "Posible error ortográfico": 4,
+   "Posible error ortográfico": 5,
    "Diacríticos (tilde)": 1,
-   "Tipografía": 1
+   "Concordancia en grupos nominales": 1
   }
  },
  "muestras": [
-  "La ciudad de Pakistán han dejado un saldo de 1355 muertes.​ Las inundaciones se causaron luego de una fuerte ola de cal",
+  "La ciudad de Defensa Nacional de Finlandia también se encuentra en la isla. El Arena Independência conocido anteriormente como Estadio Rai",
   "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a",
-  "Hola, soy Iara y después de29. Sky Tonia Ferreira es una cantante, compositora, modelo y actriz estadounidense. En sus h",
-  "En el año 2010 tenía una población de 697 habitantes y una densidad poblacional de 6,35 personas por km².​\nEl municipio de Dell Grove se encuentra ubicado en las",
-  "Los animales:.​\nLa oficina tiene su sede en Kiev, en la avenida Peremohy n.º 14 . El Adidas",
+  "Hola, soy Iara y el vida en 1812 por el escultor vienés, Franz Klein.​\nEn el pedestal se lee lo siguiente:",
+  "En el año 2005, Watson apareció en alrededor de 43 largometrajes como Sommersby, Something to T",
+  "Los animales de 200 especies diferentes, 50 de ellos en peligro de extinción, sitos en diversas zonas acotadas y que mantien",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
  "plan_manana": [
-  "Mañana estudia más «verbos» (nota 78).",
-  "Mañana estudia más «signos» (nota 86).",
-  "Mañana estudia más «concordancia» (nota 88)."
+  "Mañana estudia más «verbos» (nota 85).",
+  "Mañana estudia más «concordancia» (nota 89)."
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 58,
-  "oraciones": 221,
+  "wikipedia": 62,
+  "oraciones": 231,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
