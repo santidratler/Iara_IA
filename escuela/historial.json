@@ -78,5 +78,21 @@
   },
   "lt": 6.8,
   "muestra": "El avión de reacción transónico, biplaza y monomotor que reemplazaría a los obsoletos entrenadores CAS"
+ },
+ {
+  "dia": 6,
+  "fecha": "2026-12-23",
+  "promedio": 91,
+  "error": 0.143,
+  "notas": {
+   "concordancia": 92,
+   "numero": 90,
+   "verbos": 90,
+   "tildes": 90,
+   "orden": 94,
+   "signos": 92
+  },
+  "lt": 6.4,
+  "muestra": "El avión de Emilieta, era oriunda de Borjas Blancas aunque residía habitualmente en Barcelona. En 2019, g"
  }
 ]

@@ -1,122 +1,121 @@
 {
- "dia": 5,
- "fecha": "2026-12-22T14:47:44.064307+00:00",
+ "dia": 6,
+ "fecha": "2026-12-23T14:32:15.994755+00:00",
  "minutos": 53,
- "pasos_totales": 13447,
- "pasos_hoy": 2452,
- "tokens_hoy": 10043392,
- "error": 0.142,
+ "pasos_totales": 15526,
+ "pasos_hoy": 2079,
+ "tokens_hoy": 8515584,
+ "error": 0.143,
  "notas": {
   "concordancia": {
    "nota": 92,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "En 1996 presentó el programa Que te doy con el pico de la plancha, programa de debate con llamadas del público y unos 6 debatientes, donde se discutía sobre diferentes temas como la Iglesia, el sexo, etc., y donde uno de los invitados fue el actor y productor porno Torbe.",
-     "eligio": "En 1996 presentó el programa Que te doy con el pico de la plancha, programa de debate con llamadas del público y unos 6 debatientes, donde se discutía sobre diferentes temas como la Iglesia, la sexo, etc., y donde uno de los invitados fue el actor y productor porno Torbe."
+     "bien": "FRBRoo es la versión orientada a objetos de las FRBR .",
+     "eligio": "FRBRoo es el versión orientada a objetos de las FRBR ."
     },
     {
-     "bien": "Las principales ciudades con vistas al golfo son San Felice Circeo, Terracina, Sperlonga, Gaeta, Formia, Minturno, Sessa Aurunca, Cellole, Mondragone, Castel Volturno y Bacoli.",
-     "eligio": "Los principales ciudades con vistas al golfo son San Felice Circeo, Terracina, Sperlonga, Gaeta, Formia, Minturno, Sessa Aurunca, Cellole, Mondragone, Castel Volturno y Bacoli."
+     "bien": "Era la esposa del príncipe Minu, un descendiente del emperador Bidatsu y cuidó como madre a los príncipes Katsuragi y Sai…",
+     "eligio": "Era el esposa del príncipe Minu, un descendiente del emperador Bidatsu y cuidó como madre a los príncipes Katsuragi y Sai…"
     }
    ]
   },
   "numero": {
-   "nota": 89,
-   "preguntas": 90,
+   "nota": 90,
+   "preguntas": 96,
    "fallos": [
     {
-     "bien": "George Hainsworth fue un portero profesional canadiense de hockey sobre hielo que jugó para los Montreal Canadiens y Toronto Maple Leafs en la Liga Nacional de Hockey .",
-     "eligio": "George Hainsworth fue un portero profesional canadiense de hockey sobre hielo que jugó para el Montreal Canadiens y Toronto Maple Leafs en la Liga Nacional de Hockey ."
+     "bien": "Se publicó en números de unas 140-180 páginas mientras fue periódico mensual, para bajar a la mitad cuando se convirtió en quincenal.",
+     "eligio": "Se publicó en números de una 140-180 páginas mientras fue periódico mensual, para bajar a la mitad cuando se convirtió en quincenal."
     },
     {
-     "bien": "Por su parte la familia Henkel, se hizo de los servicios del destacado preparador físico Filiberto Navas Valdés, quien se distinguía por su trayectoria en el atletismo, el basquetbol…",
-     "eligio": "Por su parte la familia Henkel, se hizo de el servicios del destacado preparador físico Filiberto Navas Valdés, quien se distinguía por su trayectoria en el atletismo, el basquetbol…"
+     "bien": "En contraste con los modelos entidad relación y otras estructuras de datos tradicionales, una ontología pretende describir el mundo desde el punto de vista de un sistema de información, en vez de ser una estructura de datos.",
+     "eligio": "En contraste con el modelos entidad relación y otras estructuras de datos tradicionales, una ontología pretende describir el mundo desde el punto de vista de un sistema de información, en vez de ser una estructura de datos."
     }
    ]
   },
   "verbos": {
-   "nota": 82,
-   "preguntas": 33,
+   "nota": 90,
+   "preguntas": 49,
    "fallos": [
     {
-     "bien": "Los III Juegos de los Pequeños Estados de Europa se celebraron en la República de Chipre durante el mes de mayo de 1989.",
-     "eligio": "Los III Juegos de los Pequeños Estados de Europa se celebró en la República de Chipre durante el mes de mayo de 1989."
+     "bien": "Dado que los promotores son tejido-específico, diferentes tejidos expresan diferentes\nproductos proteicos de un mismo…",
+     "eligio": "Dado que los promotores son tejido-específico, diferentes tejidos expresa diferentes\nproductos proteicos de un mismo…"
     },
     {
-     "bien": "Sus primeras apariciones en TeleBilbao consistían en preguntas de calle acompañado de un cámara y micrófono en mano.",
-     "eligio": "Sus primeras apariciones en TeleBilbao consistía en preguntas de calle acompañado de un cámara y micrófono en mano."
+     "bien": "Se unió al Eerste Klasse en la temporada 1970-71 con el entrenador Joop van Basten, padre del legendario delantero holandés Marco van Basten , y consiguió su primer título de liga en 1974.",
+     "eligio": "Se unió al Eerste Klasse en la temporada 1970-71 con el entrenador Joop van Basten, padre del legendario delantero holandés Marco van Baste , y consiguió su primer título de liga en 1974."
     }
    ]
   },
   "tildes": {
-   "nota": 98,
+   "nota": 90,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "En octubre de 2020 Airbus DS España dio a conocer el programa públicamente como un \"programa diseñado por y para España\" que proporcionaría al Ejército del Aire español las capacidades operativas de entrenamiento requeridas en el futuro por los…",
-     "eligio": "En octubre de 2020 Airbus DS España dio a conocer el programa públicamente como un \"programa diseñado por y para España\" que proporcionaria al Ejército del Aire español las capacidades operativas de entrenamiento requeridas en el futuro por los…"
+     "bien": "Terra Lliure reivindicó el atentado mediante un comunicado enviado a TV3​ en donde una voz anónima afirmaba que el atentado iba dirigido contra el \"opresor\" Estado español, y lamentaba que un \"accidente\" hubiera causado \"la pérdida de la vida a una persona inocente\".",
+     "eligio": "Terra Lliure reivindicó el atentado mediante un comunicado enviado a TV3​ en donde una voz anonima afirmaba que el atentado iba dirigido contra el \"opresor\" Estado español, y lamentaba que un \"accidente\" hubiera causado \"la pérdida de la vida a una persona inocente\"."
     },
     {
-     "bien": "La humanidad, la sociedad, es la que construye los valores y las costumbres, nada está dado en la naturaleza.​\nSegún el científico del lenguaje José M.",
-     "eligio": "La humanidad, la sociedad, es la que construye los valores y las costumbres, nada esta dado en la naturaleza.​\nSegún el científico del lenguaje José M."
+     "bien": "Montréal, , Canadá: Éditions Québec Amérique. 1987. p…",
+     "eligio": "Montréal, , Canada: Éditions Québec Amérique. 1987. p…"
     }
    ]
   },
   "orden": {
-   "nota": 92,
+   "nota": 94,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "La destrucción del hábitat es la única amenaza que se sabe de la especie.",
-     "eligio": "La destrucción hábitat del es la única amenaza que se sabe de la especie."
+     "bien": "Era la esposa del príncipe Minu, un descendiente del emperador Bidatsu y cuidó como madre a los príncipes Katsuragi y Sai…",
+     "eligio": "Era la esposa príncipe del Minu, un descendiente del emperador Bidatsu y cuidó como madre a los príncipes Katsuragi y Sai…"
     },
     {
-     "bien": "Tenemos la capacidad de hacer buenas grabaciones…",
-     "eligio": "Tenemos la capacidad hacer de buenas grabaciones…"
+     "bien": "TOBE Co., Ltd. es una agencia de entretenimiento japonesa con sede en Tokio,​ fundada el 16 de marzo de 2023.",
+     "eligio": "TOBE Co., Ltd. es una agencia de japonesa entretenimiento con sede en Tokio,​ fundada el 16 de marzo de 2023."
     }
    ]
   },
   "signos": {
-   "nota": 96,
+   "nota": 92,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Federer no solo había ganado ese partido, sino que logró coronarse campeón de Wimbledon por cuarto año consecutivo y también estaba buscando igualar el récord de Björn Borg de cinco Wimbledon consecutivos.",
-     "eligio": "Federer no solo había ganado ese partido sino, que logró coronarse campeón de Wimbledon por cuarto año consecutivo y también estaba buscando igualar el récord de Björn Borg de cinco Wimbledon consecutivos."
+     "bien": "Fue el tercero de cuatro hermanos que emprendieron, los cuatro, la carrera militar; el mayor en Caballería, llegando al grado de Coronel, y los tres restantes en artillería, llegando al grado de General.",
+     "eligio": "Fue el tercero de cuatro hermanos que emprendieron, los cuatro, la carrera militar; el mayor en Caballería, llegando al grado de Coronel y, los tres restantes en artillería, llegando al grado de General."
     },
     {
-     "bien": "Antonio Marichalar, IX Marqués de Montesa fue un crítico literario e historiador español.",
-     "eligio": "Antonio Marichalar IX, Marqués de Montesa fue un crítico literario e historiador español."
+     "bien": "Lo único que saben de su futura víctima es que aparecerá por la puerta del sótano, momento en el que deberán darle muerte.",
+     "eligio": "Lo único que saben de su futura víctima es que aparecerá por la puerta del sótano momento, en el que deberán darle muerte."
     }
    ]
   }
  },
- "promedio": 92,
+ "promedio": 91,
  "languagetool": {
-  "errores_cada_100": 6.8,
+  "errores_cada_100": 6.4,
   "tipos": {
    "Posible error ortográfico": 5,
-   "Errores ortográficos": 1
+   "Diacríticos (tilde)": 1
   }
  },
  "muestras": [
-  "La ciudad decisión definitiva tampoco fue fácil y, quizás, la desgracia de los terremotos… Tony Haw",
-  "El avión de reacción transónico, biplaza y monomotor que reemplazaría a los obsoletos entrenadores CAS",
-  "Hola, soy Iara y Thuano. Nació en la localidad valenciana de Gandía el 1 de enero de 1810, con seis años de",
-  "En el año 1450 a. La historia de Las siete serpientes comienza en las Baklands, una tierra de nadie entre la",
-  "Los animales usadores CASA C-101 Aviojet y F-5 Freedom Fighter utilizados por el Ejér",
+  "La ciudad de Brown es una deportista canadiense que compite en ciclismo en las modalidades de pista, especialista en la",
+  "El avión de Emilieta, era oriunda de Borjas Blancas aunque residía habitualmente en Barcelona. En 2019, g",
+  "Hola, soy Iara y Los Lagos. Escribió una tesis doctoral, La création chez Stendhal, essai",
+  "En el año 2016, protagonizó un documental titulado I Am Your Father sobre su experiencia durante el rodaje de S",
+  "Los animales de la Segunda Guerra Mundial. Era un monoplano de ala alta con una relación de aspecto de 11,4; el a",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
  "plan_manana": [
-  "Mañana estudia más «verbos» (nota 82).",
-  "Mañana estudia más «numero» (nota 89)."
+  "Seguir leyendo y practicando 📚"
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 52,
-  "oraciones": 219,
+  "wikipedia": 57,
+  "oraciones": 231,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
