@@ -1,7 +1,7 @@
 {
   "minutos": 60,
   "preguntas_por_dia": 30,
-  "articulos_por_dia": 1500,
+  "articulos_por_dia": 500,
   "preguntas_examen": 120,
   "modelo": { "d": 224, "capas": 5, "cabezas": 4, "contexto": 128, "drop": 0.1 },
   "_ayuda": "minutos = cuánto estudia Iara por día (máximo 300). Cuando ya escriba bien, bajalo a 40 o 30. No cambies 'modelo' después del primer día: el cerebro tiene ese tamaño."
