@@ -60,6 +60,7 @@ jobs:
         run: |
           gh release view cerebro >/dev/null 2>&1 || gh release create cerebro --title "Cerebro de Iara" --notes "El modelo propio de Iara. Se actualiza solo todos los días."
           gh release upload cerebro cerebro/iara.pt cerebro/iara-liviano.pt cerebro/tokens.json --clobber
+          [ -f cerebro/wiki.json.gz ] && gh release upload cerebro cerebro/wiki.json.gz --clobber || true
       - name: Guardar la libreta
         run: |
           git config user.name "Escuela de Iara"
