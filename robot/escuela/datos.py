@@ -1,33 +1,63 @@
 """Lo que Iara estudia cada día: Wikipedia en español, quién es ella, su práctica y las correcciones de Santi."""
-import json, os, random, re, time, urllib.parse, urllib.request
+import gzip, json, os, random, re, time, urllib.error, urllib.parse, urllib.request
 
 UA = {"User-Agent": "IaraEscuela/1.0 (proyecto escolar gratuito; github.com/santidratler/Iara_IA)"}
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ESC = os.path.join(RAIZ, "escuela")
 
-def pedir(url, intentos=3):
+def pedir(url, intentos=5):
+    """Pide un JSON. Si el servidor dice 429 (demasiados pedidos), espera lo que pide (Retry-After) y reintenta."""
     for i in range(intentos):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r: return json.load(r)
-        except Exception as e:
+        except urllib.error.HTTPError as e:
+            if i == intentos - 1: raise
+            if e.code == 429:
+                try: espera = int(e.headers.get("Retry-After", ""))
+                except ValueError: espera = 0
+                time.sleep(min(120, max(espera, 15 * (i + 1))))
+            else:
+                time.sleep(2 + i * 3)
+        except Exception:
             if i == intentos - 1: raise
             time.sleep(2 + i * 3)
 
-def wikipedia_al_azar(cuantos=1500, limite_seg=420):
-    """Artículos al azar de Wikipedia en español (el texto completo, limpio). Cada día son otros."""
-    textos, titulos, t0 = [], [], time.time()
-    while len(textos) < cuantos and time.time() - t0 < limite_seg:
+def wikipedia_al_azar(cuantos=1500, limite_seg=600, cache_dir=None):
+    """Artículos al azar de Wikipedia en español (el texto completo, limpio). Cada día son otros.
+    Si Wikipedia no contesta (por ejemplo, error 429), usa los artículos guardados de días anteriores
+    (cache_dir/wiki.json.gz, que viaja en el release "cerebro"), así la clase nunca se queda sin material."""
+    textos, titulos, t0, fallos = [], [], time.time(), 0
+    while len(textos) < cuantos and time.time() - t0 < limite_seg and fallos < 8:
         try:
             d = pedir("https://es.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "generator": "random", "grnnamespace": 0, "grnlimit": 20,
-                      "prop": "extracts", "explaintext": 1, "exlimit": 20, "exchars": 6000, "format": "json"}))
+                      "prop": "extracts", "explaintext": 1, "exlimit": 20, "exchars": 6000, "format": "json", "maxlag": 5}))
+            fallos = 0
         except Exception as e:
-            print("wikipedia:", e); time.sleep(5); continue
+            fallos += 1; print("wikipedia:", e); time.sleep(10); continue
         for p in (d.get("query") or {}).get("pages", {}).values():
             t = limpiar(p.get("extract", ""))
             if len(t) > 400:
                 textos.append(t); titulos.append(p.get("title", ""))
-        time.sleep(0.4)   # sin apurar a Wikipedia
-    print(f"Wikipedia: {len(textos)} artículos")
+        time.sleep(1.5)   # sin apurar a Wikipedia
+    print(f"Wikipedia: {len(textos)} artículos nuevos")
+    if cache_dir:
+        arch = os.path.join(cache_dir, "wiki.json.gz")
+        viejos = []
+        if os.path.exists(arch):
+            try: viejos = json.load(gzip.open(arch, "rt", encoding="utf-8"))
+            except Exception as e: print("cache wikipedia:", e)
+        if len(textos) < cuantos // 3 and viejos:
+            faltan = cuantos - len(textos)
+            extra = random.sample(viejos, min(faltan, len(viejos)))
+            print(f"Wikipedia casi no contestó: uso {len(extra)} artículos guardados de días anteriores")
+            textos += [x["t"] for x in extra]; titulos += [x["titulo"] for x in extra]
+        nuevos = [{"titulo": a, "t": b} for a, b in zip(titulos, textos)]
+        vistos, junta = set(), []
+        for x in nuevos + viejos:                       # guarda hasta 4000 artículos, los más nuevos primero
+            if x["titulo"] in vistos: continue
+            vistos.add(x["titulo"]); junta.append(x)
+        try: json.dump(junta[:4000], gzip.open(arch, "wt", encoding="utf-8"), ensure_ascii=False)
+        except Exception as e: print("cache wikipedia:", e)
     return textos, titulos
 
 def limpiar(t):

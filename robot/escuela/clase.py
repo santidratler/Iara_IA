@@ -21,7 +21,7 @@ torch.set_num_threads(os.cpu_count() or 4)
 print(f"=== Día de clase n.º {DIA} · {MIN_ESTUDIO:g} minutos ===")
 
 # ---------- 1) Material del día ----------
-wiki, titulos = datos.wikipedia_al_azar(CONF.get("articulos_por_dia", 1500)) if not os.environ.get("TEXTO_PRUEBA") else (open(os.environ["TEXTO_PRUEBA"], encoding="utf-8").read().split("\n\n"), [])
+wiki, titulos = datos.wikipedia_al_azar(CONF.get("articulos_por_dia", 500), cache_dir=CEREBRO) if not os.environ.get("TEXTO_PRUEBA") else (open(os.environ["TEXTO_PRUEBA"], encoding="utf-8").read().split("\n\n"), [])
 todas = [o for t in wiki for o in datos.oraciones(t)]
 random.shuffle(todas)
 examen_or = todas[:1500]            # estas no se estudian: son para el examen (Iara no las vio nunca)
@@ -30,6 +30,12 @@ identidad = datos.quien_soy()
 practica = datos.practica_de_hoy()
 santi = datos.correcciones_de_santi()
 charlas = datos.charlas_de_usuarios()
+if not estudio_or:                       # sin Wikipedia ni guardado: estudia lo suyo para no caerse
+    estudio_or = [o for t in identidad + santi + practica + charlas for o in datos.oraciones(t)] or identidad + santi + practica + charlas
+    examen_or = examen_or or estudio_or[: max(1, len(estudio_or) // 4)]
+    print("⚠️ Hoy no hubo material de Wikipedia: Iara estudia solo lo suyo")
+if not estudio_or:
+    sys.exit("No hay nada para estudiar hoy (Wikipedia no contestó y no hay material guardado).")
 print(f"Oraciones: {len(estudio_or)} para estudiar, {len(examen_or)} para el examen · identidad {len(identidad)} · práctica {len(practica)} · correcciones {len(santi)}")
 
 # ---------- 2) El diccionario de tokens (se crea el primer día y no cambia más) ----------
