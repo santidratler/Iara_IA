@@ -1,6 +1,7 @@
 {
   "favoritos": [
     "¡Hey{n}! Contame, ¿qué tenés ganas de saber?",
+    "¡Anotado! Gracias por enseñarme 💜",
     "¡Hola{n}!",
     "¡Gracias! Lo anoto para estudiarlo esta noche 📚"
   ],
@@ -8,7 +9,7 @@
   "respuestas": {},
   "tipos": {
     "Iara": {
-      "positivos": 9,
+      "positivos": 10,
       "negativos": 0
     },
     "Comparación": {
@@ -16,11 +17,11 @@
       "negativos": 1
     },
     "Saludo y conector": {
-      "positivos": 6,
+      "positivos": 8,
       "negativos": 2
     },
     "Iara aprende": {
-      "positivos": 4,
+      "positivos": 5,
       "negativos": 0
     },
     "Iara cotizaciones  DolarApi": {
