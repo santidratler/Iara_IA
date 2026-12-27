@@ -83,8 +83,7 @@ def lote(n=32):
     while len(X) < n:
         ids = tok.encode(elegir_texto()).ids + [FIN]
         if len(ids) < 8: continue
-        if len(ids) < CTX + 1: ids = ids + tok.encode(elegir_texto()).ids + [FIN]
-        ids = (ids * 3)[: CTX + 1] if len(ids) < CTX + 1 else ids
+        while len(ids) < CTX + 1: ids = ids + tok.encode(elegir_texto()).ids + [FIN]
         i = random.randint(0, len(ids) - CTX - 1); X.append(ids[i: i + CTX + 1])
     t = torch.tensor(X); return t[:, :-1], t[:, 1:]
 def tasa(p):   # arranca suave, sube, y después baja de a poco hasta un mínimo
