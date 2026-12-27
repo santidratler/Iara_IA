@@ -1,124 +1,126 @@
 {
- "dia": 6,
- "fecha": "2026-12-23T14:32:15.994755+00:00",
+ "dia": 7,
+ "fecha": "2026-12-27T13:58:20.552252+00:00",
  "minutos": 53,
- "pasos_totales": 15526,
- "pasos_hoy": 2079,
- "tokens_hoy": 8515584,
- "error": 0.143,
+ "pasos_totales": 17447,
+ "pasos_hoy": 1921,
+ "tokens_hoy": 7868416,
+ "error": 0.177,
  "notas": {
   "concordancia": {
-   "nota": 92,
+   "nota": 87,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "FRBRoo es la versión orientada a objetos de las FRBR .",
-     "eligio": "FRBRoo es el versión orientada a objetos de las FRBR ."
+     "bien": "El cáliz y las otras piezas halladas estaban ocultadas únicamente por una losa de piedra, por lo que todo parece indicar que la persona que los enterró allí quería recuperarlas poco tiempo después de que hubieran sido enterradas.",
+     "eligio": "El cáliz y los otras piezas halladas estaban ocultadas únicamente por una losa de piedra, por lo que todo parece indicar que la persona que los enterró allí quería recuperarlas poco tiempo después de que hubieran sido enterradas."
     },
     {
-     "bien": "Era la esposa del príncipe Minu, un descendiente del emperador Bidatsu y cuidó como madre a los príncipes Katsuragi y Sai…",
-     "eligio": "Era el esposa del príncipe Minu, un descendiente del emperador Bidatsu y cuidó como madre a los príncipes Katsuragi y Sai…"
+     "bien": "Michael Spyres es un baritenor estadounidense.",
+     "eligio": "Michael Spyres es una baritenor estadounidense."
     }
    ]
   },
   "numero": {
-   "nota": 90,
-   "preguntas": 96,
+   "nota": 85,
+   "preguntas": 120,
    "fallos": [
     {
-     "bien": "Se publicó en números de unas 140-180 páginas mientras fue periódico mensual, para bajar a la mitad cuando se convirtió en quincenal.",
-     "eligio": "Se publicó en números de una 140-180 páginas mientras fue periódico mensual, para bajar a la mitad cuando se convirtió en quincenal."
+     "bien": "El sencillo fue aclamado por la crítica y fue un éxito en los charts indies de EE.",
+     "eligio": "El sencillo fue aclamado por la crítica y fue un éxito en el charts indies de EE."
     },
     {
-     "bien": "En contraste con los modelos entidad relación y otras estructuras de datos tradicionales, una ontología pretende describir el mundo desde el punto de vista de un sistema de información, en vez de ser una estructura de datos.",
-     "eligio": "En contraste con el modelos entidad relación y otras estructuras de datos tradicionales, una ontología pretende describir el mundo desde el punto de vista de un sistema de información, en vez de ser una estructura de datos."
+     "bien": "La Comarca de San Sebastián : Comprende la capital, San Sebastián y las poblaciones de su entorno.",
+     "eligio": "La Comarca de San Sebastián : Comprende la capital, San Sebastián y la poblaciones de su entorno."
     }
    ]
   },
   "verbos": {
-   "nota": 90,
-   "preguntas": 49,
+   "nota": 81,
+   "preguntas": 57,
    "fallos": [
     {
-     "bien": "Dado que los promotores son tejido-específico, diferentes tejidos expresan diferentes\nproductos proteicos de un mismo…",
-     "eligio": "Dado que los promotores son tejido-específico, diferentes tejidos expresa diferentes\nproductos proteicos de un mismo…"
+     "bien": "Xiphizusa es una sección del género Bulbophyllum perteneciente a la familia de las orquídeas.​ \nSe caracterizan por estar distribuidas por Sudamérica, especialmente en Brasil.",
+     "eligio": "Xiphizusa es una sección del género Bulbophyllum perteneciente a la familia de las orquídeas.​ \nSe caracteriza por estar distribuidas por Sudamérica, especialmente en Brasil."
     },
     {
-     "bien": "Se unió al Eerste Klasse en la temporada 1970-71 con el entrenador Joop van Basten, padre del legendario delantero holandés Marco van Basten , y consiguió su primer título de liga en 1974.",
-     "eligio": "Se unió al Eerste Klasse en la temporada 1970-71 con el entrenador Joop van Basten, padre del legendario delantero holandés Marco van Baste , y consiguió su primer título de liga en 1974."
+     "bien": "Sus restos descansan en el Nuevo Cementerio Público de Budapest.",
+     "eligio": "Sus restos descansa en el Nuevo Cementerio Público de Budapest."
     }
    ]
   },
   "tildes": {
-   "nota": 90,
+   "nota": 97,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Terra Lliure reivindicó el atentado mediante un comunicado enviado a TV3​ en donde una voz anónima afirmaba que el atentado iba dirigido contra el \"opresor\" Estado español, y lamentaba que un \"accidente\" hubiera causado \"la pérdida de la vida a una persona inocente\".",
-     "eligio": "Terra Lliure reivindicó el atentado mediante un comunicado enviado a TV3​ en donde una voz anonima afirmaba que el atentado iba dirigido contra el \"opresor\" Estado español, y lamentaba que un \"accidente\" hubiera causado \"la pérdida de la vida a una persona inocente\"."
+     "bien": "Abandonó los estudios universitarios formales y comenzó a trabajar, a los 23 años, como asesor literario de la Editorial Lautaro.",
+     "eligio": "Abandonó los estudios universitarios formales y comenzo a trabajar, a los 23 años, como asesor literario de la Editorial Lautaro."
     },
     {
-     "bien": "Montréal, , Canadá: Éditions Québec Amérique. 1987. p…",
-     "eligio": "Montréal, , Canada: Éditions Québec Amérique. 1987. p…"
+     "bien": "1998 BW14 es un asteroide perteneciente al cinturón de asteroides descubierto el 25 de enero de 1998 por Adrián Galád desde el Observatorio Astrofísico y Geofísico de Modra, Modra, Eslovaquia.",
+     "eligio": "1998 BW14 es un asteroide perteneciente al cinturón de asteroides descubierto el 25 de enero de 1998 por Adrián Galad desde el Observatorio Astrofísico y Geofísico de Modra, Modra, Eslovaquia."
     }
    ]
   },
   "orden": {
-   "nota": 94,
-   "preguntas": 120,
-   "fallos": [
-    {
-     "bien": "Era la esposa del príncipe Minu, un descendiente del emperador Bidatsu y cuidó como madre a los príncipes Katsuragi y Sai…",
-     "eligio": "Era la esposa príncipe del Minu, un descendiente del emperador Bidatsu y cuidó como madre a los príncipes Katsuragi y Sai…"
-    },
-    {
-     "bien": "TOBE Co., Ltd. es una agencia de entretenimiento japonesa con sede en Tokio,​ fundada el 16 de marzo de 2023.",
-     "eligio": "TOBE Co., Ltd. es una agencia de japonesa entretenimiento con sede en Tokio,​ fundada el 16 de marzo de 2023."
-    }
-   ]
-  },
-  "signos": {
    "nota": 92,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Fue el tercero de cuatro hermanos que emprendieron, los cuatro, la carrera militar; el mayor en Caballería, llegando al grado de Coronel, y los tres restantes en artillería, llegando al grado de General.",
-     "eligio": "Fue el tercero de cuatro hermanos que emprendieron, los cuatro, la carrera militar; el mayor en Caballería, llegando al grado de Coronel y, los tres restantes en artillería, llegando al grado de General."
+     "bien": "Northrop Corporation construyó el HL-10 y el M2-F2, los dos primeros de una flota de fuselajes sustentadores \"pesados\", volados por el Centro de Investigación de Vuelo de la NASA.",
+     "eligio": "Northrop Corporation construyó el HL-10 y el M2-F2, los dos primeros de una flota de fuselajes \"pesados\", sustentadores volados por el Centro de Investigación de Vuelo de la NASA."
     },
     {
-     "bien": "Lo único que saben de su futura víctima es que aparecerá por la puerta del sótano, momento en el que deberán darle muerte.",
-     "eligio": "Lo único que saben de su futura víctima es que aparecerá por la puerta del sótano momento, en el que deberán darle muerte."
+     "bien": "Los papeles principales son interpretados por expertos karatecas, sin usar efectos especiales.",
+     "eligio": "Los papeles principales son interpretados por karatecas, expertos sin usar efectos especiales."
+    }
+   ]
+  },
+  "signos": {
+   "nota": 93,
+   "preguntas": 120,
+   "fallos": [
+    {
+     "bien": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota.",
+     "eligio": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint la, encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota."
+    },
+    {
+     "bien": "Northrop Corporation construyó el HL-10 y el M2-F2, los dos primeros de una flota de fuselajes sustentadores \"pesados\", volados por el Centro de Investigación de Vuelo de la NASA.",
+     "eligio": "Northrop Corporation construyó el HL-10 y el M2-F2, los dos primeros de una flota de fuselajes sustentadores \"pesados\" volados, por el Centro de Investigación de Vuelo de la NASA."
     }
    ]
   }
  },
- "promedio": 91,
+ "promedio": 89,
  "languagetool": {
-  "errores_cada_100": 6.4,
+  "errores_cada_100": 5.7,
   "tipos": {
-   "Posible error ortográfico": 5,
-   "Diacríticos (tilde)": 1
+   "Posible error ortográfico": 4,
+   "Diacríticos (tilde)": 2
   }
  },
  "muestras": [
-  "La ciudad de Brown es una deportista canadiense que compite en ciclismo en las modalidades de pista, especialista en la",
-  "El avión de Emilieta, era oriunda de Borjas Blancas aunque residía habitualmente en Barcelona. En 2019, g",
-  "Hola, soy Iara y Los Lagos. Escribió una tesis doctoral, La création chez Stendhal, essai",
-  "En el año 2016, protagonizó un documental titulado I Am Your Father sobre su experiencia durante el rodaje de S",
-  "Los animales de la Segunda Guerra Mundial. Era un monoplano de ala alta con una relación de aspecto de 11,4; el a",
+  "La ciudad de Colombia. La introducción de la nueva era se menciona en una de las Crónicas de Babilonia, la C",
+  "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a",
+  "Hola, soy Iara y hacia. Disputa de Leticia, conflicto bélico entre Colombia y Perú en el siglo XX por el territor",
+  "En el año 2000 con una mujer llamada Reiko, ex-editora de la revista musical \"WHAT'S IN\". Su ex",
+  "Los animales de compañía. En el año 2010 tenía una población de 189 habitantes y una densidad poblacional de 0,51 personas por km².​\nEl municipio de Summers",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
  "plan_manana": [
-  "Seguir leyendo y practicando 📚"
+  "Mañana estudia más «verbos» (nota 81).",
+  "Mañana estudia más «numero» (nota 85).",
+  "Mañana estudia más «concordancia» (nota 87)."
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 57,
-  "oraciones": 231,
+  "wikipedia": 84,
+  "oraciones": 355,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
-  "charlas": 18
+  "charlas": 24
  }
 }
