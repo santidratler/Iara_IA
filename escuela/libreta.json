@@ -1,51 +1,51 @@
 {
- "dia": 7,
- "fecha": "2026-12-27T13:58:20.552252+00:00",
+ "dia": 8,
+ "fecha": "2026-12-28T17:20:21.093772+00:00",
  "minutos": 53,
- "pasos_totales": 17447,
- "pasos_hoy": 1921,
- "tokens_hoy": 7868416,
- "error": 0.177,
+ "pasos_totales": 20215,
+ "pasos_hoy": 2768,
+ "tokens_hoy": 11337728,
+ "error": 0.192,
  "notas": {
   "concordancia": {
-   "nota": 87,
+   "nota": 94,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "El cáliz y las otras piezas halladas estaban ocultadas únicamente por una losa de piedra, por lo que todo parece indicar que la persona que los enterró allí quería recuperarlas poco tiempo después de que hubieran sido enterradas.",
-     "eligio": "El cáliz y los otras piezas halladas estaban ocultadas únicamente por una losa de piedra, por lo que todo parece indicar que la persona que los enterró allí quería recuperarlas poco tiempo después de que hubieran sido enterradas."
+     "bien": "La serie se estrenó el 10 de enero de 2020 en Sky Atlantic en Italia.",
+     "eligio": "La serie se estrenó la 10 de enero de 2020 en Sky Atlantic en Italia."
     },
     {
-     "bien": "Michael Spyres es un baritenor estadounidense.",
-     "eligio": "Michael Spyres es una baritenor estadounidense."
+     "bien": "El afelio y el perihelio son los dos únicos puntos de la órbita en los que el radio vector y la velocidad son perpendiculares.",
+     "eligio": "El afelio y el perihelio son los dos únicos puntos de la órbita en los que la radio vector y la velocidad son perpendiculares."
     }
    ]
   },
   "numero": {
-   "nota": 85,
+   "nota": 96,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "El sencillo fue aclamado por la crítica y fue un éxito en los charts indies de EE.",
-     "eligio": "El sencillo fue aclamado por la crítica y fue un éxito en el charts indies de EE."
+     "bien": "Parece haber sido por una de las expediciones de búsqueda de Sir John Franklin alrededor de 1850.​",
+     "eligio": "Parece haber sido por una de la expediciones de búsqueda de Sir John Franklin alrededor de 1850.​"
     },
     {
-     "bien": "La Comarca de San Sebastián : Comprende la capital, San Sebastián y las poblaciones de su entorno.",
-     "eligio": "La Comarca de San Sebastián : Comprende la capital, San Sebastián y la poblaciones de su entorno."
+     "bien": "Las principales características de los MRC son describiendas en la tabla:\nMRC del Vallée-du-Haut-Saint-Laurent\nNota: Los territorios son las MRC con el código del Ministère des Affaires municipales, des Régions et de l'Occupation du territoire…",
+     "eligio": "Las principales características de los MRC son describiendas en la tabla:\nMRC del Vallée-du-Haut-Saint-Laurent\nNota: Los territorios son la MRC con el código del Ministère des Affaires municipales, des Régions et de l'Occupation du territoire…"
     }
    ]
   },
   "verbos": {
-   "nota": 81,
-   "preguntas": 57,
+   "nota": 88,
+   "preguntas": 66,
    "fallos": [
     {
-     "bien": "Xiphizusa es una sección del género Bulbophyllum perteneciente a la familia de las orquídeas.​ \nSe caracterizan por estar distribuidas por Sudamérica, especialmente en Brasil.",
-     "eligio": "Xiphizusa es una sección del género Bulbophyllum perteneciente a la familia de las orquídeas.​ \nSe caracteriza por estar distribuidas por Sudamérica, especialmente en Brasil."
+     "bien": "Diez candidatos participaron en la elección.",
+     "eligio": "Diez candidatos participó en la elección."
     },
     {
-     "bien": "Sus restos descansan en el Nuevo Cementerio Público de Budapest.",
-     "eligio": "Sus restos descansa en el Nuevo Cementerio Público de Budapest."
+     "bien": "Juntos escribieron y grabaron siete canciones y agregó que: «esas pistas van a ser locas sonando.",
+     "eligio": "Juntos escribió y grabaron siete canciones y agregó que: «esas pistas van a ser locas sonando."
     }
    ]
   },
@@ -54,70 +54,64 @@
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Abandonó los estudios universitarios formales y comenzó a trabajar, a los 23 años, como asesor literario de la Editorial Lautaro.",
-     "eligio": "Abandonó los estudios universitarios formales y comenzo a trabajar, a los 23 años, como asesor literario de la Editorial Lautaro."
+     "bien": "El edificio tenía una cávea semicircular de 63 m.",
+     "eligio": "El edificio tenía una cavea semicircular de 63 m."
     },
     {
-     "bien": "1998 BW14 es un asteroide perteneciente al cinturón de asteroides descubierto el 25 de enero de 1998 por Adrián Galád desde el Observatorio Astrofísico y Geofísico de Modra, Modra, Eslovaquia.",
-     "eligio": "1998 BW14 es un asteroide perteneciente al cinturón de asteroides descubierto el 25 de enero de 1998 por Adrián Galad desde el Observatorio Astrofísico y Geofísico de Modra, Modra, Eslovaquia."
+     "bien": "Esta fase se divide en ocho grupos de cinco equipos, clasificados atendiendo a criterios geográficos, deportivos y de compensación entre categorías.",
+     "eligio": "Esta fase se divide en ocho grupos de cinco equipos, clasificados atendiendo a criterios geográficos, deportivos y de compensacion entre categorías."
     }
    ]
   },
   "orden": {
-   "nota": 92,
+   "nota": 99,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Northrop Corporation construyó el HL-10 y el M2-F2, los dos primeros de una flota de fuselajes sustentadores \"pesados\", volados por el Centro de Investigación de Vuelo de la NASA.",
-     "eligio": "Northrop Corporation construyó el HL-10 y el M2-F2, los dos primeros de una flota de fuselajes \"pesados\", sustentadores volados por el Centro de Investigación de Vuelo de la NASA."
-    },
-    {
-     "bien": "Los papeles principales son interpretados por expertos karatecas, sin usar efectos especiales.",
-     "eligio": "Los papeles principales son interpretados por karatecas, expertos sin usar efectos especiales."
+     "bien": "Más adelante trabajó como pianista, arreglista, director de banda y director de orquesta, componiendo también conciertos para violín y para música orquestal, así como la comedia musical Von Hand zu Hand.",
+     "eligio": "Más adelante trabajó pianista, como arreglista, director de banda y director de orquesta, componiendo también conciertos para violín y para música orquestal, así como la comedia musical Von Hand zu Hand."
     }
    ]
   },
   "signos": {
-   "nota": 93,
+   "nota": 95,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota.",
-     "eligio": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint la, encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota."
+     "bien": "La revista Spin comentó que la banda era merecidamente la más cool del britpop, que el sencillo ofrece cuatro canciones brillantes de pop y que era merecedora del hype.​ De acuerdo…",
+     "eligio": "La revista Spin comentó que la banda era merecidamente la más cool del britpop que, el sencillo ofrece cuatro canciones brillantes de pop y que era merecedora del hype.​ De acuerdo…"
     },
     {
-     "bien": "Northrop Corporation construyó el HL-10 y el M2-F2, los dos primeros de una flota de fuselajes sustentadores \"pesados\", volados por el Centro de Investigación de Vuelo de la NASA.",
-     "eligio": "Northrop Corporation construyó el HL-10 y el M2-F2, los dos primeros de una flota de fuselajes sustentadores \"pesados\" volados, por el Centro de Investigación de Vuelo de la NASA."
+     "bien": "Las principales características de los MRC son describiendas en la tabla:\nMRC del Vallée-du-Haut-Saint-Laurent\nNota: Los territorios son las MRC con el código del Ministère des Affaires municipales, des Régions et de l'Occupation du territoire…",
+     "eligio": "Las principales características de los MRC son describiendas en la tabla:\nMRC del Vallée-du-Haut-Saint-Laurent\nNota: Los territorios son las MRC con el código del Ministère des Affaires municipales des, Régions et de l'Occupation du territoire…"
     }
    ]
   }
  },
- "promedio": 89,
+ "promedio": 95,
  "languagetool": {
-  "errores_cada_100": 5.7,
+  "errores_cada_100": 1.9,
   "tipos": {
-   "Posible error ortográfico": 4,
-   "Diacríticos (tilde)": 2
+   "Diacríticos (tilde)": 1,
+   "Concordancia en grupos nominales": 1
   }
  },
  "muestras": [
-  "La ciudad de Colombia. La introducción de la nueva era se menciona en una de las Crónicas de Babilonia, la C",
+  "La ciudad de Bariloche fue fundada oficialmente el 3 de mayo de 1902, por decreto del Poder Ejecutivo de la N",
   "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a",
-  "Hola, soy Iara y hacia. Disputa de Leticia, conflicto bélico entre Colombia y Perú en el siglo XX por el territor",
-  "En el año 2000 con una mujer llamada Reiko, ex-editora de la revista musical \"WHAT'S IN\". Su ex",
-  "Los animales de compañía. En el año 2010 tenía una población de 189 habitantes y una densidad poblacional de 0,51 personas por km².​\nEl municipio de Summers",
+  "Hola, soy Iara y otros nombrado en honor a Chris Hadfield, un astronauta canadiense. Su población es",
+  "En el año 2010 tenía una población de 601 habitantes y una densidad poblacional de 6,38 personas por km².​\nEl municipio de Roosevelt se encuentra ubicado en las coordenadas",
+  "Los animales de compañía. Fue construido con la finalidad de albergar al ejército inca que derrotó a las fuerzas confederadas",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
  "plan_manana": [
-  "Mañana estudia más «verbos» (nota 81).",
-  "Mañana estudia más «numero» (nota 85).",
-  "Mañana estudia más «concordancia» (nota 87)."
+  "Mañana estudia más «verbos» (nota 88)."
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 84,
-  "oraciones": 355,
+  "wikipedia": 158,
+  "oraciones": 636,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
