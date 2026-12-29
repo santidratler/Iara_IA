@@ -1,23 +1,23 @@
 {
- "dia": 8,
- "fecha": "2026-12-28T17:20:21.093772+00:00",
+ "dia": 9,
+ "fecha": "2026-12-29T15:49:47.868280+00:00",
  "minutos": 53,
- "pasos_totales": 20215,
- "pasos_hoy": 2768,
- "tokens_hoy": 11337728,
- "error": 0.192,
+ "pasos_totales": 23355,
+ "pasos_hoy": 3140,
+ "tokens_hoy": 12861440,
+ "error": 0.222,
  "notas": {
   "concordancia": {
-   "nota": 94,
+   "nota": 95,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "La serie se estrenó el 10 de enero de 2020 en Sky Atlantic en Italia.",
-     "eligio": "La serie se estrenó la 10 de enero de 2020 en Sky Atlantic en Italia."
+     "bien": "En consecuencia, el resultado obtenido puede tener poco sentido, si no ser totalmente erróneo.",
+     "eligio": "En consecuencia, la resultado obtenido puede tener poco sentido, si no ser totalmente erróneo."
     },
     {
-     "bien": "El afelio y el perihelio son los dos únicos puntos de la órbita en los que el radio vector y la velocidad son perpendiculares.",
-     "eligio": "El afelio y el perihelio son los dos únicos puntos de la órbita en los que la radio vector y la velocidad son perpendiculares."
+     "bien": "Fundada en 1968 y con sede en Las Franquesas del Vallès , se dedica a la industria veterinaria.",
+     "eligio": "Fundada en 1968 y con sede en Los Franquesas del Vallès , se dedica a la industria veterinaria."
     }
    ]
   },
@@ -26,40 +26,40 @@
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Parece haber sido por una de las expediciones de búsqueda de Sir John Franklin alrededor de 1850.​",
-     "eligio": "Parece haber sido por una de la expediciones de búsqueda de Sir John Franklin alrededor de 1850.​"
+     "bien": "El acuífero de Morroa es un depósito de agua subterránea ubicado en el norte de Colombia, en el departamento de Sucre y, en menor medida, en los departamentos de Bolívar y Córdoba.",
+     "eligio": "El acuífero de Morroa es un depósito de agua subterránea ubicado en el norte de Colombia, en el departamento de Sucre y, en menor medida, en el departamentos de Bolívar y Córdoba."
     },
     {
-     "bien": "Las principales características de los MRC son describiendas en la tabla:\nMRC del Vallée-du-Haut-Saint-Laurent\nNota: Los territorios son las MRC con el código del Ministère des Affaires municipales, des Régions et de l'Occupation du territoire…",
-     "eligio": "Las principales características de los MRC son describiendas en la tabla:\nMRC del Vallée-du-Haut-Saint-Laurent\nNota: Los territorios son la MRC con el código del Ministère des Affaires municipales, des Régions et de l'Occupation du territoire…"
+     "bien": "Su gran carácter hace que su familia resista la gran depresión y los últimos días de la Segunda Guerra Mundial.",
+     "eligio": "Su gran carácter hace que su familia resista la gran depresión y el últimos días de la Segunda Guerra Mundial."
     }
    ]
   },
   "verbos": {
-   "nota": 88,
-   "preguntas": 66,
+   "nota": 89,
+   "preguntas": 76,
    "fallos": [
     {
-     "bien": "Diez candidatos participaron en la elección.",
-     "eligio": "Diez candidatos participó en la elección."
+     "bien": "Las polisulfonas utilizadas técnicamente contienen una subunidad aril-SO2-arilo.",
+     "eligio": "Las polisulfonas utilizadas técnicamente contiene una subunidad aril-SO2-arilo."
     },
     {
-     "bien": "Juntos escribieron y grabaron siete canciones y agregó que: «esas pistas van a ser locas sonando.",
-     "eligio": "Juntos escribió y grabaron siete canciones y agregó que: «esas pistas van a ser locas sonando."
+     "bien": "Los antiguos geómetras griegos, basándose en el razonamiento deductivo, realizaron descubrimientos esenciales, a veces de imposible comprobación experimental, pero fundamentales para el desarrollo de la geometría.",
+     "eligio": "Los antiguos geómetras griegos, basándose en el razonamiento deductivo, realizó descubrimientos esenciales, a veces de imposible comprobación experimental, pero fundamentales para el desarrollo de la geometría."
     }
    ]
   },
   "tildes": {
-   "nota": 97,
+   "nota": 98,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "El edificio tenía una cávea semicircular de 63 m.",
-     "eligio": "El edificio tenía una cavea semicircular de 63 m."
+     "bien": "Christian Martyn es un actor canadiense, conocido por su papel protagónico como Finn en Home Alone: The Holiday Heist.",
+     "eligio": "Christian Martyn es un actor canadiense, conocido por su papel protagonico como Finn en Home Alone: The Holiday Heist."
     },
     {
-     "bien": "Esta fase se divide en ocho grupos de cinco equipos, clasificados atendiendo a criterios geográficos, deportivos y de compensación entre categorías.",
-     "eligio": "Esta fase se divide en ocho grupos de cinco equipos, clasificados atendiendo a criterios geográficos, deportivos y de compensacion entre categorías."
+     "bien": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota.",
+     "eligio": "Formo parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota."
     }
    ]
   },
@@ -68,50 +68,50 @@
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Más adelante trabajó como pianista, arreglista, director de banda y director de orquesta, componiendo también conciertos para violín y para música orquestal, así como la comedia musical Von Hand zu Hand.",
-     "eligio": "Más adelante trabajó pianista, como arreglista, director de banda y director de orquesta, componiendo también conciertos para violín y para música orquestal, así como la comedia musical Von Hand zu Hand."
+     "bien": "El astrónomo alemán Johannes Kepler las formuló a partir de las observaciones astronómicas de Tycho Brahe.",
+     "eligio": "El astrónomo alemán Johannes Kepler las formuló a partir de las observaciones astronómicas Tycho de Brahe."
     }
    ]
   },
   "signos": {
-   "nota": 95,
+   "nota": 98,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "La revista Spin comentó que la banda era merecidamente la más cool del britpop, que el sencillo ofrece cuatro canciones brillantes de pop y que era merecedora del hype.​ De acuerdo…",
-     "eligio": "La revista Spin comentó que la banda era merecidamente la más cool del britpop que, el sencillo ofrece cuatro canciones brillantes de pop y que era merecedora del hype.​ De acuerdo…"
+     "bien": "El tramo restante hasta Tortosa fue completado en septiembre de 1941,​ entrando en servicio toda la línea al año siguiente.​ Para entonces la estación de Horta de San Juan, al igual que la línea férrea, había pasado a manos de la recién creada RENFE.",
+     "eligio": "El tramo restante hasta Tortosa fue completado en septiembre de 1941,​ entrando en servicio toda la línea al año siguiente.​ Para entonces la estación de Horta de San Juan, al igual que la línea férrea había, pasado a manos de la recién creada RENFE."
     },
     {
-     "bien": "Las principales características de los MRC son describiendas en la tabla:\nMRC del Vallée-du-Haut-Saint-Laurent\nNota: Los territorios son las MRC con el código del Ministère des Affaires municipales, des Régions et de l'Occupation du territoire…",
-     "eligio": "Las principales características de los MRC son describiendas en la tabla:\nMRC del Vallée-du-Haut-Saint-Laurent\nNota: Los territorios son las MRC con el código del Ministère des Affaires municipales des, Régions et de l'Occupation du territoire…"
+     "bien": "El fuego en el templo de Vesta, que era representada ella misma como una llama viva , era por tanto el fuego del hogar de la ciudad.",
+     "eligio": "El fuego en el templo de Vesta que, era representada ella misma como una llama viva , era por tanto el fuego del hogar de la ciudad."
     }
    ]
   }
  },
- "promedio": 95,
+ "promedio": 96,
  "languagetool": {
-  "errores_cada_100": 1.9,
+  "errores_cada_100": 4.3,
   "tipos": {
-   "Diacríticos (tilde)": 1,
-   "Concordancia en grupos nominales": 1
+   "Posible error ortográfico": 4,
+   "Concordancia sujeto/predicado": 1
   }
  },
  "muestras": [
   "La ciudad de Bariloche fue fundada oficialmente el 3 de mayo de 1902, por decreto del Poder Ejecutivo de la N",
-  "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a",
-  "Hola, soy Iara y otros nombrado en honor a Chris Hadfield, un astronauta canadiense. Su población es",
-  "En el año 2010 tenía una población de 601 habitantes y una densidad poblacional de 6,38 personas por km².​\nEl municipio de Roosevelt se encuentra ubicado en las coordenadas",
-  "Los animales de compañía. Fue construido con la finalidad de albergar al ejército inca que derrotó a las fuerzas confederadas",
+  "El avión, nombrado Veracruz fue entregado a Mexicana de Aviación en 1981,​ y era pilotado por Carlos Guad",
+  "Hola, soy Iara y por trayectora y fueron inaugurado con un partido amistoso entre el CFR Cluj y el equipo nacional de C",
+  "En el año 2010 tenía una población de 189 habitantes y una densidad poblacional de 0,51 personas por km².​\nEl municipio de Summers se encuentra ubicado en las coordenadas 3",
+  "Los animales y militares durante la década de 1970, y ha sustituido en gran medida la más vieja serie SR.N6 en la mayor",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
  "plan_manana": [
-  "Mañana estudia más «verbos» (nota 88)."
+  "Mañana estudia más «verbos» (nota 89)."
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 158,
-  "oraciones": 636,
+  "wikipedia": 240,
+  "oraciones": 981,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
