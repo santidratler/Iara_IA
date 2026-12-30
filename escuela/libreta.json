@@ -1,51 +1,51 @@
 {
- "dia": 9,
- "fecha": "2026-12-29T15:49:47.868280+00:00",
+ "dia": 10,
+ "fecha": "2026-12-30T15:03:40.722725+00:00",
  "minutos": 53,
- "pasos_totales": 23355,
- "pasos_hoy": 3140,
- "tokens_hoy": 12861440,
- "error": 0.222,
+ "pasos_totales": 25651,
+ "pasos_hoy": 2296,
+ "tokens_hoy": 9404416,
+ "error": 0.255,
  "notas": {
   "concordancia": {
-   "nota": 95,
+   "nota": 98,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "En consecuencia, el resultado obtenido puede tener poco sentido, si no ser totalmente erróneo.",
-     "eligio": "En consecuencia, la resultado obtenido puede tener poco sentido, si no ser totalmente erróneo."
+     "bien": "El club principal en ese entonces fue el Accra Hearts of Oak SC, que ganaron la Liga de Accra seis veces en 1925, 1927, 1929, 1933, 1935 y 1953.",
+     "eligio": "El club principal en ese entonces fue la Accra Hearts of Oak SC, que ganaron la Liga de Accra seis veces en 1925, 1927, 1929, 1933, 1935 y 1953."
     },
     {
-     "bien": "Fundada en 1968 y con sede en Las Franquesas del Vallès , se dedica a la industria veterinaria.",
-     "eligio": "Fundada en 1968 y con sede en Los Franquesas del Vallès , se dedica a la industria veterinaria."
+     "bien": "La agónica victoria europea conseguida en estos dos últimos partidos, colocó el marcador general en 10-6 donde Ian Poulter tuvo una trascendental actuación.",
+     "eligio": "La agónica victoria europea conseguida en estos dos últimos partidos, colocó la marcador general en 10-6 donde Ian Poulter tuvo una trascendental actuación."
     }
    ]
   },
   "numero": {
-   "nota": 96,
+   "nota": 98,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "El acuífero de Morroa es un depósito de agua subterránea ubicado en el norte de Colombia, en el departamento de Sucre y, en menor medida, en los departamentos de Bolívar y Córdoba.",
-     "eligio": "El acuífero de Morroa es un depósito de agua subterránea ubicado en el norte de Colombia, en el departamento de Sucre y, en menor medida, en el departamentos de Bolívar y Córdoba."
+     "bien": "Fue atacada por los aliados en la guerra Social, pero permaneció fiel a Roma, y su fuerte posición la convirtió en un lugar de cierta importancia en las guerras civiles.",
+     "eligio": "Fue atacada por el aliados en la guerra Social, pero permaneció fiel a Roma, y su fuerte posición la convirtió en un lugar de cierta importancia en las guerras civiles."
     },
     {
-     "bien": "Su gran carácter hace que su familia resista la gran depresión y los últimos días de la Segunda Guerra Mundial.",
-     "eligio": "Su gran carácter hace que su familia resista la gran depresión y el últimos días de la Segunda Guerra Mundial."
+     "bien": "Seis facciones y una misma guerra donde la estrategia es tan importante como el resultado de los dados de combate.…",
+     "eligio": "Seis facciones y una misma guerra donde la estrategia es tan importante como el resultado de el dados de combate.…"
     }
    ]
   },
   "verbos": {
-   "nota": 89,
-   "preguntas": 76,
+   "nota": 90,
+   "preguntas": 61,
    "fallos": [
     {
-     "bien": "Las polisulfonas utilizadas técnicamente contienen una subunidad aril-SO2-arilo.",
-     "eligio": "Las polisulfonas utilizadas técnicamente contiene una subunidad aril-SO2-arilo."
+     "bien": "Éste fue otorgado a la compañía alemana WECO.​ \nLa competición se estructura en una serie de exhibiciones quincenales de fuegos artificiales que comienzan generalmente a finales de junio y terminan a finales de julio.",
+     "eligio": "Éste fue otorgado a la compañía alemana WECO.​ \nLa competición se estructura en una serie de exhibiciones quincenales de fuegos artificiales que comienza generalmente a finales de junio y terminan a finales de julio."
     },
     {
-     "bien": "Los antiguos geómetras griegos, basándose en el razonamiento deductivo, realizaron descubrimientos esenciales, a veces de imposible comprobación experimental, pero fundamentales para el desarrollo de la geometría.",
-     "eligio": "Los antiguos geómetras griegos, basándose en el razonamiento deductivo, realizó descubrimientos esenciales, a veces de imposible comprobación experimental, pero fundamentales para el desarrollo de la geometría."
+     "bien": "Lo que hace interesante a Kornerup es que es un lugar en verdad perdido al margen del mundo, escondido entre campos de cultivo de trigo y enmarcado con una preciosa pequeña lagunita del mismo nombre.",
+     "eligio": "Lo que hace interesante a Kornerup es que es un lugar en verdad perdido al marge del mundo, escondido entre campos de cultivo de trigo y enmarcado con una preciosa pequeña lagunita del mismo nombre."
     }
    ]
   },
@@ -54,64 +54,58 @@
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Christian Martyn es un actor canadiense, conocido por su papel protagónico como Finn en Home Alone: The Holiday Heist.",
-     "eligio": "Christian Martyn es un actor canadiense, conocido por su papel protagonico como Finn en Home Alone: The Holiday Heist."
+     "bien": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota.",
+     "eligio": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Rios interpretado por Luz Cipriota."
     },
     {
-     "bien": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota.",
-     "eligio": "Formo parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota."
+     "bien": "No ha sido posible datar el descubrimiento de la cueva, ya que parece ser conocida desde al menos cinco generaciones de habitantes del valle que tradicionalmente intuían la relación, después comprobada, de la cueva con el acuífero y concretamente con el afloramiento de agua del Borbotón.",
+     "eligio": "No ha sido posible datar el descubrimiento de la cueva, ya que parece ser conocida desde al menos cinco generaciones de habitantes del valle que tradicionalmente intuían la relación, después comprobada, de la cueva con el acuífero y concretamente con el afloramiento de agua del Borboton."
     }
    ]
   },
   "orden": {
-   "nota": 99,
+   "nota": 100,
    "preguntas": 120,
-   "fallos": [
-    {
-     "bien": "El astrónomo alemán Johannes Kepler las formuló a partir de las observaciones astronómicas de Tycho Brahe.",
-     "eligio": "El astrónomo alemán Johannes Kepler las formuló a partir de las observaciones astronómicas Tycho de Brahe."
-    }
-   ]
+   "fallos": []
   },
   "signos": {
    "nota": 98,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "El tramo restante hasta Tortosa fue completado en septiembre de 1941,​ entrando en servicio toda la línea al año siguiente.​ Para entonces la estación de Horta de San Juan, al igual que la línea férrea, había pasado a manos de la recién creada RENFE.",
-     "eligio": "El tramo restante hasta Tortosa fue completado en septiembre de 1941,​ entrando en servicio toda la línea al año siguiente.​ Para entonces la estación de Horta de San Juan, al igual que la línea férrea había, pasado a manos de la recién creada RENFE."
+     "bien": "Ciudad agradable, Malang era el lugar de descanso preferido de los plantadores europeos en la época colonial.",
+     "eligio": "Ciudad agradable Malang, era el lugar de descanso preferido de los plantadores europeos en la época colonial."
     },
     {
-     "bien": "El fuego en el templo de Vesta, que era representada ella misma como una llama viva , era por tanto el fuego del hogar de la ciudad.",
-     "eligio": "El fuego en el templo de Vesta que, era representada ella misma como una llama viva , era por tanto el fuego del hogar de la ciudad."
+     "bien": "Los sitios en los que se desarrollan las espinas se denominan aréolas, en esta especie tienen forma ovada, con más o menos 10 a 13 espinas, generalmente no presenta ninguna en el centro de la aréola ocasionalmente…",
+     "eligio": "Los sitios en los que se desarrollan las espinas se denominan aréolas, en esta especie tienen forma ovada, con más o menos 10 a 13 espinas generalmente, no presenta ninguna en el centro de la aréola ocasionalmente…"
     }
    ]
   }
  },
- "promedio": 96,
+ "promedio": 97,
  "languagetool": {
-  "errores_cada_100": 4.3,
+  "errores_cada_100": 4.9,
   "tipos": {
-   "Posible error ortográfico": 4,
-   "Concordancia sujeto/predicado": 1
+   "Posible error ortográfico": 5
   }
  },
  "muestras": [
   "La ciudad de Bariloche fue fundada oficialmente el 3 de mayo de 1902, por decreto del Poder Ejecutivo de la N",
   "El avión, nombrado Veracruz fue entregado a Mexicana de Aviación en 1981,​ y era pilotado por Carlos Guad",
-  "Hola, soy Iara y por trayectora y fueron inaugurado con un partido amistoso entre el CFR Cluj y el equipo nacional de C",
-  "En el año 2010 tenía una población de 189 habitantes y una densidad poblacional de 0,51 personas por km².​\nEl municipio de Summers se encuentra ubicado en las coordenadas 3",
-  "Los animales y militares durante la década de 1970, y ha sustituido en gran medida la más vieja serie SR.N6 en la mayor",
+  "Hola, soy Iara y UctaSS Ruchamkin el 14 de febrero de 1944 en el astillero de Filadelfia, P",
+  "En el año 2017 se fue al Futsi Navalcarnero, donde ha sido campeona de Copa de España y de Copa de Europa.​\nDebu",
+  "Los animales son transformados por un sistema de procesamiento de datos. El mecanismo por el cual los datos son transformados tras haber sido",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
  "plan_manana": [
-  "Mañana estudia más «verbos» (nota 89)."
+  "Seguir leyendo y practicando 📚"
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 240,
-  "oraciones": 981,
+  "wikipedia": 321,
+  "oraciones": 1313,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,

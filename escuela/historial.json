@@ -142,5 +142,21 @@
   },
   "lt": 4.3,
   "muestra": "El avión, nombrado Veracruz fue entregado a Mexicana de Aviación en 1981,​ y era pilotado por Carlos Guad"
+ },
+ {
+  "dia": 10,
+  "fecha": "2026-12-30",
+  "promedio": 97,
+  "error": 0.255,
+  "notas": {
+   "concordancia": 98,
+   "numero": 98,
+   "verbos": 90,
+   "tildes": 98,
+   "orden": 100,
+   "signos": 98
+  },
+  "lt": 4.9,
+  "muestra": "El avión, nombrado Veracruz fue entregado a Mexicana de Aviación en 1981,​ y era pilotado por Carlos Guad"
  }
 ]
