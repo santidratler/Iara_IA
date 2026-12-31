@@ -223,6 +223,20 @@
   .avisoBotones { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
   #avisoSi:disabled { opacity: .5; cursor: not-allowed; }
   #avisoSi.brilla { animation: latido 1.2s ease-in-out infinite; }
+  /* ===== v39: carita de Iara y cámara ===== */
+  #caraIara { position: fixed; left: 0; top: 0; z-index: 9991; cursor: pointer; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; will-change: transform; filter: drop-shadow(0 12px 30px rgba(109,40,217,.45)); }
+  #caraIara svg { width: 100%; height: 100%; display: block; }
+  #caraGlobo { position: absolute; left: 50%; top: -34px; transform: translateX(-50%) scale(.6); white-space: nowrap; background: var(--panel); border: 1px solid var(--acento); border-radius: 14px; padding: 5px 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  #caraGlobo.ver { animation: globo 1.6s ease forwards; }
+  @keyframes globo { 0% { opacity: 0; transform: translateX(-50%) scale(.6); } 12%, 75% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) scale(.9); } }
+  #camaraML { position: fixed; right: 14px; bottom: 160px; z-index: 9989; width: min(300px, 72vw); border-radius: 18px; overflow: hidden; background: #000; border: 2px solid var(--acento); box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+  #camaraML video { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+  #camaraML .camPie { font-size: 12px; line-height: 1.4; padding: 7px 10px; background: var(--panel); color: var(--suave); }
+  #camaraML .camCerrar { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 15px; cursor: pointer; }
+  #camaraML.foto::after { content: ""; position: absolute; inset: 0; background: #fff; animation: flash .35s ease-out forwards; pointer-events: none; }
+  @keyframes flash { from { opacity: .8; } to { opacity: 0; } }
+  #mlCamara.activo { color: var(--acento); border-color: var(--acento); }
+  @media (max-width: 600px) { #camaraML { left: 50%; right: auto; transform: translateX(-50%); bottom: 150px; } }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -726,6 +740,11 @@
           <div class="notaEscuela">🎓 Mientras Iara se entrena no se guardan recuerdos nuevos. Podés borrar los que ya tenés tocando el tachito.</div>
           <div class="fila"><input id="nuevoRecuerdo" class="campo" placeholder="Ej: me gustan los aviones" maxlength="300"><button id="agregarRecuerdo" class="btn chico">Agregar</button></div>
           <div id="listaRecuerdos"></div>
+        </div>
+        <div class="tarjeta">
+          <div class="cabecera" style="margin:0 0 4px"><div class="titulo">Lo que Iara aprendió sola</div><button id="borrarAprendido" class="btn sec chico">Borrar todo</button></div>
+          <p class="ayuda" style="margin:0 0 6px">Cosas que le contaste charlando (un viaje, algo nuevo, lo que te gusta). Las usa en otros chats para entenderte mejor. Nunca guarda contraseñas, teléfonos ni datos de salud.</p>
+          <div id="listaAprendido"></div>
         </div>
         <div class="tarjeta">
           <div class="cabecera" style="margin:0"><div class="titulo">Tu espacio</div><span class="mono meta">LÍMITE 5 MB</span></div>
@@ -1659,6 +1678,7 @@ function hablarSistema(limpio) {
   const orbes = document.querySelectorAll(".orbe");
   u.onstart = () => orbes.forEach(o => o.classList.add("hablando"));
   u.onend = u.onerror = () => orbes.forEach(o => o.classList.remove("hablando"));
+  u.onboundary = () => { try { caraPulso(); } catch (e) {} };   // la boquita de Iara sigue las palabras
   speechSynthesis.speak(u);
 }
 
@@ -1892,8 +1912,8 @@ function charla(p) {
     return "¡Soy Iara! 🤖 Una IA que creó Santi. Puedo hacer cuentas, decirte el clima, buscar cosas en Wikipedia, contarte chistes y recordar lo que me pidas. ¡Y me encanta charlar!";
   if (/que (podes|sabes) hacer|ayuda|como funcionas|para que servis/.test(t))
     return "Esto es lo que sé hacer:\n• 🧮 Cuentas: \"cuánto es 25 por 4\"\n• 🌦️ Clima: \"clima en Ushuaia\"\n• 📚 Preguntas: \"qué es un neutrón\"\n• 🧠 Recordar: \"recordá que me gustan los aviones\"\n• 😄 Chistes y datos curiosos\n• 💬 ¡Y charlar un rato!";
-  if (/chiste|hace(me)? reir|algo gracioso/.test(t)) return azar(CHISTES);
-  if (/dato curioso|algo interesante|sorprendeme|un dato/.test(t)) return "¿Sabías que...? " + azar(DATOS);
+  if (/chiste|hace(me)? reir|algo gracioso/.test(t)) return sinRepetir("chiste", CHISTES);
+  if (/dato curioso|algo interesante|sorprendeme|un dato/.test(t)) return "¿Sabías que...? " + sinRepetir("dato", DATOS);
   if (/^(gracias|muchas gracias|grax|genia|genio|sos (genia|genial|lo mas|crack))/.test(t))
     return azar(["¡De nada! 😊", "¡Para eso estoy!", "¡Un placer ayudarte!"]);
   if (/^(ja)+|^(je)+|^lol|^xd/.test(t)) return azar(["😄", "¡Jajaja!", "Me alegra hacerte reír 😁"]);
@@ -2082,7 +2102,9 @@ async function clima(p) {
   return { ...res, origen: "🌐 Open-Meteo" };
 }
 async function pedirClima(l) {
-  return await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto&wind_speed_unit=kmh`)).json();
+  const d = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto&wind_speed_unit=kmh`)).json();
+  if (!d || d.error || !d.current) throw new Error(tx("el servicio del clima no responde ahora, probá en un rato", "the weather service isn't answering right now"));   // v39
+  return d;
 }
 function datosTarjetaClima(l, w, estado, comentario) {
   const a = w.current, dd = w.daily || {};
@@ -2915,6 +2937,8 @@ const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|v
 
 // ---------- Iara bilingüe: en inglés, traduce tu mensaje, lo procesa y te responde en inglés ----------
 async function responder(original) {
+  if (camaraActiva() && PREGUNTA_CAMARA.test(tNorm(original))) return responderConCamara(original);   // v39: lo que ve la cámara
+  const personal = charlaPersonal(original); if (personal) return typeof personal === "string" ? { texto: personal, origen: "💬 Iara" } : personal;   // v39: charla personal
   if (!modoEscuela()) {   // en entrenamiento (hasta el 1/1) Iara funciona simple: sin herramientas ni tarjetas
   try { const a = await herramientaArchivos(original); if (a) return a; } catch (e) { console.log("archivos:", e.message); }
   const v36 = await herramientasV36(original); if (v36) return v36;   // resumen del día, búsqueda combinada
@@ -3601,6 +3625,7 @@ async function tocarChat() {   // mueve el chat arriba de la lista
   try { await setDoc(doc(colChats(), chatActual.id), { actualizado: chatActual.actualizado }, { merge: true }); } catch (e) {}
 }
 async function abrirChat(id) {
+  reiniciarContexto();
   const c = chats.find(x => x.id === id); if (!c) return;
   chatActual = c;
   $("tituloBarra").textContent = c.titulo;
@@ -3638,6 +3663,7 @@ function elegirModo(modo) {
 }
 document.querySelectorAll("#modoSel button").forEach(b => b.onclick = () => elegirModo(b.dataset.modo));
 function nuevoChat(modo = "charla") {
+  reiniciarContexto();
   elegirModo(modo);
   conversacionCodigo = [];
   $("chipModo").classList.add("oculto");
@@ -4080,7 +4106,10 @@ async function enviar(q) {
   const puntos = escribiendo();
   try {
     ultimasOpciones = null;
-    const [r] = await Promise.all([responder(q), esperar(450 + Math.random() * 450)]);
+    const qResuelta = conMemoriaPropia(resolverContexto(q));   // v39: "contame otro", "¿y en Córdoba?", "el viaje" -> "el viaje a Bariloche"
+    const [r0] = await Promise.all([responder(qResuelta), esperar(450 + Math.random() * 450)]);
+    const r = saludoConMemoria(q, humanizar(qResuelta, r0));
+    recordarContexto(q, qResuelta, r);
     puntos.remove();
     // ¿Toca entrenar? (martes o viernes, una sola vez por día, solo en respuestas de charla)
     const variante = (esDiaDeEntrenamiento() && !yaEntrenoHoy() && (r.origen || "").includes("💬")) ? otraVersion(r.texto, ultimasOpciones) : null;
@@ -4696,10 +4725,11 @@ function barraML(estado) {
   if (!manosLibres) { if (b) b.remove(); return; }
   if (!b) {
     b = document.createElement("div"); b.id = "barraManosLibres";
-    b.innerHTML = `<span class="mlOnda"><i></i><i></i><i></i><i></i></span><span id="mlEstado"></span><button class="btn sec chico" id="mlSalir">${tx("Terminar", "Stop")}</button>`;
+    b.innerHTML = `<span class="mlOnda"><i></i><i></i><i></i><i></i></span><span id="mlEstado"></span>${puedeCamara() ? `<button class="btn sec chico" id="mlCamara" title="Mostrarle algo a Iara con la cámara">📷 ${tx("Cámara", "Camera")}</button>` : ""}<button class="btn sec chico" id="mlSalir">${tx("Terminar", "Stop")}</button>`;
     document.body.appendChild(b); $("mlSalir").onclick = () => apagarManosLibres(true);
+    if ($("mlCamara")) $("mlCamara").onclick = abrirCamara;
   }
-  b.dataset.estado = estado;
+  b.dataset.estado = estado; caraEstado(estado);
   $("mlEstado").textContent = { escucha: tx("🎧 Te escucho… hablá tranquilo", "🎧 Listening… go ahead"), piensa: tx("🤔 Pensando…", "🤔 Thinking…"), habla: tx("🗣️ Iara está hablando…", "🗣️ Iara is speaking…") }[estado] || "";
 }
 async function cicloManosLibres() {
@@ -4729,7 +4759,7 @@ async function cicloManosLibres() {
 }
 function prenderManosLibres() {
   if (!Reconocer) return aviso(tx("Tu navegador no permite hablar con Iara. Probá con Chrome o Edge.", "Your browser doesn't support voice. Try Chrome or Edge."));
-  manosLibres = true; silenciosML = 0; document.body.classList.add("conManosLibres");
+  manosLibres = true; silenciosML = 0; document.body.classList.add("conManosLibres"); mostrarCara();
   $("btnManosLibres").classList.add("activo");
   if (!chatActual || $("vistaChat").classList.contains("oculto")) { /* se abre el chat solo al primer mensaje */ }
   hablar(tx("Modo manos libres activado. ¿En qué te ayudo?", "Hands-free mode on. How can I help?"), true);
@@ -4737,7 +4767,7 @@ function prenderManosLibres() {
   barraML("habla");
 }
 function apagarManosLibres(conAviso) {
-  manosLibres = false; document.body.classList.remove("conManosLibres");
+  manosLibres = false; document.body.classList.remove("conManosLibres"); ocultarCara(); cerrarCamara();
   if (escuchaML) try { escuchaML.abort(); } catch (e) {}
   const b = $("btnManosLibres"); if (b) b.classList.remove("activo");
   barraML();
@@ -5789,7 +5819,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 38.1;
+const VERSION_IARA = 39;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -6156,6 +6186,580 @@ function mostrarAviso(despues) {
   };
 }
 
+
+// =====================================================================
+// v39: IARA MÁS HUMANA — respuestas naturales, memoria del chat y memoria propia entre chats
+// =====================================================================
+const enEspanol = () => idiomaApp() !== "en";
+const tNorm = (q) => sinTildes(String(q || "").toLowerCase()).replace(/[¿?¡!.,;:]/g, " ").replace(/\s+/g, " ").trim();
+
+// ---------- Memoria del chat (se borra al cambiar o cerrar el chat) ----------
+let ctxChat = null;
+function reiniciarContexto() { ctxChat = { ultimaQ: "", resuelta: "", origen: "", tipo: "", sujeto: "", esperando: null, usados: {}, opener: "", personal: new Set(), respuestas: 0 }; }
+reiniciarContexto();
+function sinRepetir(clave, lista) {
+  const usados = ctxChat.usados[clave] || (ctxChat.usados[clave] = []);
+  let libres = lista.filter(x => !usados.includes(x));
+  if (!libres.length) { usados.length = 0; libres = lista; }
+  const x = azar(libres); usados.push(x); return x;
+}
+// El "tema" de una pregunta: "cuál es la fecha de lanzamiento de la 320" -> "la 320"
+function sujetoDe(q) {
+  let t = String(q || "").replace(/[¿?¡!.]/g, "").replace(/\s+/g, " ").trim();
+  t = t.replace(/^(y\s+)?(contame|decime|explicame|explícame|sabes|sabés|hablame|háblame)(\s+algo)?(\s+(sobre|de|del|acerca de))?\s+/i, "");
+  t = t.replace(/^(y\s+)?(cual|cuál|cuales|cuáles|que|qué|quien|quién|quienes|quiénes|cuando|cuándo|donde|dónde|como|cómo|cuanto|cuánto|cuantos|cuántos|cuanta|cuánta|cuantas|cuántas|por que|por qué)(\s+|$)/i, "");
+  t = t.replace(/^(es|son|fue|fueron|era|eran|significa|tiene|tienen|mide|pesa|lleva|vive|nació|nacio|murió|murio|se\s+\S+)\s+/i, "");
+  t = t.split(/\s(?:tiene|tienen|lleva|llevan|mide|miden|pesa|pesan|vive|viven|hay en|es|son|fue|fueron)\s/i).pop().trim();
+  t = t.split(/\s(?:de|del|sobre|acerca de)\s/i).pop().trim();
+  t = t.replace(/^una\s+/i, "la ").replace(/^un\s+/i, "el ");
+  if (!t || t.split(" ").length > 5 || /^(hoy|mañana|eso|esto|vos|mi|me|te)$/i.test(t)) return "";
+  return t;
+}
+const PIDE_OTRO = /^(y\s+)?((contame|decime|dame|tirame|mandame|hace|haceme|pasame|otro|otra)\s+)?(otro|otra|uno mas|una mas|otro mas|otra mas)( mas)?( porfa| por favor| please)?$/;
+const ES_HERRAMIENTA = /\b(hora|fecha|clima|tiempo|pronostico|temperatura|dolar|euro|cotizacion|chiste|dato|cuanto es|calcula|traduc|recorda|vuelo|vuelos|noticia|noticias|feriado|metar)\b|\d/;
+function resolverContexto(q) {
+  if (!enEspanol() || !ctxChat.resuelta) return q;
+  const t = sinRisas(tNorm(q));
+  if (ctxChat.siQ && /^(si+|dale|obvio|bueno|ok|okey|por favor|porfa|sip|claro|de una)( porfa| por favor| dale)?$/.test(t)) { const x = ctxChat.siQ; ctxChat.siQ = null; return x; }
+  ctxChat.siQ = null;
+  // "contame otro", "jaja otro", "otra más"
+  if (PIDE_OTRO.test(t)) {
+    if (ctxChat.tipo === "chiste") return "contame un chiste";
+    if (ctxChat.tipo === "dato") return "contame un dato curioso";
+    return ctxChat.resuelta;
+  }
+  // "¿y en Córdoba?" / "¿y para mañana?" / "¿y del A380?"
+  let m = t.match(/^y (en|para|de|del|desde|de la|de los|de las) (.{2,40})$/);
+  if (m) {
+    const base = ctxChat.resuelta.replace(/[¿?]/g, "").trim(), lugar = q.replace(/[¿?]/g, "").trim().replace(/^y\s+(en|para|de|del|desde|de la|de los|de las)\s+/i, "");
+    if (ctxChat.sujeto && base.toLowerCase().includes(ctxChat.sujeto.toLowerCase()) && /^de/.test(m[1])) {
+      const conPrep = new RegExp("\\s(de|del)\\s+" + escaparRegex(ctxChat.sujeto) + "\\b", "i");
+      const conArticulo = (m[1] === "del" ? "el " : m[1] === "de la" ? "la " : m[1] === "de los" ? "los " : m[1] === "de las" ? "las " : "") + lugar;
+      return conPrep.test(base) ? base.replace(conPrep, " " + m[1] + " " + lugar) : base.replace(new RegExp(escaparRegex(ctxChat.sujeto), "i"), conArticulo);
+    }
+    if (/\s(en|para|de|desde)\s/i.test(base)) return base.replace(/\s(en|para|de|desde)\s+(?!.*\s(en|para|de|desde)\s).+$/i, " " + m[1] + " " + lugar);
+    return base + " " + m[1] + " " + lugar;
+  }
+  // "¿y Alemania?" -> cambia el tema de la última pregunta
+  m = t.match(/^y (el |la |los |las )?([a-z0-9ñ ]{2,30})$/);
+  if (m && ctxChat.sujeto && !ES_HERRAMIENTA.test(t) && t.split(" ").length <= 4 && !/^y (cuant|cuand|donde|quien|que|cual|como|por que|en que|de que)/.test(t)) {
+    const nuevo = q.replace(/[¿?]/g, "").trim().replace(/^y\s+/i, "");
+    if (ctxChat.resuelta.toLowerCase().includes(ctxChat.sujeto.toLowerCase())) return ctxChat.resuelta.replace(new RegExp(escaparRegex(ctxChat.sujeto), "i"), nuevo);
+  }
+  // "¿cuántos pasajeros lleva?" después de hablar del A320
+  const palabras = t.split(" ");
+  if (ctxChat.sujeto && ES_DATO(ctxChat.origen) && palabras.length <= 7 && !ES_HERRAMIENTA.test(t)
+      && /^(y |cuanto|cuantos|cuanta|cuantas|cuando|donde|quien|quienes|que|cual|cuales|como|por que|en que|de que|a que)/.test(t)
+      && /\b(lo|la|los|las|le|les|eso|esa|ese|el|ella|ellos|su|sus|lleva|llevan|tiene|tienen|mide|pesa|vuela|cuesta|fabrico|fabricaron|creo|crearon|invento|nacio|murio|vive|viven|lanzo|salio|empezo|termino|hizo|hicieron|dura|tarda|hay|queda|quedan|significa)\b/.test(t)
+      && !/[A-ZÁÉÍÓÚÑ]/.test(q.replace(/^[¿¡\s]*./, ""))) {
+    return q.replace(/[?¿]/g, "").trim().replace(/^y\s+/i, "") + " " + ctxChat.sujeto;
+  }
+  return q;
+}
+const escaparRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const sinRisas = (t) => { let x = t, antes; do { antes = x; x = x.replace(/^((ja|je|ji)+\w*|jsj\w*|xd+|lol|que gracioso|muy bueno|re bueno|que bueno|buenisimo|genial|jajaj\w*)\s*/, ""); } while (x !== antes); return x.trim(); };
+function recordarContexto(q, resuelta, r) {
+  ctxChat.respuestas++;
+  const solo = sinRisas(tNorm(resuelta));
+  if (!solo || /^(gracias|muchas gracias|ok|okey|dale|genial|joya|listo|bueno|si|no|jaja\w*)$/.test(solo)) return;   // risas o "gracias": se mantiene el tema
+  ctxChat.ultimaQ = q; ctxChat.resuelta = resuelta; ctxChat.origen = (r && r.origen) || "";
+  const tt = tNorm(resuelta);
+  ctxChat.tipo = /chiste|hace(me)? reir|algo gracioso/.test(tt) ? "chiste" : /dato curioso|algo interesante|sorprendeme/.test(tt) ? "dato" : "";
+  if (ES_DATO(ctxChat.origen)) { const s = sujetoDe(resuelta); if (s) ctxChat.sujeto = s; }
+}
+
+// ---------- Respuestas que suenan humanas ----------
+const FRASES_ROBOT = [
+  /Busqué en internet 🌐\s*/, /Esto encontré con DuckDuckGo[^\n]*/, /¡Buena pregunta! Mirá lo que encontré:/, /Esto es lo que sé:/, /Busqué y encontré esto 📚/,
+  /Busqué en internet y encontré esto:/, /Me fijé en internet:/, /Encontré esto en internet:/, /Mirá lo que encontré en «[^»]+»:/, /Leí «[^»]+» y encontré esto:/,
+  /Según el artículo «[^»]+»:/, /Encontré esto en el artículo «[^»]+» de Wikipedia 📚/, /Leí el artículo «[^»]+» y dice:/,
+  /Mirá lo que encontré:/, /Esto es lo que encontré:/, /Encontré esta información:/, /Fijate lo que encontré:/, /Encontré esto:/, /Te busqué opciones:/,
+];
+const TEMAS_GUSTO = [
+  { re: /avion|aerolin|vuelo|a3[0-9]{2}|\b3[0-9]{2}\b|boeing|airbus|aeropuert|piloto|helicopt|embraer|concorde|jumbo|aviacion/, f: ["¡Qué lindo que te interesen los aviones! ✈️", "¡Me encantan los aviones! ✈️", "¡Uh, aviones, mi tema favorito! ✈️"] },
+  { re: /\btren|locomotor|ferrocarril|subte|estacion de tren/, f: ["¡Los trenes son geniales! 🚆", "¡Qué bueno que te gusten los trenes! 🚂"] },
+  { re: /planeta|estrella|galaxia|nasa|astronaut|cohete|\bluna\b|marte|jupiter|saturno|agujero negro|universo|espacio/, f: ["¡El espacio es fascinante! 🚀", "¡Me encanta hablar del espacio! 🌌"] },
+  { re: /perro|gato|animal|leon|tigre|ballena|pinguino|dinosaur|elefante|delfin|tiburon|caballo|pajaro|ave\b/, f: ["¡Qué lindo, animales! 🐾", "¡Me encantan los animales! 🐾"] },
+  { re: /futbol|messi|mundial|seleccion|river|boca|gol\b|tenis|basquet|nba|deporte|olimpi/, f: ["¡Uh, deportes! ⚽", "¡Qué bueno que te guste el deporte! ⚽"] },
+  { re: /musica|cancion|banda|cantante|guitarra|piano|album/, f: ["¡La música es lo más! 🎵", "¡Qué lindo tema, la música! 🎶"] },
+  { re: /guerra|imperio|siglo|historia|antigu|egipto|roma|griego|revolucion|independencia|san martin|belgrano/, f: ["¡Me encanta la historia! 📜", "¡Qué interesante, historia! 🏛️"] },
+  { re: /atomo|quimic|fisica|celula|adn|volcan|terremoto|electricidad|energia|magnet|ciencia/, f: ["¡Buenísima pregunta de ciencia! 🔬", "¡La ciencia es re interesante! 🧪"] },
+  { re: /receta|comida|pizza|torta|asado|empanada|milanesa|chocolate|helado/, f: ["¡Mmm, comida! 😋", "¡Qué rico tema! 🍕"] },
+  { re: /computadora|celular|programa|programacion|robot|inteligencia artificial|videojuego|roblox|minecraft|consola|internet|codigo/, f: ["¡Qué bueno que te guste la tecnología! 💻", "¡Uh, tecnología, me encanta! 🤖"] },
+  { re: /windsurf|kite|surf|viento|\bmar\b|barco|velero|\bola\b|oceano|playa/, f: ["¡El mar y el viento, qué lindo! 🌊", "¡Me encanta el mar! 🏄"] },
+  { re: /\bauto|motor\b|formula 1|\bf1\b|camioneta|moto\b|ruta\b/, f: ["¡Uh, autos! 🏎️", "¡Qué bueno, fierros! 🚗"] },
+  { re: /ushuaia|tierra del fuego|bariloche|patagonia|montana|glaciar|cerro|lago/, f: ["¡Qué lindo lugar! 🏔️", "¡La Patagonia es hermosa! 🏔️"] },
+];
+const CIERRES = [(s) => `¿Querés saber algo más sobre ${s}?`, (s) => `¿Qué más te gustaría saber de ${s}?`, (s) => `¿Te cuento algo más de ${s}?`];
+const CIERRES_GEN = ["¿En qué más te ayudo hoy?", "¿Qué más querés saber?", "¿Te ayudo con algo más?"];
+function humanizar(q, r) {
+  if (!r || !r.texto || !enEspanol() || r.texto.includes("```")) return r;
+  let texto = r.texto;
+  if (ES_DATO(r.origen)) {
+    // 1) Fuera las frases de robot ("Busqué en internet...")
+    const lineas = texto.split("\n"); let i = 0;
+    while (i < lineas.length && i < 3) {
+      let l = lineas[i]; const antes = l;
+      FRASES_ROBOT.forEach(re => { l = l.replace(re, " "); });
+      l = l.replace(/\s{2,}/g, " ").trim();
+      if (l !== antes.trim()) { lineas[i] = l; }
+      if (!lineas[i].trim()) { lineas.splice(i, 1); continue; }
+      if (l === antes.trim()) break;
+      i++;
+    }
+    texto = lineas.join("\n").replace(/^\s*\n+/, "").replace(/\n{3,}/g, "\n\n");
+    // 2) Un comentario según el tema (no siempre, y no dos veces seguidas el mismo)
+    const tq = tNorm(q + " " + texto.slice(0, 160));
+    const tema = TEMAS_GUSTO.find(x => x.re.test(tq));
+    let personal = "";
+    for (const a of aprendido) {   // "¿Es para tu viaje a Bariloche?" — memoria propia
+      if (ctxChat.personal.has(a.id) || !a.clave || !a.clave.some(k => k && tq.includes(sinTildes(k.toLowerCase())))) continue;
+      personal = a.tipo === "viaje" ? `¡Seguro te sirve para tu viaje${a.destino ? " a " + a.destino : ""}! 🧳` : a.tipo === "objeto" ? `¡Ideal para tu ${a.obj} nuev${a.genero === "f" ? "a" : "o"}! 😉` : "";
+      if (personal) { ctxChat.personal.add(a.id); break; }
+    }
+    const abre = tema && ctxChat.opener !== tema.f[0] && Math.random() < 0.5;
+    if (abre) { texto = azar(tema.f) + " " + texto; ctxChat.opener = tema.f[0]; }
+    else ctxChat.opener = "";
+    // 3) Una pregunta para seguir la charla
+    const cuerpoSinFuentes = texto.split(/\n+Fuentes?:/)[0];
+    if (personal) texto = cuerpoSinFuentes.trimEnd() + "\n\n" + personal + texto.slice(cuerpoSinFuentes.length);
+    else if (Math.random() < 0.55) {
+      const s = sujetoDe(q);
+      const cierre = s && Math.random() < 0.7 ? azar(CIERRES)(s) : azar(CIERRES_GEN);
+      texto = cuerpoSinFuentes.trimEnd() + "\n\n" + cierre + texto.slice(cuerpoSinFuentes.length);
+    }
+  }
+  return { ...r, texto };
+}
+
+// ---------- Lo que Iara aprende sola de vos (memoria entre chats) ----------
+let aprendido = [];
+const NO_GUARDAR = /enferm|medic|hospital|remedio|pastilla|salud|operacion|diagnost|psicolog|terapia|religi|politic|deuda|sueldo|plata|novi[oa]|contrasen|clave|password|direccion|telefono|celular de|dni|documento|cuil|tarjeta|banco|colegio|escuela|grado\b|edad|anos tengo|tengo \d+ anos/;
+const colAprendido = () => collection(db, "usuarios", usuario.uid, "aprendido");
+async function cargarAprendido() {
+  aprendido = [];
+  if (!usuario) return;
+  try {
+    const s = await getDocs(colAprendido()); const ahora = Date.now();
+    for (const d of s.docs) {
+      const x = { id: d.id, ...d.data() };
+      if (x.vence && x.vence < ahora) { deleteDoc(d.ref).catch(() => {}); continue; }   // lo que venció se borra solo
+      aprendido.push(x);
+    }
+    aprendido.sort((a, b) => (b.fecha || 0) - (a.fecha || 0));
+  } catch (e) { console.log("aprendido:", e.message); }
+  dibujarAprendido();
+}
+async function aprender(dato) {
+  if (!usuario || modoEscuela() || enPracticaRobot()) return;   // en entrenamiento no se guardan recuerdos nuevos
+  if (NO_GUARDAR.test(tNorm(dato.texto)) || (typeof DATO_PERSONAL !== "undefined" && DATO_PERSONAL.test(dato.texto))) return;
+  const igual = aprendido.find(a => a.tipo === dato.tipo && (a.obj || a.destino || a.texto) === (dato.obj || dato.destino || dato.texto));
+  try {
+    if (igual) { await setDoc(doc(colAprendido(), igual.id), { ...dato, fecha: Date.now() }, { merge: true }); Object.assign(igual, dato); }
+    else { const ref = await addDoc(colAprendido(), { ...dato, fecha: Date.now() }); aprendido.unshift({ id: ref.id, ...dato, fecha: Date.now() }); }
+    if (aprendido.length > 40) { const viejo = aprendido.pop(); deleteDoc(doc(colAprendido(), viejo.id)).catch(() => {}); }
+  } catch (e) { console.log("aprender:", e.message); }
+  dibujarAprendido();
+}
+async function olvidarAprendido(a) {
+  try { await deleteDoc(doc(colAprendido(), a.id)); } catch (e) {}
+  aprendido = aprendido.filter(x => x.id !== a.id); dibujarAprendido();
+}
+async function olvidarTodoAprendido() {
+  if (!aprendido.length) return aviso(tx("No hay nada para borrar", "Nothing to delete"));
+  if (!confirm(tx("¿Borrar todo lo que Iara aprendió sola de vos? No se puede deshacer.", "Delete everything Iara learned about you?"))) return;
+  const lista = [...aprendido]; aprendido = []; dibujarAprendido();
+  await Promise.all(lista.map(a => deleteDoc(doc(colAprendido(), a.id)).catch(() => {})));
+  aviso(tx("Listo, Iara se olvidó de todo eso 🧹", "Done, Iara forgot all of that 🧹"));
+}
+function dibujarAprendido() {
+  const cont = $("listaAprendido"); if (!cont) return;
+  cont.innerHTML = "";
+  if (!aprendido.length) { cont.innerHTML = '<p class="ayuda">Todavía no aprendió nada. Cuando le cuentes cosas tuyas (un viaje, algo que te regalaron, lo que te gusta), las va a guardar acá.</p>'; return; }
+  for (const a of aprendido) {
+    const fila = document.createElement("div"); fila.className = "recuerdo";
+    const span = document.createElement("span"); span.textContent = a.texto;
+    if (a.vence) { const v = document.createElement("small"); v.className = "tenue"; v.textContent = " · se borra solo el " + new Date(a.vence).toLocaleDateString("es-AR", { day: "numeric", month: "short" }); span.appendChild(v); }
+    const btn = document.createElement("button"); btn.className = "borrarRec"; btn.innerHTML = '<svg class="i"><use href="#i-basura"/></svg>'; btn.title = "Borrar";
+    btn.onclick = () => olvidarAprendido(a).then(() => aviso("Borrado"));
+    fila.append(span, btn); cont.appendChild(fila);
+  }
+}
+const titulo1 = (s) => s.replace(/\b([a-záéíóúñ])/g, (c) => c.toUpperCase());
+const DIAS = 86400000;
+const PREGUNTA_OBJETO = [
+  [/reloj|smartwatch/, ["¿Qué fondo le pusiste?", "¿Es de los que miden los pasos?", "¿De qué color es la malla?"]],
+  [/celular|telefono|iphone|samsung|motorola|xiaomi/, ["¿Qué modelo es?", "¿Ya le pusiste fondo de pantalla?"]],
+  [/compu|computadora|notebook|laptop|pc\b|tablet/, ["¿Qué es lo primero que vas a hacer con ella?", "¿Qué juegos le vas a instalar?"]],
+  [/bici|bicicleta|monopatin|patineta|skate/, ["¿De qué color es?", "¿Ya la estrenaste?"]],
+  [/perro|perrito|gato|gatito|mascota|conejo|hamster|pez|tortuga/, ["¿Cómo se llama?", "¿Qué nombre le pusieron?"]],
+  [/juego|videojuego|consola|play|xbox|nintendo|switch/, ["¿A qué vas a jugar primero?", "¿Cuál es tu juego favorito?"]],
+  [/zapatilla|botin|campera|remera|ropa|buzo/, ["¿De qué color son?", "¿Para qué las vas a usar?"]],
+  [/libro/, ["¿De qué se trata?", "¿Quién lo escribió?"]],
+  [/auriculares|parlante/, ["¿Qué música vas a escuchar primero?"]],
+  [/avion|maqueta|drone|dron/, ["¿Qué modelo es?", "¿Ya lo probaste?"]],
+];
+// Charla personal: cuando le contás algo tuyo, Iara reacciona como una persona
+function charlaPersonal(q) {
+  if (!enEspanol()) return null;
+  const t = tNorm(q);
+  if (/\?|^(que|como|cuando|donde|cual|quien|por que|sabes|podes)\b/.test(q.trim().toLowerCase()) && !/^que (lindo|bueno|bien)/.test(t)) {
+    if (/^(que sabes|que recordas|que aprendiste|que te acordas) de mi$/.test(t)) return queSabesDeMi();
+    const viaje = aprendido.find(a => a.tipo === "viaje" && a.destino);
+    if (viaje && /\b(que (llevo|llevar|meto|pongo|ropa)|valija|equipaje)\b/.test(t) && /viaje|valija|equipaje|vacaciones|llevo/.test(t)) {
+      ctxChat.siQ = "clima en " + viaje.destino;
+      return `Para tu viaje a ${viaje.destino} 🧳 no te olvides de:\n• Documento y cargador del celu\n• Ropa en capas (abrigo, buzo y remeras)\n• Calzado cómodo para caminar\n• Protector solar y anteojos de sol\n• Algún remedio que uses siempre\n\n¿Querés que te diga cómo va a estar el clima en ${viaje.destino}?`;
+    }
+    return null;
+  }
+  const esp = ctxChat.esperando; ctxChat.esperando = null;
+  // Respuesta a "¿a dónde vas?"
+  if (esp && esp.tipo === "destino") {
+    const m = q.replace(/[.!]/g, "").trim().match(/^(?:a |al |para |nos vamos a |me voy a |voy a )?((?:[A-ZÁÉÍÓÚÑa-záéíóúñ]+\s?){1,4})$/);
+    if (m && m[1].split(" ").length <= 4 && !/^(no|nada|si|sí)$/i.test(m[1].trim())) {
+      const destino = titulo1(m[1].trim());
+      aprender({ tipo: "viaje", destino, texto: `Se va de viaje a ${destino}`, clave: ["viaje", "vacaciones", "valija", "equipaje", destino.toLowerCase()], vence: Date.now() + 45 * DIAS });
+      return conNombre(azar([`¡${destino}, qué lindo! 😍 ¿Cuándo te vas?`, `¡Uh, ${destino}! Te va a encantar 🧳 ¿Qué es lo que más te emociona?`]));
+    }
+  }
+  if (esp && esp.tipo === "charla" && q.length < 140 && !ES_HERRAMIENTA.test(t)) {
+    return azar(["¡Qué lindo! 😄 ¿En qué más te ayudo?", "¡Re bien! 💜 ¿Querés que te ayude con algo?", "¡Buenísimo! 😊 Contame si necesitás algo."]);
+  }
+  // Viajes
+  let m = t.match(/\b(me voy|nos vamos|me fui|nos fuimos|voy a ir|vamos a ir|viajo|viajamos)( de viaje| de vacaciones| a viajar)?( a | al | para )?([a-zñ ]{3,30})?$/);
+  if (m && (m[2] || m[3] || /viaj/.test(m[1]))) {
+    const crudo = (m[4] || "").replace(/\b(con|el|la|en|este|esta|proximo|proxima|mañana|manana|semana|mes|ano|verano|invierno|dias?)\b.*$/, "").trim();
+    const original = crudo && q.match(new RegExp(crudo.split(" ").map(escaparRegex).join("\\s+").replace(/[aeiou]/g, "."), "i"));
+    const destino = crudo && !/^(de viaje|de vacaciones|viajar|dormir|bañar|banar|comer|casa|la cama)$/.test(crudo) ? titulo1(original ? original[0] : crudo) : "";
+    if (/dormir|banar|bañar|comer|al bano|a la escuela|al colegio/.test(t)) return null;
+    if (destino) {
+      aprender({ tipo: "viaje", destino, texto: `Se va de viaje a ${destino}`, clave: ["viaje", "vacaciones", "valija", "equipaje", destino.toLowerCase()], vence: Date.now() + 45 * DIAS });
+      ctxChat.esperando = { tipo: "charla" };
+      return conNombre(azar([`¡Qué lindooo{n}, ${destino}! 😍 ¿Cuándo te vas? ¿Qué es lo que más te emociona del viaje?`, `¡Uh, ${destino}! 🧳 ¡Qué lindo! ¿Con quién vas?`]));
+    }
+    ctxChat.esperando = { tipo: "destino" };
+    return conNombre(azar(["¡Qué lindooo{n}! 🧳 ¿A dónde vas?", "¡Uh, de viaje! 😍 ¿A dónde se van?"]));
+  }
+  // Regalos y cosas nuevas
+  m = t.match(/\b(me (compraron|regalaron|compre|dieron|trajo|trajeron)|tengo|me llego|estrene)( un| una| unos| unas)( nuev[oa]s?)? ([a-zñ0-9 ]{2,30}?)( nuev[oa]s?)?( para .*| de regalo.*| por .*)?$/);
+  if (m && !/^(pregunta|duda|consulta|idea|problema|tarea|prueba|examen|tema|cosa|amigo|amiga|hermano|hermana)/.test(m[5]) && (m[4] || m[6] || m[2] || /llego|estrene/.test(m[1]))) {
+    const obj = m[5].trim(), genero = /una|unas/.test(m[3]) ? "f" : "m";
+    const pq = (PREGUNTA_OBJETO.find(([re]) => re.test(obj)) || [0, ["¿Qué es lo que más te gusta?", "¿Ya lo estrenaste?"]])[1];
+    aprender({ tipo: "objeto", obj, genero, texto: `Tiene ${genero === "f" ? "una" : "un"} ${obj} nuev${genero === "f" ? "a" : "o"}`, clave: [obj], vence: Date.now() + 120 * DIAS });
+    ctxChat.esperando = { tipo: "charla" };
+    return conNombre(azar([`¡Qué bueno{n}, felicitaciones por tu ${obj} nuev${genero === "f" ? "a" : "o"}! 🎉 `, `¡Qué lindo{n}! 😍 `, `¡Bien ahí! 🎁 `]) + azar(pq));
+  }
+  // Mascotas con nombre
+  m = q.match(/tengo (?:un|una) (perr[oa]|gat[oa]|conejo|hamster|tortuga|loro|pez)(?: que se llama| llamad[oa])? ([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)/i);
+  if (m) {
+    const nombre = titulo1(m[2]);
+    aprender({ tipo: "mascota", texto: `Tiene ${/a$/.test(m[1]) ? "una" : "un"} ${m[1].toLowerCase()} que se llama ${nombre}`, clave: [m[1].toLowerCase(), nombre.toLowerCase()] });
+    ctxChat.esperando = { tipo: "charla" };
+    return `¡Qué lindo, ${nombre}! 🐾 ¿Qué es lo que más le gusta hacer?`;
+  }
+  // Gustos
+  m = t.match(/^(a mi )?me (gusta|gustan|encanta|encantan|fascina|fascinan) (mucho |un monton )?(el |la |los |las |jugar al |jugar a |hacer |ver |)([a-zñ0-9 ]{3,40})$/);
+  if (m && !/\bcuando\b|\bque\b|\bsi\b|\btu\b|\bvos\b|\biara\b/.test(m[5])) {
+    const cosa = (m[4] || "") + m[5].trim();
+    aprender({ tipo: "gusto", texto: `Le ${m[2].startsWith("gust") ? "gusta" : "encanta"}${/n$/.test(m[2]) ? "n" : ""} ${cosa}`, clave: [m[5].trim()] });
+    ctxChat.esperando = { tipo: "charla" };
+    const plural = /n$/.test(m[2]);
+    return azar([`¡Qué bueno! 😄 ¿Qué es lo que más te gusta de ${cosa}?`, `¡Anotado! 💜 A mí también me ${plural ? "parecen re interesantes" : "parece re interesante"} ${cosa}. ¿Desde cuándo te ${plural ? "gustan" : "gusta"}?`]);
+  }
+  // Cumpleaños y logros (no se guardan)
+  if (/(hoy es mi|manana es mi|es mi) cumple|hoy cumplo|cumplo anos/.test(t))
+    { ctxChat.esperando = { tipo: "charla" }; return conNombre(azar(["¡Feliz cumple{n}! 🎂🎉 ¿Cómo lo vas a festejar?", "¡Feliz cumpleaños{n}! 🥳 ¿Qué te regalaron?"])); }
+  if (/^(hoy )?(aprobe|me saque un (8|9|10|diez|nueve|ocho)|gane|ganamos|termine|meti un gol|hice un gol)\b/.test(t))
+    { ctxChat.esperando = { tipo: "charla" }; return conNombre(azar(["¡Bien ahí{n}, felicitaciones! 🎉 ¿Cómo te sentís?", "¡Qué bueno{n}! 👏 ¡Te lo merecés! Contame más."])); }
+  return null;
+}
+function queSabesDeMi() {
+  const lineas = [];
+  (typeof recuerdos !== "undefined" ? recuerdos : []).slice(0, 12).forEach(r => lineas.push("• " + r.texto));
+  aprendido.slice(0, 12).forEach(a => lineas.push("• " + a.texto));
+  if (!lineas.length) return "Todavía no sé casi nada de vos 🙈 ¡Contame algo! Por ejemplo, qué te gusta o si te vas de viaje.";
+  return "Esto es lo que sé de vos 💜\n" + lineas.join("\n") + "\n\nSi querés que me olvide de algo, entrá a Memoria y tocá el tachito.";
+}
+// "¿Qué llevo para el viaje?" -> "¿Qué llevo para el viaje a Bariloche?"
+function conMemoriaPropia(q) {
+  const v = aprendido.find(a => a.tipo === "viaje" && a.destino);
+  if (v && /\b(el|mi|nuestro) viaje\b/i.test(q) && !q.toLowerCase().includes(v.destino.toLowerCase())) return q.replace(/\b(el|mi|nuestro) viaje\b/i, "$1 viaje a " + v.destino);
+  return q;
+}
+// Al saludar en un chat nuevo, a veces se acuerda de lo que le contaste
+function saludoConMemoria(q, r) {
+  if (!enEspanol() || ctxChat.respuestas > 0 || !/^(hola|holi|holaa+|buenas|hey|buen dia|buenos dias|buenas tardes|buenas noches)( iara)?$/.test(tNorm(q))) return r;
+  const v = aprendido.find(a => a.tipo === "viaje" && a.destino) || aprendido.find(a => a.tipo === "objeto");
+  if (!v || Math.random() < 0.4) return r;
+  ctxChat.personal.add(v.id);
+  const extra = v.tipo === "viaje" ? azar([`¿Cómo va la preparación del viaje a ${v.destino}? 🧳`, `¿Ya armaste la valija para ${v.destino}? 😄`]) : `¿Qué tal tu ${v.obj} nuev${v.genero === "f" ? "a" : "o"}? 😄`;
+  const base = r.texto.replace(/\s*¿[^?]*\?\s*[^\s]*\s*$/, "").trim().replace(/[,:]?\s*(Contame|Decime|Mirá)?[,:]?\s*$/i, "").trim();
+  return { ...r, texto: base + " " + extra };
+}
+
+// =====================================================================
+// v39: LA CARITA DE IARA (manos libres) — ojos grandes, boca que sigue la voz, se pasea, cosquillas
+// =====================================================================
+const quietoPorPedido = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const cara = { el: null, x: 0, y: 0, vx: 0, vy: 0, dest: null, boca: 0, pulso: 0, estado: "habla", cosquillas: 0, parpadeo: 0, proxParpadeo: 0, mirarX: 0, mirarY: 0, puntero: null, raf: 0, analizador: null, fuenteDe: new WeakMap(), audioCtx: null };
+function caraPulso() { cara.pulso = 1; }
+function mostrarCara() {
+  if (cara.el) return;
+  const d = document.createElement("div"); d.id = "caraIara"; d.setAttribute("role", "img"); d.setAttribute("aria-label", "Carita de Iara. Tocala para hacerle cosquillas");
+  d.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs><radialGradient id="cgCara" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#efe7ff"/><stop offset=".45" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></radialGradient></defs>
+      <circle cx="60" cy="60" r="56" fill="url(#cgCara)"/>
+      <ellipse class="cachete" cx="30" cy="74" rx="9" ry="5" fill="#f9a8d4" opacity="0"/><ellipse class="cachete" cx="90" cy="74" rx="9" ry="5" fill="#f9a8d4" opacity="0"/>
+      <g id="cOjos">
+        <g class="ojo" data-x="42"><ellipse class="blanco" cx="42" cy="52" rx="11" ry="15" fill="#fff"/><circle class="pupila" cx="42" cy="54" r="6" fill="#1e1b4b"/><circle class="brillo" cx="44" cy="51" r="2" fill="#fff"/></g>
+        <g class="ojo" data-x="78"><ellipse class="blanco" cx="78" cy="52" rx="11" ry="15" fill="#fff"/><circle class="pupila" cx="78" cy="54" r="6" fill="#1e1b4b"/><circle class="brillo" cx="80" cy="51" r="2" fill="#fff"/></g>
+      </g>
+      <g id="cOjosFelices" opacity="0"><path d="M32 54 Q42 42 52 54" fill="none" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round"/><path d="M68 54 Q78 42 88 54" fill="none" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round"/></g>
+      <path id="cBoca" d="M48 82 Q60 90 72 82" fill="#3b0764" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg><div id="caraGlobo"></div>`;
+  document.body.appendChild(d); cara.el = d;
+  const tam = innerWidth < 600 ? 104 : 128; d.style.width = d.style.height = tam + "px";
+  cara.x = innerWidth / 2 - tam / 2; cara.y = Math.max(70, innerHeight * 0.22); cara.vx = cara.vy = 0; cara.dest = null;
+  cara.proxParpadeo = performance.now() + 2500;
+  d.addEventListener("pointerdown", (e) => { e.preventDefault(); hacerCosquillas(); });
+  addEventListener("pointermove", caraPuntero, { passive: true });
+  addEventListener("resize", caraLimites);
+  cara.raf = requestAnimationFrame(animarCara);
+}
+function ocultarCara() {
+  if (!cara.el) return;
+  cancelAnimationFrame(cara.raf); cara.el.remove(); cara.el = null;
+  removeEventListener("pointermove", caraPuntero); removeEventListener("resize", caraLimites);
+}
+function caraPuntero(e) { cara.puntero = { x: e.clientX, y: e.clientY, t: performance.now() }; }
+function caraLimites() { if (!cara.el) return; const t = cara.el.offsetWidth; cara.x = Math.min(Math.max(8, cara.x), innerWidth - t - 8); cara.y = Math.min(Math.max(60, cara.y), innerHeight - t - 170); }
+function caraEstado(estado) { cara.estado = estado || "habla"; if (cara.el) cara.el.dataset.estado = cara.estado; }
+const FRASES_COSQUILLAS = ["¡Jiji, me hacés cosquillas! 😆", "¡Jajaja, basta! 🤭", "¡Ay, cosquillas no! 😂", "¡Jiji! 💜"];
+function hacerCosquillas() {
+  cara.cosquillas = performance.now() + 1400;
+  const g = $("caraGlobo"); if (g) { g.textContent = azar(FRASES_COSQUILLAS); g.classList.remove("ver"); void g.offsetWidth; g.classList.add("ver"); }
+  if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (e) {}
+  if (!quietoPorPedido()) { cara.vy -= 6; cara.vx += (Math.random() - .5) * 8; }
+}
+// Volumen de la voz de Iara (voz Piper): se mide el audio de verdad
+function volumenVoz() {
+  const a = typeof audioPiper !== "undefined" ? audioPiper : null;
+  if (a && !a.paused && !a.ended) {
+    try {
+      if (!cara.audioCtx) cara.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!cara.fuenteDe.has(a)) {
+        const src = cara.audioCtx.createMediaElementSource(a), an = cara.audioCtx.createAnalyser(); an.fftSize = 512;
+        src.connect(an); an.connect(cara.audioCtx.destination); cara.fuenteDe.set(a, an);
+      }
+      const an = cara.fuenteDe.get(a), buf = new Uint8Array(an.fftSize); an.getByteTimeDomainData(buf);
+      let s = 0; for (const v of buf) { const x = (v - 128) / 128; s += x * x; }
+      return Math.min(1, Math.sqrt(s / buf.length) * 5);
+    } catch (e) { return 0.5 + 0.5 * Math.sin(performance.now() / 70); }
+  }
+  if ("speechSynthesis" in window && speechSynthesis.speaking) {   // voz del sistema: sílabas al ritmo de las palabras
+    const t = performance.now() / 1000;
+    return Math.max(cara.pulso, 0.35 + 0.35 * Math.abs(Math.sin(t * 11)) * (0.6 + 0.4 * Math.sin(t * 3.7)));
+  }
+  return 0;
+}
+function animarCara(ahora) {
+  if (!cara.el) return;
+  const d = cara.el, tam = d.offsetWidth, quieto = quietoPorPedido();
+  const enCosquillas = ahora < cara.cosquillas;
+  // Paseo por la pantalla (suave, sin tapar la barra de abajo)
+  if (!quieto) {
+    if (!cara.dest || Math.hypot(cara.dest.x - cara.x, cara.dest.y - cara.y) < 12 || ahora > cara.dest.hasta) {
+      const camara = $("camaraML") ? 260 : 0;
+      cara.dest = { x: 10 + Math.random() * Math.max(10, innerWidth - tam - 20), y: 64 + Math.random() * Math.max(10, innerHeight - tam - 190 - camara), hasta: ahora + 4000 + Math.random() * 4000 };
+    }
+    const vel = cara.estado === "piensa" ? 0.004 : 0.0075;
+    cara.vx = cara.vx * 0.92 + (cara.dest.x - cara.x) * vel; cara.vy = cara.vy * 0.92 + (cara.dest.y - cara.y) * vel;
+    cara.vx = Math.max(-3.2, Math.min(3.2, cara.vx)); cara.vy = Math.max(-3.2, Math.min(3.2, cara.vy));
+    cara.x += cara.vx; cara.y += cara.vy;
+  }
+  caraLimites();
+  const flota = quieto ? 0 : Math.sin(ahora / 600) * 4;
+  const giro = enCosquillas && !quieto ? Math.sin(ahora / 45) * 9 : cara.vx * 2;
+  const escucha = cara.estado === "escucha" ? 1 + 0.03 * Math.sin(ahora / 220) : 1;
+  d.style.transform = `translate(${cara.x}px, ${cara.y + flota}px) rotate(${giro}deg) scale(${escucha})`;
+  // Hacia dónde mira: al dedo/mouse si se movió hace poco, si no hacia donde va (y arriba cuando piensa)
+  let mx = cara.vx / 3.2, my = cara.vy / 3.2;
+  if (cara.puntero && ahora - cara.puntero.t < 2500) { const cx = cara.x + tam / 2, cy = cara.y + tam / 2, dx = cara.puntero.x - cx, dy = cara.puntero.y - cy, l = Math.hypot(dx, dy) || 1; mx = dx / l; my = dy / l; }
+  if (cara.estado === "piensa") { mx = Math.sin(ahora / 900) * 0.8; my = -0.8; }
+  cara.mirarX += (mx - cara.mirarX) * 0.12; cara.mirarY += (my - cara.mirarY) * 0.12;
+  d.querySelectorAll(".ojo").forEach(o => {
+    const x0 = +o.dataset.x; o.querySelector(".pupila").setAttribute("cx", x0 + cara.mirarX * 4.5); o.querySelector(".pupila").setAttribute("cy", 54 + cara.mirarY * 6);
+    o.querySelector(".brillo").setAttribute("cx", x0 + 2 + cara.mirarX * 4.5); o.querySelector(".brillo").setAttribute("cy", 51 + cara.mirarY * 6);
+  });
+  // Parpadeo
+  if (ahora > cara.proxParpadeo) { cara.parpadeo = ahora; cara.proxParpadeo = ahora + 2500 + Math.random() * 4000; }
+  const p = (ahora - cara.parpadeo) / 160, cierre = p >= 0 && p < 1 ? Math.sin(p * Math.PI) : 0;
+  const abiertos = cara.estado === "escucha" ? 1.12 : 1;
+  d.querySelectorAll(".ojo").forEach(o => o.setAttribute("transform", `translate(0 52) scale(1 ${Math.max(0.08, (1 - cierre) * abiertos)}) translate(0 -52)`));
+  $("cOjos").setAttribute("opacity", enCosquillas ? 0 : 1); $("cOjosFelices").setAttribute("opacity", enCosquillas ? 1 : 0);
+  d.querySelectorAll(".cachete").forEach(c => c.setAttribute("opacity", enCosquillas ? 0.75 : 0.15));
+  // Boca: sigue el volumen de la voz; sonrisa grande con cosquillas
+  cara.pulso *= 0.85;
+  const vol = cara.estado === "habla" || volumenVoz() > 0 ? volumenVoz() : 0;
+  cara.boca += (vol - cara.boca) * 0.45;
+  const boca = $("cBoca");
+  if (enCosquillas) boca.setAttribute("d", "M40 78 Q60 102 80 78 Q60 86 40 78 Z");
+  else if (cara.boca > 0.06) { const a = 4 + cara.boca * 14, w = 12 - cara.boca * 2; boca.setAttribute("d", `M${60 - w} 82 Q60 ${82 - a * 0.35} ${60 + w} 82 Q60 ${82 + a} ${60 - w} 82 Z`); }
+  else if (cara.estado === "piensa") boca.setAttribute("d", "M54 84 Q60 80 66 84 Q60 88 54 84 Z");
+  else boca.setAttribute("d", "M47 81 Q60 92 73 81 Q60 86 47 81 Z");
+  cara.raf = requestAnimationFrame(animarCara);
+}
+
+// =====================================================================
+// v39: LA CÁMARA DE IARA (manos libres) — leer texto, colores y qué cosas ve. Todo en el teléfono.
+// =====================================================================
+let camaraStream = null;
+const camaraActiva = () => !!(camaraStream && $("camaraVideo"));
+const puedeCamara = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+async function abrirCamara() {
+  if (camaraActiva()) return cerrarCamara();
+  try { camaraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false }); }
+  catch (e) { aviso(tx("Necesito permiso para usar la cámara 📷", "I need camera permission 📷")); return; }
+  const c = document.createElement("div"); c.id = "camaraML";
+  c.innerHTML = `<video id="camaraVideo" playsinline muted autoplay></video><div class="camPie">${tx("Mostrame algo y preguntame: «¿qué es esto?», «¿de qué color es?», «¿quién es el autor?»", "Show me something and ask")}</div><button class="camCerrar" aria-label="Cerrar cámara">✕</button>`;
+  document.body.appendChild(c);
+  $("camaraVideo").srcObject = camaraStream;
+  c.querySelector(".camCerrar").onclick = cerrarCamara;
+  const b = $("mlCamara"); if (b) b.classList.add("activo");
+  hablar(tx("Listo, ya te veo. Mostrame algo y preguntame.", "Ok, I can see. Show me something."), true);
+}
+function cerrarCamara() {
+  if (camaraStream) camaraStream.getTracks().forEach(t => t.stop());
+  camaraStream = null; const c = $("camaraML"); if (c) c.remove();
+  const b = $("mlCamara"); if (b) b.classList.remove("activo");
+}
+const PREGUNTA_CAMARA = /\b(esto|este|esta|aca|lo que (te )?muestro|que ves|camara|foto|tapa|portada|que dice|lee(lo|r|me)?|autor|autora|escribio|titulo|color|colores|que es|que hay|dibujo|objeto|que tengo|reconoces|sabes que es|cuantos hay|cuantas hay)\b/;
+function capturarCamara(recorte = 1) {
+  const v = $("camaraVideo"); if (!v || !v.videoWidth) return null;
+  const w = v.videoWidth * recorte, h = v.videoHeight * recorte, esc = Math.min(1, 1280 / w);
+  const c = document.createElement("canvas"); c.width = Math.round(w * esc); c.height = Math.round(h * esc);
+  c.getContext("2d").drawImage(v, (v.videoWidth - w) / 2, (v.videoHeight - h) / 2, w, h, 0, 0, c.width, c.height);
+  const cam = $("camaraML"); if (cam) { cam.classList.remove("foto"); void cam.offsetWidth; cam.classList.add("foto"); }   // flash
+  return c;
+}
+// --- Colores (código propio de Iara) ---
+function nombreColor(r, g, b) {
+  const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255, l = (mx + mn) / 2, d = mx - mn;
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d) { const R = r / 255, G = g / 255, B = b / 255; h = mx === R ? ((G - B) / d) % 6 : mx === G ? (B - R) / d + 2 : (R - G) / d + 4; h = (h * 60 + 360) % 360; }
+  if (l < 0.13) return "negro";
+  if (l > 0.9 && s < 0.35) return "blanco";
+  if (s < 0.14) return l < 0.35 ? "gris oscuro" : l > 0.7 ? "gris claro" : "gris";
+  let n = h < 15 || h >= 345 ? "rojo" : h < 40 ? "naranja" : h < 65 ? "amarillo" : h < 160 ? "verde" : h < 200 ? "celeste" : h < 250 ? "azul" : h < 290 ? "violeta" : "rosa";
+  if ((n === "naranja" || n === "rojo") && l < 0.4 && s < 0.7) n = "marrón";
+  if (n === "amarillo" && l < 0.42) n = "verde oliva";
+  if (n === "naranja" && l > 0.72) n = "beige";
+  if (l < 0.3 && !["marrón", "verde oliva"].includes(n)) n += " oscuro";
+  else if (l > 0.72 && !["beige", "rosa"].includes(n)) n += " claro";
+  return n;
+}
+function coloresDe(canvas) {
+  const w = 120, h = Math.round(120 * canvas.height / canvas.width), c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.drawImage(canvas, 0, 0, w, h);
+  const px = x.getImageData(0, 0, w, h).data, cuenta = {};
+  for (let i = 0; i < px.length; i += 4) { const n = nombreColor(px[i], px[i + 1], px[i + 2]); cuenta[n] = (cuenta[n] || 0) + 1; }
+  const total = px.length / 4;
+  return Object.entries(cuenta).map(([n, k]) => ({ n, p: k / total })).sort((a, b) => b.p - a.p).filter(c => c.p > 0.07).slice(0, 3);
+}
+function frasesColores(cs) {
+  if (!cs.length) return "No llego a distinguir bien los colores 😅 ¿Probamos con más luz?";
+  if (cs.length === 1 || cs[0].p > 0.75) return `Es ${cs[0].n} 🎨`;
+  if (cs.length === 2) return `Es mayormente ${cs[0].n}, con partes de color ${cs[1].n} 🎨`;
+  return `Es mayormente ${cs[0].n}, con partes ${cs[1].n} y un poco de ${cs[2].n} 🎨`;
+}
+// --- Leer texto (Tesseract, adentro del teléfono) ---
+let lectorTexto = null;
+async function leerTextoCamara(canvas) {
+  if (!lectorTexto) {
+    aviso(tx("Preparando la lectura de Iara (solo la primera vez, tarda un poquito)… 📖", "Preparing Iara's reading (first time only)… 📖"));
+    await cargarScript(LIBS.tesseract);
+    lectorTexto = await Tesseract.createWorker(["spa", "eng"]);
+  }
+  // Se agranda y pasa a grises para leer mejor
+  const c = document.createElement("canvas"), esc = canvas.width < 900 ? 2 : 1; c.width = canvas.width * esc; c.height = canvas.height * esc;
+  const x = c.getContext("2d"); x.filter = "grayscale(1) contrast(1.4)"; x.drawImage(canvas, 0, 0, c.width, c.height);
+  const { data } = await lectorTexto.recognize(c);
+  const lineas = (data.lines || []).map(l => ({ t: l.text.replace(/[^\wáéíóúñÁÉÍÓÚÑüÜ¿?¡!.,:;'"\- ]/g, "").replace(/\s+/g, " ").trim(), h: l.bbox.y1 - l.bbox.y0, conf: l.confidence }))
+    .filter(l => l.t.replace(/[^a-záéíóúñ]/gi, "").length >= 3 && l.conf > 45);
+  return lineas;
+}
+// --- Qué cosas ve (modelos gratis que corren en el teléfono) ---
+const COCO_ES = { person: "una persona", bicycle: "una bicicleta", car: "un auto", motorcycle: "una moto", airplane: "un avión", bus: "un colectivo", train: "un tren", truck: "un camión", boat: "un barco", "traffic light": "un semáforo", "fire hydrant": "un hidrante", "stop sign": "un cartel de pare", "parking meter": "un parquímetro", bench: "un banco", bird: "un pájaro", cat: "un gato", dog: "un perro", horse: "un caballo", sheep: "una oveja", cow: "una vaca", elephant: "un elefante", bear: "un oso", zebra: "una cebra", giraffe: "una jirafa", backpack: "una mochila", umbrella: "un paraguas", handbag: "una cartera", tie: "una corbata", suitcase: "una valija", frisbee: "un frisbee", skis: "unos esquíes", snowboard: "un snowboard", "sports ball": "una pelota", kite: "un barrilete", "baseball bat": "un bate", "baseball glove": "un guante de béisbol", skateboard: "una patineta", surfboard: "una tabla de surf", "tennis racket": "una raqueta", bottle: "una botella", "wine glass": "una copa", cup: "una taza", fork: "un tenedor", knife: "un cuchillo", spoon: "una cuchara", bowl: "un bowl", banana: "una banana", apple: "una manzana", sandwich: "un sándwich", orange: "una naranja", broccoli: "un brócoli", carrot: "una zanahoria", "hot dog": "un pancho", pizza: "una pizza", donut: "una dona", cake: "una torta", chair: "una silla", couch: "un sillón", "potted plant": "una planta", bed: "una cama", "dining table": "una mesa", toilet: "un inodoro", tv: "una tele", laptop: "una notebook", mouse: "un mouse", remote: "un control remoto", keyboard: "un teclado", "cell phone": "un celular", microwave: "un microondas", oven: "un horno", toaster: "una tostadora", sink: "una pileta", refrigerator: "una heladera", book: "un libro", clock: "un reloj", vase: "un florero", scissors: "una tijera", "teddy bear": "un osito de peluche", "hair drier": "un secador de pelo", toothbrush: "un cepillo de dientes" };
+let detector = null, clasificador = null;
+async function verCosas(canvas) {
+  if (!detector) {
+    aviso(tx("Preparando la vista de Iara (solo la primera vez)… 👀", "Preparing Iara's vision (first time only)… 👀"));
+    await cargarScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js");
+    await cargarScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js");
+    await cargarScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js");
+    [detector, clasificador] = await Promise.all([cocoSsd.load({ base: "lite_mobilenet_v2" }), mobilenet.load({ version: 2, alpha: 0.5 })]);
+  }
+  const [objs, clases] = await Promise.all([detector.detect(canvas, 8, 0.45), clasificador.classify(canvas, 3)]);
+  return { objs, clases };
+}
+function listaBonita(xs) { return xs.length <= 1 ? (xs[0] || "") : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1]; }
+async function describirCosas(canvas, q) {
+  const { objs, clases } = await verCosas(canvas);
+  const cuenta = {};
+  objs.forEach(o => { cuenta[o.class] = (cuenta[o.class] || 0) + 1; });
+  const partes = Object.entries(cuenta).map(([c, n]) => { const es = COCO_ES[c] || c; return n === 1 ? es : `${n} ${es.replace(/^(un|una|unos|unas) /, "").replace(/(ón)$/, "ones").replace(/([aeiouáéó])$/, "$1s").replace(/([^s])$/, "$1es")}`; });
+  let texto = "";
+  if (partes.length) texto = `Veo ${listaBonita(partes)} 👀`;
+  const top = clases && clases[0];
+  if (top && top.probability > 0.35) {
+    let nombre = top.className.split(",")[0].trim();
+    try { nombre = (await traducir(nombre, "en", "es")).trim(); } catch (e) {}
+    texto += texto ? `. Y en general me parece ${/^(un|una|el|la)\s/i.test(nombre) ? "" : "algo como "}«${nombre}».` : `Me parece que es «${nombre}» 👀`;
+  }
+  if (!texto) texto = "No estoy segura de qué es 🤔 Probá acercarlo un poco más, o con más luz.";
+  if (/dibujo|tapa|portada/.test(tNorm(q))) texto += " " + frasesColores(coloresDe(canvas)).replace(/^Es /, "Los colores: ").replace(" 🎨", ".");
+  return texto;
+}
+// Busca el libro en Wikipedia y saca el autor del resumen ("...del escritor francés Antoine de Saint-Exupéry")
+async function autorDeLibro(titulo) {
+  const busq = await (await fetch(`https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(titulo + " libro")}&srlimit=3&format=json&origin=*`)).json();
+  const candidato = ((busq.query || {}).search || [])[0]; if (!candidato) return null;
+  const res = await (await fetch(`https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(candidato.title.replace(/ /g, "_"))}`)).json();
+  const ext = res.extract || ""; if (!ext) return null;
+  const NOMBRE = "([A-ZÁÉÍÓÚÑ][\\wáéíóúñü'.-]+(?:\\s(?:de\\s|del\\s|von\\s|van\\s|y\\s)?[A-ZÁÉÍÓÚÑ][\\wáéíóúñü'.-]+){1,4})";
+  const m = ext.match(new RegExp("(?:escrit[oa] por(?: [a-záéíóúñ]+){0,4}?|de(?:l| la)? (?:escritor|escritora|autor|autora|novelista|poeta|dramaturgo|periodista)[^,.;]*?|obra de) " + NOMBRE)) || ext.match(new RegExp("\\bde " + NOMBRE + "(?:,|\\s\\(|\\.|\\s(?:publicad|escrit))"));
+  return { titulo: res.title || candidato.title, autor: m ? m[1].trim().replace(/\.$/, "") : "", resumen: ext.split(/(?<=\.)\s/).slice(0, 2).join(" "), link: (res.content_urls && res.content_urls.desktop && res.content_urls.desktop.page) || "" };
+}
+async function responderConCamara(q) {
+  const t = tNorm(q);
+  const canvas = capturarCamara(/tapa|portada|color/.test(t) ? 0.7 : 1);
+  if (!canvas) return { texto: "Todavía no llego a ver nada por la cámara 📷 Esperá un segundito y preguntame de nuevo.", origen: "📷 cámara" };
+  try {
+    if (/color/.test(t)) return { texto: frasesColores(coloresDe(canvas)), origen: "📷 cámara · colores" };
+    if (/autor|autora|escribio|titulo|que dice|lee|libro|nombre|cartel|letra/.test(t)) {
+      const lineas = await leerTextoCamara(canvas);
+      if (!lineas.length) return { texto: "No llego a leer las letras 😅 Acercalo un poco y que tenga buena luz.", origen: "📷 cámara · lectura" };
+      const grandes = [...lineas].sort((a, b) => b.h - a.h).slice(0, 3).map(l => l.t);
+      if (/que dice|lee/.test(t) && !/autor|escribio/.test(t)) return { texto: "Dice:\n«" + lineas.map(l => l.t).join("\n") + "»", origen: "📷 cámara · lectura" };
+      const titulo = grandes[0];
+      if (/autor|autora|escribio/.test(t)) {
+        const libro = await autorDeLibro(titulo).catch(() => null);
+        if (libro) return { texto: libro.autor ? `Es «${libro.titulo}», de ${libro.autor} 📚\n\n${libro.resumen}` : `Es «${libro.titulo}» 📚\n\n${libro.resumen}`, origen: "📷 cámara + 🌐 Wikipedia", link: libro.link, linkTexto: "Ver en Wikipedia" };
+        const r = await responderEs(`¿Quién escribió el libro ${titulo}?`);
+        const extra = grandes.slice(1).find(x => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(\s[A-ZÁÉÍÓÚÑ][a-záéíóúñ.]+){1,3}$/.test(x));
+        return { ...r, texto: `En la tapa leo «${titulo}»${extra ? ` y también «${extra}», que puede ser el autor` : ""}.\n\n` + humanizar(`autor de ${titulo}`, r).texto, origen: "📷 cámara + " + (r.origen || "") };
+      }
+      return { texto: `Leo «${titulo}»` + (grandes[1] ? ` y «${grandes[1]}»` : "") + " 📖", origen: "📷 cámara · lectura" };
+    }
+    return { texto: await describirCosas(canvas, q), origen: "📷 cámara · vista" };
+  } catch (e) {
+    console.log("cámara:", e);
+    return { texto: "Uy, no pude mirar bien la imagen (" + e.message + "). ¿Tenés internet? La primera vez necesito bajar la vista de Iara.", origen: "⚠️ Iara" };
+  }
+}
+
+$("borrarAprendido").onclick = olvidarTodoAprendido;
 let esStaff = false, verPanel = false;
 function mostrarPantalla() {
   if (!entro) return;
@@ -6314,7 +6918,7 @@ onAuthStateChanged(auth, async (user) => {
     }
     catch (e) { aviso("Error con la base de datos: " + e.message); }
     actualizarUsuario(); cargarVoces(); actualizarSaludo(); climaInicio(); $("datoDia").textContent = azar(datosSegunIdioma());
-    aplicarModoEscuela();
+    aplicarModoEscuela(); cargarAprendido();
     const tutorialPendiente = esCuentaNueva && !perfil.tutorialVisto && !modoEscuela(); esCuentaNueva = false;
     if (necesitaAviso()) setTimeout(() => mostrarAviso(tutorialPendiente ? mostrarTutorial : null), 700);   // video obligatorio + Aceptar
     else if (tutorialPendiente) setTimeout(mostrarTutorial, 700);
@@ -6325,7 +6929,7 @@ onAuthStateChanged(auth, async (user) => {
     if (esStaff && pidioStaff) { verPanel = true; cargarPanel(); }
     cargarNoticias();
   } else {
-    perfil = { apodo: "", bytes: 0 }; recuerdos = []; chats = []; chatActual = null; $("mensajes").innerHTML = "";
+    perfil = { apodo: "", bytes: 0 }; recuerdos = []; aprendido = []; reiniciarContexto(); chats = []; chatActual = null; $("mensajes").innerHTML = "";
     esStaff = false; verPanel = false; pidioStaff = false;
   }
   mostrarPantalla();
