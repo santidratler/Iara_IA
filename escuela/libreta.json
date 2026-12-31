@@ -1,51 +1,51 @@
 {
- "dia": 10,
- "fecha": "2026-12-30T15:03:40.722725+00:00",
- "minutos": 53,
- "pasos_totales": 25651,
- "pasos_hoy": 2296,
- "tokens_hoy": 9404416,
- "error": 0.255,
+ "dia": 11,
+ "fecha": "2026-12-31T15:17:39.485068+00:00",
+ "minutos": 54,
+ "pasos_totales": 27612,
+ "pasos_hoy": 1961,
+ "tokens_hoy": 8032256,
+ "error": 0.291,
  "notas": {
   "concordancia": {
-   "nota": 98,
+   "nota": 97,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "El club principal en ese entonces fue el Accra Hearts of Oak SC, que ganaron la Liga de Accra seis veces en 1925, 1927, 1929, 1933, 1935 y 1953.",
-     "eligio": "El club principal en ese entonces fue la Accra Hearts of Oak SC, que ganaron la Liga de Accra seis veces en 1925, 1927, 1929, 1933, 1935 y 1953."
+     "bien": "Alternative Libertaire es una antigua organización federativa anarquista, activa de 1991 a 2019, y la principal formación anarcocomunista en Francia.",
+     "eligio": "Alternative Libertaire es un antigua organización federativa anarquista, activa de 1991 a 2019, y la principal formación anarcocomunista en Francia."
     },
     {
-     "bien": "La agónica victoria europea conseguida en estos dos últimos partidos, colocó el marcador general en 10-6 donde Ian Poulter tuvo una trascendental actuación.",
-     "eligio": "La agónica victoria europea conseguida en estos dos últimos partidos, colocó la marcador general en 10-6 donde Ian Poulter tuvo una trascendental actuación."
+     "bien": "A partir de entonces, ayudó a establecer y, de 1916 a 1920, dirigió la Danske Kvinders Fredskæde o la Cadena de Paz de Mujeres Danesas, que se convirtió en la rama danesa de la Liga Internacional de Mujeres por la Paz y la Libertad .",
+     "eligio": "A partir de entonces, ayudó a establecer y, de 1916 a 1920, dirigió la Danske Kvinders Fredskæde o la Cadena de Paz de Mujeres Danesas, que se convirtió en la rama danesa de la Liga Internacional de Mujeres por el Paz y la Libertad ."
     }
    ]
   },
   "numero": {
-   "nota": 98,
+   "nota": 97,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Fue atacada por los aliados en la guerra Social, pero permaneció fiel a Roma, y su fuerte posición la convirtió en un lugar de cierta importancia en las guerras civiles.",
-     "eligio": "Fue atacada por el aliados en la guerra Social, pero permaneció fiel a Roma, y su fuerte posición la convirtió en un lugar de cierta importancia en las guerras civiles."
+     "bien": "Es una actriz de extensa trayectoria profesional, que consiguió gran popularidad en Galicia a raíz de sus personajes en las series de TVG Pratos combinados y Terra de Miranda, en la que tuvo un papel protagonista.",
+     "eligio": "Es una actriz de extensa trayectoria profesional, que consiguió gran popularidad en Galicia a raíz de sus personajes en la series de TVG Pratos combinados y Terra de Miranda, en la que tuvo un papel protagonista."
     },
     {
-     "bien": "Seis facciones y una misma guerra donde la estrategia es tan importante como el resultado de los dados de combate.…",
-     "eligio": "Seis facciones y una misma guerra donde la estrategia es tan importante como el resultado de el dados de combate.…"
+     "bien": "Los ensayos, escritos desde 1968 a 1978 y centrados en la política, sociedad y cultura norteamericana, aparecieron previamente en medios como Life y Esquire.",
+     "eligio": "El ensayos, escritos desde 1968 a 1978 y centrados en la política, sociedad y cultura norteamericana, aparecieron previamente en medios como Life y Esquire."
     }
    ]
   },
   "verbos": {
-   "nota": 90,
-   "preguntas": 61,
+   "nota": 94,
+   "preguntas": 69,
    "fallos": [
     {
-     "bien": "Éste fue otorgado a la compañía alemana WECO.​ \nLa competición se estructura en una serie de exhibiciones quincenales de fuegos artificiales que comienzan generalmente a finales de junio y terminan a finales de julio.",
-     "eligio": "Éste fue otorgado a la compañía alemana WECO.​ \nLa competición se estructura en una serie de exhibiciones quincenales de fuegos artificiales que comienza generalmente a finales de junio y terminan a finales de julio."
+     "bien": "Así pues, el mismo 1578, el lugar se cedió a los frailes capuchinos, para que ellos fundaran un convento, que fue el primero de la península ibérica del orden capuchino.",
+     "eligio": "Así pues, el mismo 1578, el lugar se cedió a los frailes capuchinos, para que ellos fundara un convento, que fue el primero de la península ibérica del orden capuchino."
     },
     {
-     "bien": "Lo que hace interesante a Kornerup es que es un lugar en verdad perdido al margen del mundo, escondido entre campos de cultivo de trigo y enmarcado con una preciosa pequeña lagunita del mismo nombre.",
-     "eligio": "Lo que hace interesante a Kornerup es que es un lugar en verdad perdido al marge del mundo, escondido entre campos de cultivo de trigo y enmarcado con una preciosa pequeña lagunita del mismo nombre."
+     "bien": "Después de un breve período allí, estuvieron durante un breve período en San Gervasio de Cassolas, pero ya el mismo año se trasladaron a unos terrenos llamados el Desierto de Sarriá, donde estaba la ermita de Santa Eulalia.",
+     "eligio": "Después de un breve período allí, estuvieron durante un breve período en San Gervasio de Cassolas, pero ya el mismo año se trasladó a unos terrenos llamados el Desierto de Sarriá, donde estaba la ermita de Santa Eulalia."
     }
    ]
   },
@@ -54,48 +54,54 @@
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Ríos interpretado por Luz Cipriota.",
-     "eligio": "Formó parte del elenco de la exitosa serie juvenil Soy Luna interpretando a Juliana Marissa Mint, la encargada de la pista de patinaje remplazando al personaje de Tamara Rios interpretado por Luz Cipriota."
+     "bien": "Du fascisme au nationalisme-révolutionnaire, Pulsa universitaires de Perpignan, 2010.",
+     "eligio": "Du fascisme au nationalisme-revolutionnaire, Pulsa universitaires de Perpignan, 2010."
     },
     {
-     "bien": "No ha sido posible datar el descubrimiento de la cueva, ya que parece ser conocida desde al menos cinco generaciones de habitantes del valle que tradicionalmente intuían la relación, después comprobada, de la cueva con el acuífero y concretamente con el afloramiento de agua del Borbotón.",
-     "eligio": "No ha sido posible datar el descubrimiento de la cueva, ya que parece ser conocida desde al menos cinco generaciones de habitantes del valle que tradicionalmente intuían la relación, después comprobada, de la cueva con el acuífero y concretamente con el afloramiento de agua del Borboton."
+     "bien": "En dicho contexto, los endeudados terratenientes avanzan hacia una encrucijada: pueden esperar al remate y ver qué ocurre o pueden intentar…",
+     "eligio": "En dicho contexto, los endeudados terratenientes avanzan hacia una encrucijada: pueden esperar al remate y ver que ocurre o pueden intentar…"
     }
    ]
   },
   "orden": {
-   "nota": 100,
-   "preguntas": 120,
-   "fallos": []
-  },
-  "signos": {
    "nota": 98,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Ciudad agradable, Malang era el lugar de descanso preferido de los plantadores europeos en la época colonial.",
-     "eligio": "Ciudad agradable Malang, era el lugar de descanso preferido de los plantadores europeos en la época colonial."
+     "bien": "Los piches tienen una longitud total promedio, contando cabeza, caparazón y cola, de hasta 60 cm, y una altura de aproximadamente 12 cm; con orejas de 13 mm.",
+     "eligio": "Los piches tienen una longitud total contando promedio, cabeza, caparazón y cola, de hasta 60 cm, y una altura de aproximadamente 12 cm; con orejas de 13 mm."
     },
     {
-     "bien": "Los sitios en los que se desarrollan las espinas se denominan aréolas, en esta especie tienen forma ovada, con más o menos 10 a 13 espinas, generalmente no presenta ninguna en el centro de la aréola ocasionalmente…",
-     "eligio": "Los sitios en los que se desarrollan las espinas se denominan aréolas, en esta especie tienen forma ovada, con más o menos 10 a 13 espinas generalmente, no presenta ninguna en el centro de la aréola ocasionalmente…"
+     "bien": "El campeonato se disputó en Atenas, Grecia, y el ganador de esta edición fue Italia B.",
+     "eligio": "El campeonato se disputó en Atenas, Grecia, y el ganador de esta fue edición Italia B."
+    }
+   ]
+  },
+  "signos": {
+   "nota": 99,
+   "preguntas": 120,
+   "fallos": [
+    {
+     "bien": "En la Avenida se puede encontrar El Paseo de la Virgen del Valle, La Cárcel de El Tigre, La Otra Ferretería Celma, el Centro Comercial San Remo y La Plaza San José.",
+     "eligio": "En la Avenida se puede encontrar El Paseo de la Virgen del Valle La, Cárcel de El Tigre, La Otra Ferretería Celma, el Centro Comercial San Remo y La Plaza San José."
     }
    ]
   }
  },
  "promedio": 97,
  "languagetool": {
-  "errores_cada_100": 4.9,
+  "errores_cada_100": 5.4,
   "tipos": {
-   "Posible error ortográfico": 5
+   "Posible error ortográfico": 3,
+   "Tipografía": 3
   }
  },
  "muestras": [
-  "La ciudad de Bariloche fue fundada oficialmente el 3 de mayo de 1902, por decreto del Poder Ejecutivo de la N",
+  "La ciudad de Khankendi,​ aunque sus partidos los juega en la capital Bakú,​ y fue campeón nacional en una ocasión en 1977 durante el periodo de",
   "El avión, nombrado Veracruz fue entregado a Mexicana de Aviación en 1981,​ y era pilotado por Carlos Guad",
-  "Hola, soy Iara y UctaSS Ruchamkin el 14 de febrero de 1944 en el astillero de Filadelfia, P",
-  "En el año 2017 se fue al Futsi Navalcarnero, donde ha sido campeona de Copa de España y de Copa de Europa.​\nDebu",
-  "Los animales son transformados por un sistema de procesamiento de datos. El mecanismo por el cual los datos son transformados tras haber sido",
+  "Hola, soy Iara y su padre Jan van Nickelen pintor de paisajes. En 1988 se estrenó una miniserie basada en la",
+  "En el año 2019 fue nominada a los premios de mejor portera del mundo de fútbol sala, en la que terminó en cuarta posición,​ en el año 2020",
+  "Los animales de compañía hemoglobina en la sangre. Según el Instituto Nacional de Estadística de España, en el año",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
@@ -104,8 +110,8 @@
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 321,
-  "oraciones": 1313,
+  "wikipedia": 403,
+  "oraciones": 1634,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
