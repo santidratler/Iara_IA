@@ -891,6 +891,13 @@
     <div class="stats" id="statsInternet"></div>
     <div class="cabecera"><div class="titulo">Lo que IARA aprendió</div></div>
     <div class="stats" id="statsAprendizaje"></div>
+    <div class="cabecera"><div class="titulo">Servidor de Iara 📱</div><span class="mono meta">EL CELU</span></div>
+    <div class="stats" id="statsServidor"></div>
+    <div class="fila oculto" id="servidorBotones" style="gap:10px;flex-wrap:wrap;margin:4px 0 18px">
+      <button class="btn chico" id="srvParar" style="background:#ef4444;color:#fff">🛑 Parar todo</button>
+      <button class="btn chico oculto" id="srvReanudar">▶️ Reanudar</button>
+      <button class="btn sec chico" id="srvReiniciar">🔄 Reiniciar</button>
+    </div>
     <div class="cabecera"><div class="titulo">Escuela de Iara 🎓</div><span class="tenue" id="escDia"></span></div>
     <div class="stats" id="statsEscuela"></div>
     <div class="dosCol">
@@ -5819,7 +5826,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 39;
+const VERSION_IARA = 39.1;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -6039,7 +6046,7 @@ $("btnComenzar").onclick = async () => {
 // =====================================================================
 // v38: IARA EN ENTRENAMIENTO — video obligatorio + aceptar, chat simple y "Iara te pregunta"
 // =====================================================================
-const RELANZAMIENTO = new Date(2027, 0, 1, 0, 0, 0);          // 1 de enero de 2027: vuelve la Iara completa
+const RELANZAMIENTO = new Date(2026, 11, 31, 0, 0, 0);        // v39.1: Iara ya volvió completa (memoria, clima, resumen, todo)
 const ID_AVISO = "escuela-2026-12";                             // si cambia, todos vuelven a ver el video una vez
 const VIDEO_AVISO = "aviso-iara.mp4";
 const MESES_GUARDADO = 6;
@@ -6130,11 +6137,12 @@ async function atenderEnsenanza(q) {
 }
 
 // ---------- El video obligatorio antes de entrar ----------
-const necesitaAviso = () => usuario && !enPracticaRobot() && perfil.aviso !== ID_AVISO;
+const necesitaAviso = () => usuario && !enPracticaRobot() && perfil.aviso !== ID_AVISO && perfil.aviso !== "no-" + ID_AVISO;
 function mostrarAviso(despues) {
   if ($("avisoModal")) return;
   const bienvenida = $("btnComenzar");
   if (bienvenida && bienvenida.offsetParent !== null) { bienvenida.addEventListener("click", () => setTimeout(() => mostrarAviso(despues), 600), { once: true }); return; }
+  if (!modoEscuela()) return mostrarConsentimiento(despues);   // después del relanzamiento: solo el permiso, sin el video viejo
   const m = document.createElement("div"); m.id = "avisoModal";
   m.innerHTML = `<div class="avisoCaja">
       <div class="avisoTitulo">${tx("Iara se está entrenando 🎓", "Iara is in training 🎓")}</div>
@@ -6760,6 +6768,69 @@ async function responderConCamara(q) {
 }
 
 $("borrarAprendido").onclick = olvidarTodoAprendido;
+
+// =====================================================================
+// v39.1: EL SERVIDOR (el celu de Iara) — estado en el panel de staff y parada a distancia
+// =====================================================================
+let cacheServidor = { t: 0, datos: null };
+async function estadoServidor(fresco = false) {
+  if (!fresco && Date.now() - cacheServidor.t < 60000) return cacheServidor.datos;
+  try { const d = await getDoc(doc(db, "servidor", "estado")); cacheServidor = { t: Date.now(), datos: d.exists() ? d.data() : null }; }
+  catch (e) { cacheServidor = { t: Date.now(), datos: null }; }
+  return cacheServidor.datos;
+}
+// ¿Está prendido y listo? (si no avisó en 2 minutos, se considera apagado: sin Wi-Fi, sin luz o apagado)
+async function servidorDisponible() { const e = await estadoServidor(); return !!(e && Date.now() - (e.vivo || 0) < 120000 && e.modo === "activo"); }
+const tamBytes = (b) => !b ? "0" : b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
+async function cargarServidor() {
+  const S = $("statsServidor"); if (!S) return;
+  const e = await estadoServidor(true);
+  S.innerHTML = "";
+  if (!e) { S.append(tarjetaStat("Servidor", "—", "todavía no se conectó nunca")); $("servidorBotones").classList.add("oculto"); return; }
+  const hace = Math.round((Date.now() - (e.vivo || 0)) / 1000), vivo = hace < 120;
+  const MODOS = { activo: "🟢 Activo", parado: "🛑 Parado", pausado_calor: "🌡️ Pausa por calor", pausado_bateria: "🔋 Pausa por batería", sin_internet: "📡 Sin internet" };
+  const al = e.almacenamiento || {};
+  S.append(
+    tarjetaStat("Estado", vivo ? (MODOS[e.modo] || e.modo) : "⚫ Apagado", vivo ? `aviso hace ${hace} s · v${e.version || "?"}` : `último aviso hace ${hace < 3600 ? Math.round(hace / 60) + " min" : Math.round(hace / 3600) + " h"}`),
+    tarjetaStat("Batería", (e.bateria ?? "—") + "%", `${e.cargando ? "enchufado ⚡" : "desenchufado"} · ${e.temperatura ?? "—"} °C`),
+    tarjetaStat("Memoria RAM", (e.ramLibreMb ?? "—") + " MB", `libres de ${e.ramTotalMb ?? "—"} MB`),
+    tarjetaStat("Almacenamiento", tamBytes(al.total), `de 50 GB · libre en el celu ${tamBytes(al.libreCelu)}`),
+    tarjetaStat("Agentes", String(e.agentesCorriendo ?? 0), `corriendo · ${e.agentesEsperando ?? 0} esperando`));
+  $("servidorBotones").classList.remove("oculto");
+  $("srvParar").classList.toggle("oculto", e.modo === "parado");
+  $("srvReanudar").classList.toggle("oculto", e.modo !== "parado");
+}
+async function ordenServidor(orden) {
+  if (orden === "parar" && !confirm("¿Parada total del servidor? Se cortan al instante todos los agentes.")) return;
+  try {
+    await setDoc(doc(db, "servidor", "control"), { orden, fecha: Date.now(), quien: perfil.apodo || "staff" }, { merge: true });
+    aviso({ parar: "🛑 Orden de parada enviada. El celu la ve en menos de 30 segundos.", reanudar: "▶️ Orden de reanudar enviada", reiniciar: "🔄 Orden de reinicio enviada" }[orden]);
+    setTimeout(() => cargarServidor(), 35000);
+  } catch (err) { aviso("No pude mandar la orden: " + err.message + " (¿subiste las reglas nuevas?)"); }
+}
+$("srvParar").onclick = () => ordenServidor("parar");
+$("srvReanudar").onclick = () => ordenServidor("reanudar");
+$("srvReiniciar").onclick = () => ordenServidor("reiniciar");
+
+// Después del relanzamiento: ya no hace falta el video del entrenamiento, pero sí pedir permiso para aprender de las charlas
+function mostrarConsentimiento(despues) {
+  if ($("avisoModal")) return;
+  const m = document.createElement("div"); m.id = "avisoModal";
+  m.innerHTML = `<div class="avisoCaja" style="max-width:560px">
+      <div class="avisoTitulo">¡Iara volvió con todo! 🎉</div>
+      <div class="avisoAcepto"><p>Iara ahora tiene su propio cerebro que aprende todos los días. ¿Nos dejás usar tus preguntas y las respuestas de Iara para que aprenda? Se guardan <b>de forma anónima</b> (sin tu nombre ni tu mail) durante <b>${MESES_GUARDADO} meses</b> y después se borran. No escribas datos personales.</p>
+      <div class="avisoBotones"><button class="btn sec chico" id="consNo">No, gracias</button><button class="btn" id="consSi">Sí, acepto 💜</button></div></div></div>`;
+  document.body.appendChild(m);
+  const cerrar = async (acepta) => {
+    perfil.aviso = acepta ? ID_AVISO : "no-" + ID_AVISO;
+    try { await setDoc(docPerfil(), acepta ? { aviso: ID_AVISO, aceptoEntrenar: { fecha: Date.now(), meses: MESES_GUARDADO } } : { aviso: "no-" + ID_AVISO }, { merge: true }); } catch (e) {}
+    m.classList.add("saliendo"); setTimeout(() => m.remove(), 300);
+    if (acepta) aviso("¡Gracias por ayudar a Iara a aprender! 💜");
+    if (despues) setTimeout(despues, 400);
+  };
+  $("consSi").onclick = () => cerrar(true); $("consNo").onclick = () => cerrar(false);
+}
+
 let esStaff = false, verPanel = false;
 function mostrarPantalla() {
   if (!entro) return;
@@ -6843,6 +6914,7 @@ async function cargarPanel() {
     top.forEach(x => { const d = document.createElement("div"); d.textContent = "• " + x.tema + "  (" + (x.veces || 1) + "×)"; P.appendChild(d); });
     $("staffHora").textContent = "Actualizado " + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
     cargarEscuela().catch(e => console.log("escuela:", e.message));
+    cargarServidor().catch(e => console.log("servidor:", e.message));
   } catch (err) {
     $("staffHora").textContent = "Error: " + err.message + " (¿publicaste las reglas nuevas?)";
   }
