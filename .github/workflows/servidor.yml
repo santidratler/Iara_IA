@@ -1,0 +1,52 @@
+name: Servidor de Iara (app del celu)
+
+# Compila la app "Iara Servidor" cada vez que cambia algo en la carpeta servidor/
+# y la deja para bajar en el release "servidor". El celu se entera solo de que hay versión nueva.
+on:
+  push:
+    branches: [main]
+    paths: ["servidor/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+
+      - name: Preparar la llave de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.SERVIDOR_KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Falta el secreto SERVIDOR_KEYSTORE (mirá las instrucciones)"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/iara.jks"
+
+      - name: Compilar el APK
+        working-directory: servidor
+        env:
+          IARA_KEYSTORE_FILE: ${{ runner.temp }}/iara.jks
+          IARA_KEYSTORE_CLAVE: ${{ secrets.SERVIDOR_KEYSTORE_CLAVE }}
+        run: gradle --no-daemon assembleRelease
+
+      - name: Publicar en el release "servidor"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp servidor/app/build/outputs/apk/release/app-release.apk iara-servidor.apk
+          VERSION=$(python3 -c "import json;print(json.load(open('servidor/version.json'))['versionName'])")
+          gh release view servidor >/dev/null 2>&1 || gh release create servidor --title "Iara Servidor" --notes "App del celu servidor. Se actualiza sola."
+          gh release upload servidor iara-servidor.apk --clobber
+          gh release edit servidor --notes "Iara Servidor $VERSION — compilado el $(date -u +'%d/%m/%Y %H:%M') UTC"
