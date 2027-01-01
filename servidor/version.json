@@ -1,6 +1,6 @@
 {
   "_ayuda": "Cada vez que cambia la app del servidor, subí versionCode en 1. GitHub compila el APK solo y el celu se entera.",
-  "versionCode": 1,
-  "versionName": "1.0",
+  "versionCode": 3,
+  "versionName": "1.2",
   "apk": "https://github.com/santidratler/Iara_IA/releases/download/servidor/iara-servidor.apk"
 }

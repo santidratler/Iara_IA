@@ -79,6 +79,20 @@ class Nube(private val ctx: Context) {
         return deCampos(JSONObject(txt).optJSONObject("fields") ?: JSONObject())
     }
 
+    /** Busca documentos de una colección con un filtro y ordenados por ese campo. Devuelve (id, campos). */
+    fun consultar(coleccion: String, campo: String, op: String, valor: Any?, limite: Int): List<Pair<String, Map<String, Any?>>> {
+        val q = JSONObject().put("structuredQuery", JSONObject()
+            .put("from", JSONArray().put(JSONObject().put("collectionId", coleccion)))
+            .put("where", JSONObject().put("fieldFilter", JSONObject().put("field", JSONObject().put("fieldPath", campo)).put("op", op).put("value", aValor(valor))))
+            .put("orderBy", JSONArray().put(JSONObject().put("field", JSONObject().put("fieldPath", campo)).put("direction", "ASCENDING")))
+            .put("limit", limite))
+        val (code, txt) = pedir("https://firestore.googleapis.com/v1/projects/${Config.PROYECTO}/databases/(default)/documents:runQuery", "POST", q.toString(), token = token())
+        if (code !in 200..299) throw IllegalStateException("Firestore $code: ${txt.take(160)}")
+        val a = JSONArray(txt)
+        return (0 until a.length()).mapNotNull { a.getJSONObject(it).optJSONObject("document") }
+            .map { d -> d.getString("name").substringAfterLast('/') to deCampos(d.optJSONObject("fields") ?: JSONObject()) }
+    }
+
     // ---------- Conversión al formato de Firestore ----------
     private fun aValor(v: Any?): JSONObject = when (v) {
         null -> JSONObject().put("nullValue", JSONObject.NULL)

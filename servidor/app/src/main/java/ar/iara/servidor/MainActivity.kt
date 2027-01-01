@@ -224,7 +224,9 @@ class MainActivity : AppCompatActivity() {
                     "\nEncendido hace ${duracion(System.currentTimeMillis() - Estado.inicio)} · versión ${BuildConfigVersion.nombre(this@MainActivity)}"
                 equipo.text = "🔋 Batería: ${Estado.bateria}% ${if (Estado.cargando) "(enchufado ⚡)" else "(desenchufado)"}\n🌡️ Temperatura: ${Estado.temperatura} °C\n" +
                     "📶 ${if (Estado.wifi) "Wi-Fi" else "Sin Wi-Fi"} · ${if (Estado.internet) "con internet" else "sin internet"}\n🧠 RAM libre: ${Estado.ramLibreMb} de ${Estado.ramTotalMb} MB"
-                agentes.text = "Corriendo: ${Estado.agentesCorriendo} · Esperando: ${Estado.agentesEsperando}\n(Los agentes llegan en la Fase 2: van de a uno, con límite de 2 horas.)"
+                val nombreTipo = mapOf("mision" to "una misión", "horario" to "un agente con horario", "condicion" to "un vigilante").getOrDefault(Estado.agenteTipo, "un agente")
+                agentes.text = (if (Estado.agentesCorriendo > 0) "▶️ Corriendo $nombreTipo hace ${duracion(System.currentTimeMillis() - Estado.agenteDesde)}" else "💤 Ninguno corriendo ahora") +
+                    "\n⏳ Esperando: ${Estado.agentesEsperando}\nVan de a uno, con un máximo de 2 horas cada uno. (Por privacidad no se muestra qué pidió cada usuario.)"
                 parar.visibility = if (Estado.modo == "parado") View.GONE else View.VISIBLE
                 reanudar.visibility = if (Estado.modo == "parado") View.VISIBLE else View.GONE
                 actualizar.visibility = if (Estado.hayActualizacion != null) View.VISIBLE else View.GONE

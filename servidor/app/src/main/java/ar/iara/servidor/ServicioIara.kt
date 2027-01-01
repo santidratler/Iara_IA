@@ -53,6 +53,8 @@ class ServicioIara : Service() {
     /** Acá van a correr los agentes (Fase 2). "Parar todo" los corta a todos de una. */
     val trabajos = SupervisorJob()
     private var bucle: Job? = null
+    private var bucleAg: Job? = null
+    private lateinit var agentes: Agentes
     private var traba: PowerManager.WakeLock? = null
     private lateinit var nube: Nube
     lateinit var boveda: Boveda
@@ -66,6 +68,7 @@ class ServicioIara : Service() {
         instancia = this
         boveda = Boveda(this); Registro.iniciar(boveda)
         nube = Nube(this)
+        agentes = Agentes(nube, boveda)
         ultimaOrden = Cripto.leer(this, "ultima_orden")?.toLongOrNull() ?: 0L
         Estado.paradoManual = Cripto.leer(this, "parado_manual") == "1"
         crearCanal()
@@ -84,6 +87,7 @@ class ServicioIara : Service() {
             ACCION_REINICIAR -> { reiniciar("desde el celu"); return START_STICKY }
         }
         if (bucle?.isActive != true) bucle = alcance.launch { latir() }
+        if (bucleAg?.isActive != true) bucleAg = alcance.launch { revisarAgentes() }
         return START_STICKY
     }
 
@@ -118,6 +122,15 @@ class ServicioIara : Service() {
         trabajos.cancelChildren()
         bucle?.cancel()
         bucle = alcance.launch { delay(1500); Estado.inicio = System.currentTimeMillis(); latir() }
+    }
+
+    // ---------- Agentes: de a uno, cada 15 segundos se fija si hay algo para hacer ----------
+    private suspend fun revisarAgentes() {
+        delay(5000)
+        while (alcance.isActive) {
+            try { if (Estado.internet && !Estado.paradoManual) agentes.revisar(alcance, trabajos) } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e }
+            delay(15_000)
+        }
     }
 
     // ---------- El latido ----------

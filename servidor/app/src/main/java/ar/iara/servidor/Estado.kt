@@ -17,6 +17,9 @@ object Estado {
     @Volatile var ramTotalMb = 0L
     @Volatile var agentesCorriendo = 0
     @Volatile var agentesEsperando = 0
+    @Volatile var agenteTipo = ""
+    @Volatile var agenteDesde = 0L
+    @Volatile var agentePasos = 0
     @Volatile var hayActualizacion: String? = null      // versionName nueva, si hay
     @Volatile var urlActualizacion: String? = null
 
