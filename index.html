@@ -237,6 +237,29 @@
   @keyframes flash { from { opacity: .8; } to { opacity: 0; } }
   #mlCamara.activo { color: var(--acento); border-color: var(--acento); }
   @media (max-width: 600px) { #camaraML { left: 50%; right: auto; transform: translateX(-50%); bottom: 150px; } }
+  /* ===== v39.2: agentes ===== */
+  .agServidor { padding: 12px 14px; border-radius: 14px; margin: 0 0 14px; font-size: 14px; line-height: 1.5; border: 1px solid var(--borde); }
+  .agServidor.ok { border-color: color-mix(in srgb, #22c55e 50%, transparent); background: color-mix(in srgb, #22c55e 10%, transparent); }
+  .agServidor.no { border-color: color-mix(in srgb, #f59e0b 50%, transparent); background: color-mix(in srgb, #f59e0b 10%, transparent); }
+  .agTipos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .agTipos button { border: 1px solid var(--borde); background: transparent; color: var(--suave); border-radius: 18px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+  .agTipos button.activo { border-color: var(--acento); color: var(--texto); background: color-mix(in srgb, var(--acento) 16%, transparent); }
+  .agFilas { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; font-size: 14px; color: var(--suave); }
+  .agFilas label { display: flex; align-items: center; gap: 8px; } .agFilas .campo { width: auto; padding: 9px 12px; }
+  .agSub { font-size: 12.5px; margin-top: 6px; line-height: 1.5; }
+  .agError { color: #f87171; font-size: 13.5px; min-height: 0; margin-top: 8px; }
+  .agItem { border-top: 1px solid var(--borde); padding: 14px 0; } .agItem:first-child { border-top: 0; }
+  .agItem.nuevo .agTit::before { content: "● "; color: var(--acento2); }
+  .agCab { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .agTit { font-weight: 600; line-height: 1.4; }
+  .agEstado { flex: none; font-size: 12.5px; border-radius: 12px; padding: 3px 10px; border: 1px solid var(--borde); white-space: nowrap; }
+  .agEstado.corriendo { border-color: var(--acento); color: var(--acento); } .agEstado.listo { border-color: #22c55e; color: #22c55e; } .agEstado.error { border-color: #f87171; color: #f87171; }
+  .agAvance { font-size: 13px; margin-top: 8px; color: var(--acento2); }
+  .agRes { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--panel2); }
+  .agTexto { font-size: 14px; line-height: 1.6; white-space: normal; word-break: break-word; } .agTexto a { color: var(--acento2); }
+  .agGaleria { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 10px 0; }
+  .agFoto { display: block; border-radius: 10px; overflow: hidden; background: #000; text-decoration: none; }
+  .agFoto img { width: 100%; height: 110px; object-fit: cover; display: block; } .agFoto span { display: block; font-size: 11px; padding: 4px 6px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agAcc { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -543,7 +566,7 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9.5 13h.01M14.5 13h.01M9.5 16.5h5M3 12v3M21 12v3"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
 </svg>
 
 <!-- ========== PANTALLA DE INICIO ========== -->
@@ -591,6 +614,7 @@
       <button class="item nuevo" id="btnNuevo"><svg class="i"><use href="#i-mas"/></svg>Nuevo chat</button>
       <button class="item" id="btnNuevoCodigo"><svg class="i"><use href="#i-codigo"/></svg>Nuevo chat de código</button>
       <button class="item" data-vista="Inicio"><svg class="i"><use href="#i-casa"/></svg>Inicio</button>
+      <button class="item" data-vista="Agentes"><svg class="i"><use href="#i-robot"/></svg>Agentes <span id="cuentaAgentes" class="oculto" style="color:var(--acento2);margin-left:auto">●</span></button>
       <button class="item" data-vista="Memoria"><svg class="i"><use href="#i-cerebro"/></svg>Memoria</button>
       <button class="item" data-vista="Ajustes"><svg class="i"><use href="#i-ajustes"/></svg>Ajustes</button>
       <button class="item oculto" id="btnPanel"><svg class="i"><use href="#i-chispa"/></svg>Centro de monitoreo</button>
@@ -730,6 +754,40 @@
     </div>
 
     <!-- ===== MEMORIA ===== -->
+    <div id="vistaAgentes" class="vista oculto">
+      <div class="pagina">
+        <div class="meta">Tareas automáticas · Corren en el celu servidor</div>
+        <h1 class="display">Agentes 🤖</h1>
+        <p class="suave" style="margin:0 0 14px">Pedile a Iara que haga algo sola: una vez, todos los días o cuando pase algo. Trabajan de a uno por vez (máximo 2 horas cada uno) y te avisan cuando terminan.</p>
+        <div id="agServidor" class="agServidor">Mirando el servidor…</div>
+        <div class="tarjeta">
+          <div class="cabecera" style="margin:0 0 10px"><div class="titulo">Nuevo agente</div><span class="tenue" id="agCupo"></span></div>
+          <div id="agTipos" class="agTipos">
+            <button class="activo" data-tipo="mision">🎯 Una vez</button><button data-tipo="horario">🗓️ Con horario</button><button data-tipo="condicion">👀 Con condición</button>
+          </div>
+          <div class="agCampo"><textarea id="agTarea" class="campo" rows="3" maxlength="500" placeholder="Ej: buscá imágenes de aviones A380 de Emirates, solo horizontales, 12 como máximo"></textarea>
+            <div class="tenue agSub">Ideas: «creá un .txt con todos los modelos de Boeing desde 1950» · «investigá qué ver en Bariloche, solo cosas gratis» · «armame un excel con los presidentes de Argentina desde 1983» · «noticias de hoy sobre aviación»</div></div>
+          <div id="agHorario" class="oculto agFilas">
+            <label>Cada <select id="agCada" class="campo"><option value="dia">todos los días</option><option value="semana">un día por semana</option><option value="mes">un día por mes</option><option value="horas">cada tantas horas</option></select></label>
+            <label id="agDiaMesFila" class="oculto">El día <input id="agDiaMes" type="number" class="campo" min="1" max="28" value="1"> de cada mes</label>
+            <label id="agDiaFila" class="oculto">Día <select id="agDia" class="campo"><option value="1">lunes</option><option value="2">martes</option><option value="3">miércoles</option><option value="4">jueves</option><option value="5">viernes</option><option value="6">sábado</option><option value="0">domingo</option></select></label>
+            <label id="agHoraFila">A las <input id="agHora" type="time" class="campo" value="08:00"></label>
+            <label id="agHorasFila" class="oculto">Cada <input id="agHoras" type="number" class="campo" min="1" max="24" value="3"> horas</label>
+          </div>
+          <div id="agCondicion" class="oculto agFilas">
+            <label>Avisame si <select id="agCondClase" class="campo"><option value="dolar">el dólar</option><option value="viento">hay viento (windsurf)</option><option value="lluvia">va a llover</option></select></label>
+            <span id="agCondDolar" class="agFilas" style="margin:0"><select id="agCondCasa" class="campo"><option value="blue">blue</option><option value="oficial">oficial</option><option value="bolsa">MEP (bolsa)</option><option value="cripto">cripto</option><option value="tarjeta">tarjeta</option></select>
+              <select id="agCondSigno" class="campo"><option value=">">pasa los</option><option value="<">baja de</option></select></span>
+            <label id="agCondLugarFila" class="oculto">en <input id="agCondLugar" class="campo" placeholder="Ushuaia" maxlength="60"></label>
+            <label><input id="agCondValor" type="number" class="campo" value="1500" min="0"> <span id="agCondUnidad">$</span></label>
+            <div class="tenue agSub" style="width:100%">Se revisa cada 30 minutos y te avisa cuando se cumple.</div>
+          </div>
+          <div id="agError" class="agError" aria-live="polite"></div>
+          <div class="fila" style="gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="agCrear">🤖 Crear agente</button><button class="btn sec oculto" id="agAhora">🔎 Hacerlo ahora acá</button></div>
+        </div>
+        <div class="tarjeta"><div class="titulo" style="margin-bottom:8px">Mis agentes</div><div id="listaAgentes"></div></div>
+      </div>
+    </div>
     <div id="vistaMemoria" class="vista oculto">
       <div class="pagina">
         <div class="meta">Recuerdos · Almacenamiento · Privado</div>
@@ -2588,12 +2646,14 @@ const claveFrase = (t) => sinTildes(t.toLowerCase()).replace(/[^a-z0-9ñ ]/g, ""
 // "hola, ¿cómo estás? te pregunto qué es un agujero negro" -> saludo + "cómo estás" + pregunta "qué es un agujero negro"
 const P_SALUDO = /^(hola+|holi|holis|buenas( tardes| noches)?|buen d[ií]a|buenos d[ií]as|hey|ey)(\s+iara)?\b[\s,.!¡¿?]*/i;
 const P_ESTADO = /^(c[oó]mo (est[aá]s|and[aá]s|te va|va todo|va|te encontr[aá]s)|qu[eé] tal( est[aá]s| todo)?|todo bien)(\s+iara)?\b[\s,.!¡¿?]*/i;
-const P_BIEN = /^(bien|muy bien|re bien|todo bien|genial|joya|b[aá]rbaro|excelente|de diez|todo tranqui)( y vos| y tu)?\b[\s,.!¡¿?]*/i;
+const P_BIEN = /^(bien|muy bien|re bien|todo bien|genial|joya|b[aá]rbaro|excelente|de diez|todo tranqui|buen[ií]simo|perfecto|espectacular|copado|tranqui|todo joya|b[aá]rbaro)( y vos| y tu| gracias| por suerte)?\b[\s,.!¡¿?]*/i;
+const P_GRACIAS = /^(muchas gracias|mil gracias|gracias a vos|gracias|grax|grcs|te agradezco)\b[\s,.!¡¿?]*/i;
+const P_REACCION = /^(me alegro|qu[eé] bueno|qu[eé] lindo|qu[eé] bien|de nada|no pasa nada|ah mir[aá]|interesante|j[ae]j[ae]\w*|jaja+|xd+|lol)\b[\s,.!¡¿?]*/i;
 const P_MAL = /^(mal|m[aá]s o menos|maso|medio mal|no muy bien)\b[\s,.!¡¿?]*/i;
 const P_RELLENO = /^(che|mir[aá]|escuch[aá]|oye|iara|ok|okey|dale|bueno|listo|ah|aj[aá]|jaja+|jeje+|una cosa|una pregunta|otra pregunta|te (quer[ií]a |quiero )?(pregunt[oa]r?|hago una pregunta)( algo| una cosa)?|quer[ií]a (saber|preguntarte)( algo)?|quiero saber|me pod[eé]s decir|me dec[ií]s|dec[ií]me|sab[eé]s|contame( algo)?( sobre| de| acerca de)?)\b[\s,.:!¡¿?]*/i;
 
 function partirMensaje(original) {
-  const banderas = { saludo: false, estado: false, reaccion: "", relleno: false };
+  const banderas = { saludo: false, estado: false, reaccion: "", relleno: false, gracias: false };
   const partes = original.split(/[;!?¿¡]+|\.(?=\s|$)|,(?=\s*\D)|\s+y\s+(?=(vos|una pregunta|otra cosa|ademas)\b)/).filter(x => x && x.trim());
   const utiles = [];
   for (let parte of partes) {
@@ -2602,14 +2662,15 @@ function partirMensaje(original) {
     while (cambio && parte) {   // va sacando del principio: saludos, "cómo estás", "te pregunto"...
       cambio = false;
       for (const [re, accion] of [[P_SALUDO, () => banderas.saludo = true], [P_ESTADO, () => banderas.estado = true],
-                                  [P_BIEN, () => banderas.reaccion = "bien"], [P_MAL, () => banderas.reaccion = "mal"], [P_RELLENO, () => banderas.relleno = true]]) {
+                                  [P_BIEN, () => banderas.reaccion = "bien"], [P_MAL, () => banderas.reaccion = "mal"], [P_GRACIAS, () => banderas.gracias = true], [P_REACCION, () => banderas.relleno = true], [P_RELLENO, () => banderas.relleno = true]]) {
         const m = parte.match(re);
         if (m && m[0].trim()) { accion(); parte = parte.slice(m[0].length).trim(); cambio = true; break; }
       }
     }
+    parte = parte.replace(/^(y|e|ah|entonces|ahora)\s+/i, "").trim();   // "bien, y cuánto es..." -> "cuánto es..."
     if (parte.replace(/[\s:,.]/g, "")) utiles.push(parte);
   }
-  const hayAlgo = banderas.saludo || banderas.estado || banderas.reaccion || banderas.relleno;
+  const hayAlgo = banderas.saludo || banderas.estado || banderas.reaccion || banderas.relleno || banderas.gracias;
   if (!hayAlgo) return null;
   return { principal: utiles.join(", "), banderas };
 }
@@ -2656,6 +2717,7 @@ function armarPrefijo(b) {
     : s.formal ? ["Estoy muy bien, gracias por preguntar.", "Muy bien, gracias."]
     : ["Estoy bien, gracias por preguntar.", "¡Muy bien, gracias!", "Todo bien por acá.", "¡De diez!", "Bien, con ganas de ayudarte."]) + emoji());
   if (b.reaccion === "bien") partes.push(elegir(["¡Me alegro!", "¡Qué bueno!", "¡Bien ahí!"]));
+  else if (b.gracias) partes.push(elegir(["¡De nada!", "¡No hay de qué!", "¡De nada! 😊"]));
   if (b.reaccion === "mal") partes.push(elegir(["Uh, espero que mejore tu día 💜", "Uf, ánimo 💜"]));
   return partes;
 }
@@ -2945,6 +3007,8 @@ const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|v
 // ---------- Iara bilingüe: en inglés, traduce tu mensaje, lo procesa y te responde en inglés ----------
 async function responder(original) {
   if (camaraActiva() && PREGUNTA_CAMARA.test(tNorm(original))) return responderConCamara(original);   // v39: lo que ve la cámara
+  const pidioAgente = pedidoDeAgente(original);   // v39.2: "creá un agente que..."
+  if (pidioAgente) { setTimeout(() => abrirAgentes(pidioAgente), 700); return { texto: "¡Dale! 🤖 Te abrí la pantalla de Agentes con eso cargado. Revisá que esté bien y tocá «Crear agente».", origen: "💬 Iara" }; }
   const personal = charlaPersonal(original); if (personal) return typeof personal === "string" ? { texto: personal, origen: "💬 Iara" } : personal;   // v39: charla personal
   if (!modoEscuela()) {   // en entrenamiento (hasta el 1/1) Iara funciona simple: sin herramientas ni tarjetas
   try { const a = await herramientaArchivos(original); if (a) return a; } catch (e) { console.log("archivos:", e.message); }
@@ -2992,7 +3056,24 @@ async function responderEs(original, destino = "es") {
   const texto = compactar([intro, s.texto].filter(Boolean).join("\n") + (fuentes ? "\n" + fuentes : ""));
   return { ...r, texto, prefijo: [...(r.prefijo || []), ...s.elegidas] };
 }
+// v39.3: varias preguntas en un mensaje ("cuánto es 12 al cuadrado y cuánto es 100 dividido 4") -> responde todas
+const INICIO_PREG = "(?:cu[aá]nto|cu[aá]ntos|cu[aá]ntas|qu[eé]|qui[eé]n|qui[eé]nes|cu[aá]l|cu[aá]les|c[oó]mo|cu[aá]ndo|d[oó]nde|por qu[eé]|dec[ií]me|contame|pas[aá]me|el clima|la hora|el d[oó]lar|la fecha|traduc[ií])";
+function partirEnPreguntas(q) {
+  const trozos = q.split(new RegExp("\\s*(?:\\?\\s*|,\\s*|\\s)y\\s+(?=¿?" + INICIO_PREG + "(?![a-záéíóúñ]))|\\?\\s+(?=¿?" + INICIO_PREG + "(?![a-záéíóúñ]))", "i")).map(s => s.trim().replace(/^¿/, "")).filter(Boolean);
+  if (trozos.length < 2 || trozos.length > 4 || trozos.some(t => t.split(/\s+/).length < 2)) return null;
+  if (trozos.some(t => { const p = partirMensaje(t); return p && !p.principal; })) return null;   // "hola, ¿cómo estás? ¿cuánto es...?" lo maneja el saludo
+  const tema = sujetoDe(trozos[0]);
+  return trozos.slice(0, 3).map((t, i) => i > 0 && tema && t.split(/\s+/).length <= 4 && !/\d/.test(t) ? t + " " + tema : t);
+}
 async function responderBase(original) {
+  const varias = idiomaApp() !== "en" && partirEnPreguntas(original);
+  if (varias) {
+    const rs = [];
+    for (const v of varias) rs.push(await responderBase(v));
+    const origenes = [...new Set(rs.map(r => r.origen).filter(Boolean))];
+    const conLink = rs.find(r => r.link);
+    return { texto: rs.map(r => r.texto).join("\n\n"), origen: origenes.join(" + "), ...(conLink ? { link: conLink.link, linkTexto: conLink.linkTexto } : {}) };
+  }
   const partido = partirMensaje(original);
   if (!partido) return responderUno(original);
   const partes = armarPrefijo(partido.banderas);
@@ -5657,6 +5738,7 @@ async function crearArchivo(original) {
     if (esExcel) filas = [[tx("Hora", "Time"), tx("Quién", "Who"), tx("Mensaje", "Message")], ...ms.map(m => [m.hora, m.quien, m.texto])];
     else contenido = ms.map(m => (m.hora ? `[${m.hora}] ` : "") + `${m.quien}: ${m.texto}`).join("\n\n");
   } else if (generarTabla(p) && esExcel) { filas = generarTabla(p); que = tx("la tabla", "the table"); }
+  else if (!deArchivo && PIDE_DATOS.test(original) && !(despues && /;|\n|(,[^,]{1,25}){2,}/.test(despues[1]) && !PIDE_DATOS.test(despues[1].split(/[,;:]/)[0]))) return archivoConDatos(original, esExcel, nombre);   // v39.3: datos de internet
   else if (deArchivo && !(despues && despues[1].length > 25)) {
     que = "«" + ultimoArchivo.nombre + "»";
     if (esExcel) filas = ultimoArchivo.tabla || textoAFilas(ultimoArchivo.texto || "");
@@ -5826,7 +5908,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 39.1;
+const VERSION_IARA = 39.3;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -5898,7 +5980,7 @@ document.querySelectorAll(".modo").forEach(b => b.onclick = () => {
 // =====================================================================
 // NAVEGACIÓN
 // =====================================================================
-const VISTAS = ["Inicio", "Chat", "Memoria", "Ajustes"];
+const VISTAS = ["Inicio", "Chat", "Agentes", "Memoria", "Ajustes"];
 function mostrarVista(cual) {
   VISTAS.forEach(v => $("vista" + v).classList.toggle("oculto", v !== cual));
   $("pieChat").classList.toggle("oculto", cual !== "Chat");
@@ -5906,6 +5988,7 @@ function mostrarVista(cual) {
   if (cual !== "Chat") $("tituloBarra").textContent = cual === "Inicio" ? "Iara" : cual;
   else if (chatActual) $("tituloBarra").textContent = chatActual.titulo;
   if (cual === "Memoria") actualizarUso();
+  if (cual === "Agentes") { $("cuentaAgentes").classList.add("oculto"); estadoServidorTexto(); cargarAgentes(); }
   if (cual === "Ajustes") mostrarUsoInternet();
   if (cual === "Chat") { bajar(); if (!esCelu()) setTimeout(() => $("preguntaChat").focus(), 30); }
   $("app").classList.remove("menuAbierto");
@@ -6831,6 +6914,305 @@ function mostrarConsentimiento(despues) {
   $("consSi").onclick = () => cerrar(true); $("consNo").onclick = () => cerrar(false);
 }
 
+
+// =====================================================================
+// v39.2: AGENTES DE IARA — misiones (una vez), con horario y con condición. Los corre el celu servidor.
+// =====================================================================
+const MAX_AGENTES = 5;
+const NUNCA_AG = 9000000000000000;
+let misAgentes = [], tipoAgente = "mision", revisaAgentes = null, vistosAg = new Set();
+const ESTADO_AG = {
+  esperando: ["⏳", "En la fila"], corriendo: ["▶️", "Trabajando"], listo: ["✅", "Listo"], programado: ["🗓️", "Programado"],
+  vigilando: ["👀", "Vigilando"], error: ["⚠️", "Con error"], cancelado: ["⛔", "Cancelado"],
+};
+const DIAS_AG = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+function proximaHora(h) {
+  const ahora = new Date();
+  if (h.cada === "horas") return Date.now() + 60000;   // la primera vez, enseguida
+  const [hh, mm] = (h.hora || "08:00").split(":").map(Number);
+  const t = new Date(ahora); t.setHours(hh, mm, 0, 0);
+  if (h.cada === "semana") { while (t.getDay() !== h.dia || t <= ahora) t.setDate(t.getDate() + 1); }
+  else if (h.cada === "mes") { t.setDate(h.dia || 1); if (t <= ahora) t.setMonth(t.getMonth() + 1, h.dia || 1); }
+  else if (t <= ahora) t.setDate(t.getDate() + 1);
+  return t.getTime();
+}
+function describirAgente(a) {
+  if (a.tipo === "horario") {
+    const h = a.horario || {};
+    return h.cada === "horas" ? `Cada ${h.horas} h` : h.cada === "semana" ? `Los ${DIAS_AG[h.dia]} a las ${h.hora}` : h.cada === "mes" ? `El día ${h.dia} de cada mes a las ${h.hora}` : `Todos los días a las ${h.hora}`;
+  }
+  if (a.tipo === "condicion") {
+    const c = a.condicion || {};
+    return c.clase === "dolar" ? `Si el dólar ${c.casa} ${c.signo === "<" ? "baja de" : "pasa los"} $${c.valor}` : c.clase === "viento" ? `Si en ${c.lugar} hay más de ${c.valor} nudos` : `Si en ${c.lugar} hay ${c.valor}% o más de lluvia`;
+  }
+  return "Una sola vez";
+}
+async function cargarAgentes() {
+  if (!usuario) return;
+  try {
+    const s = await getDocs(query(collection(db, "agentes"), where("uid", "==", usuario.uid)));
+    const antes = new Map(misAgentes.map(a => [a.id, a]));
+    misAgentes = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.creado || 0) - (a.creado || 0));
+    // ¿Terminó algo nuevo? -> aviso (y notificación si Iara está en segundo plano)
+    for (const a of misAgentes) {
+      const viejo = antes.get(a.id);
+      if (a.resultadoFecha && a.visto === false && !vistosAg.has(a.id + a.resultadoFecha) && (!viejo || viejo.resultadoFecha !== a.resultadoFecha)) {
+        vistosAg.add(a.id + a.resultadoFecha);
+        if (viejo || Date.now() - a.resultadoFecha < 120000) avisarAgente(a);
+      }
+    }
+  } catch (e) { console.log("agentes:", e.message); }
+  dibujarAgentes();
+  const activos = misAgentes.some(a => ["esperando", "corriendo"].includes(a.estado));
+  clearTimeout(revisaAgentes);
+  revisaAgentes = setTimeout(cargarAgentes, activos ? 8000 : 60000);
+}
+function avisarAgente(a) {
+  const t = "🤖 Tu agente terminó: " + (a.tarea || describirAgente(a)).slice(0, 60);
+  aviso(t); sonido.recibir && sonido.recibir();
+  if (document.hidden && "Notification" in window && Notification.permission === "granted") try { new Notification("Iara", { body: t, icon: "icon-192.png" }); } catch (e) {}
+  const b = $("cuentaAgentes"); if (b) { b.textContent = "●"; b.classList.remove("oculto"); }
+}
+async function estadoServidorTexto() {
+  const e = await estadoServidor(true), el = $("agServidor"); if (!el) return false;
+  const ok = !!(e && Date.now() - (e.vivo || 0) < 120000 && e.modo === "activo");
+  el.className = "agServidor " + (ok ? "ok" : "no");
+  el.innerHTML = ok ? "🟢 <b>El servidor está listo.</b> Tus agentes corren en el celu de Iara, aunque cierres la app." + (e.agentesCorriendo ? ` Ahora está trabajando en uno${e.agentesEsperando ? ` y hay ${e.agentesEsperando} esperando` : ""}.` : "")
+    : `⚫ <b>Los agentes no están disponibles ahora</b> (el servidor está ${e && e.modo && Date.now() - (e.vivo || 0) < 120000 ? { parado: "parado", pausado_calor: "en pausa por calor", pausado_bateria: "en pausa por batería", sin_internet: "sin internet" }[e.modo] || "apagado" : "apagado o sin Wi-Fi"}). Podés crearlos igual y arrancan solos cuando vuelva, o hacer la búsqueda ahora acá.`;
+  $("agAhora").classList.toggle("oculto", ok);
+  return ok;
+}
+function dibujarAgentes() {
+  const L = $("listaAgentes"); if (!L) return;
+  L.innerHTML = "";
+  const n = misAgentes.filter(a => !["listo", "error", "cancelado"].includes(a.estado)).length;
+  $("agCupo").textContent = `${n} de ${MAX_AGENTES} activos`;
+  if (!misAgentes.length) { L.innerHTML = '<p class="tenue">Todavía no creaste ningún agente.</p>'; return; }
+  for (const a of misAgentes) {
+    const [ic, nom] = ESTADO_AG[a.estado] || ["•", a.estado];
+    const c = document.createElement("div"); c.className = "agItem" + (a.visto === false && a.resultado ? " nuevo" : "");
+    const cab = document.createElement("div"); cab.className = "agCab";
+    const tit = document.createElement("div"); tit.className = "agTit"; tit.textContent = a.tarea || describirAgente(a);
+    const chip = document.createElement("span"); chip.className = "agEstado " + a.estado; chip.textContent = ic + " " + nom;
+    cab.append(tit, chip);
+    const sub = document.createElement("div"); sub.className = "tenue agSub";
+    sub.textContent = (a.tipo === "condicion" ? "Se revisa cada 30 minutos" : describirAgente(a)) + (a.estado === "programado" || a.estado === "vigilando" ? ` · próxima: ${new Date(a.proximo).toLocaleString("es-AR", { weekday: "short", hour: "2-digit", minute: "2-digit" })}` : "") +
+      (a.ejecuciones ? ` · hecho ${a.ejecuciones} ${a.ejecuciones === 1 ? "vez" : "veces"}` : "");
+    c.append(cab, sub);
+    if (a.avance && a.estado === "corriendo") { const av = document.createElement("div"); av.className = "agAvance"; av.textContent = "⚙️ " + a.avance; c.appendChild(av); }
+    if (a.estadoCondicion && a.tipo === "condicion") { const ec = document.createElement("div"); ec.className = "tenue agSub"; ec.textContent = "Último control: " + a.estadoCondicion; c.appendChild(ec); }
+    if (a.error) { const er = document.createElement("div"); er.className = "agError"; er.textContent = "⚠️ " + a.error; c.appendChild(er); }
+    if (a.resultado) c.appendChild(dibujarResultado(a));
+    const acc = document.createElement("div"); acc.className = "agAcc";
+    if (["esperando", "corriendo", "programado", "vigilando"].includes(a.estado)) {
+      const x = document.createElement("button"); x.className = "btn sec chico"; x.textContent = "⛔ Cancelar";
+      x.onclick = async () => { try { await setDoc(doc(db, "agentes", a.id), { estado: "cancelado", proximo: NUNCA_AG }, { merge: true }); a.estado = "cancelado"; dibujarAgentes(); aviso("Agente cancelado"); } catch (e) { aviso("No pude cancelarlo: " + e.message); } };
+      acc.appendChild(x);
+    }
+    const borrar = document.createElement("button"); borrar.className = "btn sec chico"; borrar.innerHTML = '<svg class="i"><use href="#i-basura"/></svg> Borrar';
+    borrar.onclick = async () => { if (!confirm("¿Borrar este agente y su resultado?")) return; try { await deleteDoc(doc(db, "agentes", a.id)); misAgentes = misAgentes.filter(x => x.id !== a.id); dibujarAgentes(); } catch (e) { aviso("No pude borrarlo: " + e.message); } };
+    acc.appendChild(borrar);
+    c.appendChild(acc); L.appendChild(c);
+    if (a.visto === false && a.resultado && !$("vistaAgentes").classList.contains("oculto")) setDoc(doc(db, "agentes", a.id), { visto: true }, { merge: true }).then(() => { a.visto = true; }).catch(() => {});
+  }
+}
+function dibujarResultado(a) {
+  const r = a.resultado, d = document.createElement("div"); d.className = "agRes";
+  const t = document.createElement("div"); t.className = "agTexto";
+  t.innerHTML = enlazar(escaparHtml(r.texto || ""));
+  d.appendChild(t);
+  if (r.imagenes && r.imagenes.length) {
+    const g = document.createElement("div"); g.className = "agGaleria";
+    for (const im of r.imagenes) {
+      const f = document.createElement("a"); f.href = im.pagina || im.url; f.target = "_blank"; f.rel = "noopener"; f.className = "agFoto";
+      const img = document.createElement("img"); img.loading = "lazy"; img.src = im.miniatura || im.url; img.alt = im.titulo || "imagen";
+      const pie = document.createElement("span"); pie.textContent = `${im.autor || "?"} · ${im.licencia || ""}`;
+      f.append(img, pie); g.appendChild(f);
+    }
+    d.appendChild(g);
+  }
+  if (r.archivo) {
+    const b = document.createElement("button"); b.className = "btn chico"; b.innerHTML = `⬇️ Descargar ${escaparHtml(r.archivo.nombre || "archivo")}`;
+    b.onclick = async () => {
+      try {
+        const blob = r.archivo.tipo === "xlsx" ? await crearExcel((r.archivo.filas || []).map(f => String(f).split("\t")), r.archivo.nombre) : new Blob([r.archivo.contenido || ""], { type: "text/plain;charset=utf-8" });
+        const u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = r.archivo.nombre || "iara.txt"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+      } catch (e) { aviso("No pude armar el archivo: " + e.message); }
+    };
+    d.appendChild(b);
+  }
+  const f = document.createElement("div"); f.className = "tenue agSub"; f.textContent = "Terminado " + new Date(r.fecha || a.resultadoFecha).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  d.appendChild(f);
+  return d;
+}
+const escaparHtml = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const enlazar = (s) => s.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, "<br>");
+function elegirTipoAgente(t) {
+  tipoAgente = t;
+  document.querySelectorAll("#agTipos button").forEach(b => b.classList.toggle("activo", b.dataset.tipo === t));
+  $("agHorario").classList.toggle("oculto", t !== "horario");
+  $("agCondicion").classList.toggle("oculto", t !== "condicion");
+  $("agTarea").closest(".agCampo").classList.toggle("oculto", t === "condicion");
+  $("agTarea").placeholder = t === "horario" ? "Ej: decime el clima de Ushuaia y el dólar blue" : "Ej: buscá imágenes de aviones A380 de Emirates, solo horizontales, 12 como máximo";
+}
+async function crearAgente() {
+  const err = $("agError"); err.textContent = "";
+  const activos = misAgentes.filter(a => !["listo", "error", "cancelado"].includes(a.estado)).length;
+  if (activos >= MAX_AGENTES) { err.textContent = `Podés tener hasta ${MAX_AGENTES} agentes activos. Cancelá o borrá alguno.`; return; }
+  const ag = { uid: usuario.uid, tipo: tipoAgente, estado: "esperando", creado: Date.now(), visto: true };
+  if (tipoAgente === "condicion") {
+    const clase = $("agCondClase").value, valor = Number($("agCondValor").value);
+    if (!(valor > 0)) { err.textContent = "Poné un número válido."; return; }
+    ag.condicion = clase === "dolar" ? { clase, casa: $("agCondCasa").value, signo: $("agCondSigno").value, valor } : { clase, lugar: ($("agCondLugar").value.trim() || "Ushuaia").slice(0, 60), signo: ">", valor };
+    ag.tarea = describirAgente(ag);
+    ag.proximo = Date.now();
+  } else {
+    ag.tarea = $("agTarea").value.trim().slice(0, 500);
+    if (ag.tarea.length < 5) { err.textContent = "Escribí qué querés que haga el agente."; return; }
+    if (tipoAgente === "horario") {
+      const cada = $("agCada").value;
+      ag.horario = cada === "horas" ? { cada, horas: Math.max(1, Math.min(24, Math.round(Number($("agHoras").value) || 3))) } : cada === "semana" ? { cada, dia: Number($("agDia").value), hora: $("agHora").value || "08:00" }
+        : cada === "mes" ? { cada, dia: Math.max(1, Math.min(28, Math.round(Number($("agDiaMes").value) || 1))), hora: $("agHora").value || "08:00" } : { cada, hora: $("agHora").value || "08:00" };
+      ag.proximo = proximaHora(ag.horario);
+    } else ag.proximo = Date.now();
+  }
+  try {
+    const ref = await addDoc(collection(db, "agentes"), ag);
+    misAgentes.unshift({ id: ref.id, ...ag }); dibujarAgentes();
+    $("agTarea").value = "";
+    const ok = await servidorDisponible();
+    aviso(ok ? "🤖 ¡Agente creado! El celu ya lo tomó en la fila." : "🤖 Agente creado. Arranca solo cuando el servidor vuelva a estar prendido.");
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+    cargarAgentes();
+  } catch (e) { err.textContent = "No pude crearlo: " + e.message + " (¿subiste las reglas nuevas?)"; }
+}
+// Servidor apagado: la misión se hace acá mismo, con la búsqueda normal de Iara (Tavily)
+async function hacerAhoraAca() {
+  const t = $("agTarea").value.trim();
+  if (t.length < 5) { $("agError").textContent = "Escribí primero qué querés buscar."; return; }
+  mostrarVista("Chat"); if (!chatActual) nuevoChat();
+  $("preguntaChat").value = t; enviar();
+}
+function abrirAgentes(tarea) {
+  mostrarVista("Agentes");
+  if (tarea) { elegirTipoAgente(/\b(todos los dias|todas las mananas|cada (dia|lunes|martes|miercoles|jueves|viernes|sabado|domingo|semana|\d+ horas?))\b/.test(sinTildes(tarea.toLowerCase())) ? "horario" : "mision"); $("agTarea").value = tarea; }
+}
+document.querySelectorAll("#agTipos button").forEach(b => b.onclick = () => elegirTipoAgente(b.dataset.tipo));
+$("agCrear").onclick = crearAgente;
+$("agAhora").onclick = hacerAhoraAca;
+$("agCada").onchange = () => { const c = $("agCada").value; $("agHoraFila").classList.toggle("oculto", c === "horas"); $("agDiaFila").classList.toggle("oculto", c !== "semana"); $("agDiaMesFila").classList.toggle("oculto", c !== "mes"); $("agHorasFila").classList.toggle("oculto", c !== "horas"); };
+$("agCondClase").onchange = () => { const c = $("agCondClase").value; $("agCondDolar").classList.toggle("oculto", c !== "dolar"); $("agCondLugarFila").classList.toggle("oculto", c === "dolar"); $("agCondUnidad").textContent = c === "dolar" ? "$" : c === "viento" ? "nudos" : "% lluvia"; $("agCondValor").value = c === "dolar" ? 1500 : c === "viento" ? 15 : 60; };
+// Desde el chat: "creá un agente que...", "todos los días a las 8 decime..."
+function pedidoDeAgente(q) {
+  const t = sinTildes(String(q).toLowerCase());
+  const m = q.match(/^\s*(?:cre[aá]|hac[eé]|arm[aá]|pon[eé]|programá|programa)(?:me)?\s+(?:un\s+)?agente\s+(?:que\s+|para\s+(?:que\s+)?)?(.+)$/i);
+  if (m) return m[1];
+  if (/^(todos los dias|todas las mananas|cada (lunes|martes|miercoles|jueves|viernes|sabado|domingo|\d+ horas?))\b.*\b(decime|avisame|mandame|pasame|buscame|busca)\b/.test(t)) return q;
+  return null;
+}
+
+
+// =====================================================================
+// v39.3: ARCHIVOS CON DATOS DE INTERNET — "hacé un excel con el presupuesto de ..." busca y arma el archivo
+// =====================================================================
+const PIDE_ACTUALIZAR = /\s*,?\s*(y\s+)?(que\s+)?(se\s+)?(actualice|actualicen|actualizalo|actualizala|renueve|actualizar)(lo|la)?(\s+(solo|sola|automaticamente|automáticamente))?\s+(cada|todos los|todas las|el|los)?\s*([^.]*)$/i;
+function horarioDeActualizacion(txt) {
+  const t = sinTildes(txt.toLowerCase());
+  const hora = (t.match(/a las (\d{1,2})(?::(\d{2}))?/) || []);
+  const hh = hora[1] ? String(Math.min(23, +hora[1])).padStart(2, "0") + ":" + (hora[2] || "00") : "08:00";
+  let m = t.match(/\b(\d{1,2}|primero|primer dia)\s*(de cada|del|de)?\s*mes\b/) || (/\bcada mes|todos los meses|mensual/.test(t) ? ["", "1"] : null);
+  if (m) return { cada: "mes", dia: Math.max(1, Math.min(28, /^\d+$/.test(m[1]) ? +m[1] : 1)), hora: hh };
+  const dias = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+  const d = dias.findIndex(x => new RegExp("\\b" + x).test(t));
+  if (d >= 0 || /cada semana|todas las semanas|semanal/.test(t)) return { cada: "semana", dia: d >= 0 ? d : 1, hora: hh };
+  m = t.match(/cada (\d{1,2}) horas?/); if (m) return { cada: "horas", horas: Math.max(1, Math.min(24, +m[1])) };
+  if (/cada dia|todos los dias|diari|todas las mananas/.test(t)) return { cada: "dia", hora: hh };
+  return null;
+}
+const PIDE_DATOS = /\b(datos|informaci[oó]n|info|presupuesto|precios?|estad[ií]sticas?|ranking|poblaci[oó]n|cotizaci[oó]n|resultados|historia|lista (de|con)|listado|todos los|todas las|modelos|tabla (de|con)|evoluci[oó]n|inflaci[oó]n|recaudaci[oó]n|gastos?|ingresos?|deuda|exportaciones|importaciones|pbi|record|r[eé]cords|campeones|ganadores|presidentes)\b/i;
+function temaDeArchivo(original) {
+  return original.replace(PIDE_ACTUALIZAR, "")
+    .replace(/^\s*(por favor\s+)?(cre[aá]|hac[eé]|arm[aá]|gener[aá]|pas[aá]|escrib[ií]|prepar[aá])(me|lo|la)?\s+(un|una)?\s*(archivo\s+)?(\.?txt|excel|xlsx|planilla|hoja de c[aá]lculo|archivo de texto|bloc de notas|archivo)\s*/i, "")
+    .replace(/^(con|de|sobre|acerca de|que tenga|que contenga)\s+/i, "").replace(/[.?!]+$/, "").trim();
+}
+// Tabla de Wikipedia (si el tema tiene un anexo o lista)
+async function wikiTablaWeb(tema) {
+  const api = "https://es.wikipedia.org/w/api.php?format=json&origin=*&";
+  const b = await (await conTiempo(fetch(api + "action=query&list=search&srlimit=6&srsearch=" + encodeURIComponent(tema + " anexo lista")), 9000)).json();
+  const res = (b.query && b.query.search) || [];
+  const kw = clavesComb(tema);
+  const elegido = res.find(r => /^(anexo|lista)/i.test(r.title) && kw.some(k => sinTildes(r.title.toLowerCase()).includes(k.slice(0, 5)))) || null;
+  if (!elegido) return null;
+  const p = await (await conTiempo(fetch(api + "action=parse&prop=text&formatversion=2&disabletoc=1&page=" + encodeURIComponent(elegido.title)), 12000)).json();
+  const html = p.parse && p.parse.text; if (!html) return null;
+  const docu = new DOMParser().parseFromString(html, "text/html");
+  const filas = [];
+  docu.querySelectorAll("table.wikitable").forEach(t => t.querySelectorAll("tr").forEach(tr => {
+    const celdas = [...tr.querySelectorAll("th,td")].map(c => c.textContent.replace(/\[\d+\]/g, "").replace(/\s+/g, " ").trim());
+    if (celdas.some(c => c)) filas.push(celdas.slice(0, 6));
+  }));
+  return filas.length > 2 ? { titulo: elegido.title, filas: filas.slice(0, 2000), url: "https://es.wikipedia.org/wiki/" + encodeURIComponent(elegido.title.replace(/ /g, "_")) } : null;
+}
+// "...que se actualice cada 1 del mes" -> agente con horario en el servidor, que vuelve a armar el archivo
+async function programarActualizacion(original, act) {
+  try {
+    const activos = misAgentes.filter(a => !["listo", "error", "cancelado"].includes(a.estado)).length;
+    if (activos >= MAX_AGENTES) return `\n\n⚠️ No pude programar la actualización: ya tenés ${MAX_AGENTES} agentes activos.`;
+    const tarea = original.replace(PIDE_ACTUALIZAR, "").trim().slice(0, 500);
+    const ag = { uid: usuario.uid, tipo: "horario", tarea, horario: act, estado: "esperando", creado: Date.now(), visto: true, proximo: proximaHora(act) };
+    const ref = await addDoc(collection(db, "agentes"), ag); misAgentes.unshift({ id: ref.id, ...ag });
+    const ok = await servidorDisponible();
+    return `\n\n🗓️ Y lo de actualizarlo ya está: creé un agente que lo vuelve a armar ${describirAgente(ag).toLowerCase()}. El archivo nuevo te va a aparecer en 🤖 Agentes.` + (ok ? "" : " (Ahora el servidor está apagado; arranca solo cuando vuelva.)");
+  } catch (e) { return "\n\n⚠️ No pude programar la actualización: " + e.message; }
+}
+async function archivoConDatos(original, esExcel, nombre) {
+  const origen = "📁 " + tx("Iara archivos", "Iara files");
+  const tema = temaDeArchivo(original);
+  const act = original.match(PIDE_ACTUALIZAR) ? horarioDeActualizacion(original.match(PIDE_ACTUALIZAR)[0]) : null;
+  let filas = null, contenido = null, fuente = "", detalle = "";
+  // 1) ¿Hay una tabla en Wikipedia?
+  const wt = await wikiTablaWeb(tema).catch(() => null);
+  const anio = /\b(1[5-9]\d\d|20\d\d)\b/;
+  if (wt) {
+    const t = sinTildes(original.toLowerCase());
+    const desde = +(t.match(/(?:desde|a partir de|despues de)(?: el| del)?(?: ano)? (1[5-9]\d\d|20\d\d)/) || [])[1] || null, hasta = +(t.match(/(?:hasta|antes de)(?: el| del)?(?: ano)? (1[5-9]\d\d|20\d\d)/) || [])[1] || null;
+    let cuerpo = wt.filas.slice(1);
+    if (desde || hasta) cuerpo = cuerpo.filter(r => { const y = +(r.join(" ").match(anio) || [])[0]; return y && (!desde || y >= desde) && (!hasta || y <= hasta); });
+    filas = [wt.filas[0], ...cuerpo];
+    fuente = "Wikipedia: " + wt.url; detalle = `${cuerpo.length} filas de «${wt.titulo}»`;
+  } else {
+    // 2) Internet: se juntan los datos (oraciones con números) de varias páginas
+    const web = await internetCrudo(tema).catch(() => null);
+    const docs = [];
+    if (web && web.respuesta) docs.push({ texto: web.respuesta, fuente: "Resumen de internet", url: "" });
+    (web && web.resultados || []).slice(0, 6).forEach(x => { let host = ""; try { host = new URL(x.url).hostname.replace(/^www\./, ""); } catch (e) {} docs.push({ texto: x.texto || "", fuente: host || x.titulo, url: x.url }); });
+    if (!docs.length) { const w = await wikiCrudo(tema, "es").catch(() => null); if (w) docs.push({ texto: w.texto, fuente: "Wikipedia", url: w.url || "" }); }
+    const kw = clavesComb(tema), vistos = new Set(), datos = [];
+    for (const d of docs) for (const s of oraciones(d.texto)) {
+      const w = clavesComb(s), hits = kw.filter(k => w.some(x => x.startsWith(k.slice(0, Math.max(4, k.length - 2))))).length;
+      if (!/\d/.test(s) && hits < 2) continue;            // datos = oraciones con números o muy del tema
+      const k = sinTildes(s.toLowerCase()).slice(0, 60); if (vistos.has(k)) continue; vistos.add(k);
+      datos.push({ s: s.trim(), d, p: hits + (/\d/.test(s) ? 1.5 : 0) });
+    }
+    datos.sort((a, b) => b.p - a.p);
+    const top = datos.slice(0, 40);
+    if (!top.length) {
+      const extraAg = act ? await programarActualizacion(original, act) : "";
+      return { texto: `Busqué «${tema}» en internet pero ahora no encontré datos concretos para armar el archivo 😕` + (act ? "" : " Probá con otras palabras o un período más general.") + extraAg, origen };
+    }
+    filas = [["Dato", "Fuente", "Link"], ...top.map(x => [x.s, x.d.fuente, x.d.url])];
+    fuente = "internet (" + [...new Set(top.map(x => x.d.fuente))].slice(0, 4).join(", ") + ")"; detalle = `${top.length} datos`;
+  }
+  if (!esExcel) contenido = `${tema}\n${"=".repeat(Math.min(60, tema.length))}\n\n` + filas.slice(1).map(r => "• " + r.filter(Boolean).slice(0, wt ? 4 : 1).join(" — ") + (!wt && r[1] ? `  (${r[1]})` : "")).join("\n") + `\n\nFuente: ${fuente}\nArmado por Iara el ${new Date().toLocaleDateString("es-AR")}`;
+  nombre = (nombre || tema.replace(/^(el|la|los|las|un|una)\s+/i, "").split(/\s+/).slice(0, 9).join(" ").replace(/\s+(de|del|a|y|en|con|la|el)$/i, "").replace(/^./, c => c.toUpperCase()) || "Iara").replace(/[\\/:*?"<>|]/g, "").slice(0, 70);
+  const archivo = nombre + (esExcel ? ".xlsx" : ".txt");
+  const blob = esExcel ? await crearExcel(filas, archivo) : new Blob([contenido], { type: "text/plain;charset=utf-8" });
+  const url = descargar(blob, archivo);
+  const extra = act ? await programarActualizacion(original, act) : "";
+  return { texto: `¡Listo! Armé «${archivo}» con ${detalle} sobre «${tema}». Se descargó solo; si no, tocá el link de abajo. 📁\n\nFuente: ${fuente}` + (wt ? "" : "\nSon datos juntados de internet: si es para algo importante, chequealos con la fuente oficial.") + extra,
+    origen: "📁 " + tx("Iara archivos", "Iara files") + " + 🌐", link: url, linkTexto: "⬇️ " + tx("Descargar ", "Download ") + archivo };
+}
+
 let esStaff = false, verPanel = false;
 function mostrarPantalla() {
   if (!entro) return;
@@ -6990,7 +7372,7 @@ onAuthStateChanged(auth, async (user) => {
     }
     catch (e) { aviso("Error con la base de datos: " + e.message); }
     actualizarUsuario(); cargarVoces(); actualizarSaludo(); climaInicio(); $("datoDia").textContent = azar(datosSegunIdioma());
-    aplicarModoEscuela(); cargarAprendido();
+    aplicarModoEscuela(); cargarAprendido(); cargarAgentes();
     const tutorialPendiente = esCuentaNueva && !perfil.tutorialVisto && !modoEscuela(); esCuentaNueva = false;
     if (necesitaAviso()) setTimeout(() => mostrarAviso(tutorialPendiente ? mostrarTutorial : null), 700);   // video obligatorio + Aceptar
     else if (tutorialPendiente) setTimeout(mostrarTutorial, 700);
@@ -7001,7 +7383,7 @@ onAuthStateChanged(auth, async (user) => {
     if (esStaff && pidioStaff) { verPanel = true; cargarPanel(); }
     cargarNoticias();
   } else {
-    perfil = { apodo: "", bytes: 0 }; recuerdos = []; aprendido = []; reiniciarContexto(); chats = []; chatActual = null; $("mensajes").innerHTML = "";
+    perfil = { apodo: "", bytes: 0 }; recuerdos = []; aprendido = []; reiniciarContexto(); misAgentes = []; clearTimeout(revisaAgentes); chats = []; chatActual = null; $("mensajes").innerHTML = "";
     esStaff = false; verPanel = false; pidioStaff = false;
   }
   mostrarPantalla();
