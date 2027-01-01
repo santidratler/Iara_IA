@@ -1,56 +1,56 @@
 {
- "dia": 11,
- "fecha": "2026-12-31T15:17:39.485068+00:00",
- "minutos": 54,
- "pasos_totales": 27612,
- "pasos_hoy": 1961,
- "tokens_hoy": 8032256,
- "error": 0.291,
+ "dia": 12,
+ "fecha": "2027-01-01T15:47:44.840948+00:00",
+ "minutos": 53,
+ "pasos_totales": 31629,
+ "pasos_hoy": 4017,
+ "tokens_hoy": 16453632,
+ "error": 0.29,
  "notas": {
   "concordancia": {
-   "nota": 97,
+   "nota": 95,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Alternative Libertaire es una antigua organización federativa anarquista, activa de 1991 a 2019, y la principal formación anarcocomunista en Francia.",
-     "eligio": "Alternative Libertaire es un antigua organización federativa anarquista, activa de 1991 a 2019, y la principal formación anarcocomunista en Francia."
+     "bien": "La razón de esto era que Bret Hart, quien en esos tiempos adoptaba un gimmick antiamericanista, tenía una cláusula en su contrato para prohibir la transmisión en vivo de ese evento en los Estados Unidos.",
+     "eligio": "La razón de esto era que Bret Hart, quien en esos tiempos adoptaba un gimmick antiamericanista, tenía un cláusula en su contrato para prohibir la transmisión en vivo de ese evento en los Estados Unidos."
     },
     {
-     "bien": "A partir de entonces, ayudó a establecer y, de 1916 a 1920, dirigió la Danske Kvinders Fredskæde o la Cadena de Paz de Mujeres Danesas, que se convirtió en la rama danesa de la Liga Internacional de Mujeres por la Paz y la Libertad .",
-     "eligio": "A partir de entonces, ayudó a establecer y, de 1916 a 1920, dirigió la Danske Kvinders Fredskæde o la Cadena de Paz de Mujeres Danesas, que se convirtió en la rama danesa de la Liga Internacional de Mujeres por el Paz y la Libertad ."
+     "bien": "A mediados de los 70, tres de sus películas fueron producidas por el Art Theatre Guild​ incluida Kinkaku-ji de 1976, una adaptación del cuento homónimo de Yukio Mishima.",
+     "eligio": "A mediados de los 70, tres de sus películas fueron producidas por el Art Theatre Guild​ incluida Kinkaku-ji de 1976, un adaptación del cuento homónimo de Yukio Mishima."
     }
    ]
   },
   "numero": {
-   "nota": 97,
+   "nota": 98,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Es una actriz de extensa trayectoria profesional, que consiguió gran popularidad en Galicia a raíz de sus personajes en las series de TVG Pratos combinados y Terra de Miranda, en la que tuvo un papel protagonista.",
-     "eligio": "Es una actriz de extensa trayectoria profesional, que consiguió gran popularidad en Galicia a raíz de sus personajes en la series de TVG Pratos combinados y Terra de Miranda, en la que tuvo un papel protagonista."
+     "bien": "En 2001, publicó una obra pionera acerca de las perspectivas del Estado en el futuro de la Humanidad.",
+     "eligio": "En 2001, publicó una obra pionera acerca de la perspectivas del Estado en el futuro de la Humanidad."
     },
     {
-     "bien": "Los ensayos, escritos desde 1968 a 1978 y centrados en la política, sociedad y cultura norteamericana, aparecieron previamente en medios como Life y Esquire.",
-     "eligio": "El ensayos, escritos desde 1968 a 1978 y centrados en la política, sociedad y cultura norteamericana, aparecieron previamente en medios como Life y Esquire."
+     "bien": "La parte norte del edificio hacia el Altis, estaba cerrada por un muro que en su parte interior llevaba adosada otra columnata de estilo corintio.​\nLa totalidad del conjunto tenía una longitud de 80,56 m x 14,6 m,​ el pequeño pórtico central unas dimensiones de…",
+     "eligio": "La parte norte del edificio hacia el Altis, estaba cerrada por un muro que en su parte interior llevaba adosada otra columnata de estilo corintio.​\nLa totalidad del conjunto tenía una longitud de 80,56 m x 14,6 m,​ el pequeño pórtico central una dimensiones de…"
     }
    ]
   },
   "verbos": {
    "nota": 94,
-   "preguntas": 69,
+   "preguntas": 67,
    "fallos": [
     {
-     "bien": "Así pues, el mismo 1578, el lugar se cedió a los frailes capuchinos, para que ellos fundaran un convento, que fue el primero de la península ibérica del orden capuchino.",
-     "eligio": "Así pues, el mismo 1578, el lugar se cedió a los frailes capuchinos, para que ellos fundara un convento, que fue el primero de la península ibérica del orden capuchino."
+     "bien": "Se utilizan en el rango de temperatura de -100 a +200 °C, para equipos eléctricos, construcción de vehículos y tecnología médica.",
+     "eligio": "Se utiliza en el rango de temperatura de -100 a +200 °C, para equipos eléctricos, construcción de vehículos y tecnología médica."
     },
     {
-     "bien": "Después de un breve período allí, estuvieron durante un breve período en San Gervasio de Cassolas, pero ya el mismo año se trasladaron a unos terrenos llamados el Desierto de Sarriá, donde estaba la ermita de Santa Eulalia.",
-     "eligio": "Después de un breve período allí, estuvieron durante un breve período en San Gervasio de Cassolas, pero ya el mismo año se trasladó a unos terrenos llamados el Desierto de Sarriá, donde estaba la ermita de Santa Eulalia."
+     "bien": "En cada una de estas divisiones y acompañadas de un par de hojas opuestas es donde se ubican las flores.",
+     "eligio": "En cada una de estas divisiones y acompañadas de un par de hojas opuestas es donde se ubica las flores."
     }
    ]
   },
   "tildes": {
-   "nota": 98,
+   "nota": 97,
    "preguntas": 120,
    "fallos": [
     {
@@ -58,50 +58,54 @@
      "eligio": "Du fascisme au nationalisme-revolutionnaire, Pulsa universitaires de Perpignan, 2010."
     },
     {
-     "bien": "En dicho contexto, los endeudados terratenientes avanzan hacia una encrucijada: pueden esperar al remate y ver qué ocurre o pueden intentar…",
-     "eligio": "En dicho contexto, los endeudados terratenientes avanzan hacia una encrucijada: pueden esperar al remate y ver que ocurre o pueden intentar…"
+     "bien": "Posteriormente entrenó en Barcelona.​\nEn 2017, participó en el Abierto de Tianjin ganando en la primera ronda contra Danka Kovinić antes de perder contra su compatriota Shuai Peng.",
+     "eligio": "Posteriormente entreno en Barcelona.​\nEn 2017, participó en el Abierto de Tianjin ganando en la primera ronda contra Danka Kovinić antes de perder contra su compatriota Shuai Peng."
     }
    ]
   },
   "orden": {
-   "nota": 98,
+   "nota": 97,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Los piches tienen una longitud total promedio, contando cabeza, caparazón y cola, de hasta 60 cm, y una altura de aproximadamente 12 cm; con orejas de 13 mm.",
-     "eligio": "Los piches tienen una longitud total contando promedio, cabeza, caparazón y cola, de hasta 60 cm, y una altura de aproximadamente 12 cm; con orejas de 13 mm."
+     "bien": "Licenciado en Geografía e Historia por la Universidad de Santiago de Compostela.",
+     "eligio": "Licenciado Geografía en e Historia por la Universidad de Santiago de Compostela."
     },
     {
-     "bien": "El campeonato se disputó en Atenas, Grecia, y el ganador de esta edición fue Italia B.",
-     "eligio": "El campeonato se disputó en Atenas, Grecia, y el ganador de esta fue edición Italia B."
+     "bien": "Los datos del censo mostraron que de las 3543 personas censadas en 2006, en 2011 hubo una disminución poblacional de 273 habitantes .​ El número total de inmuebles particulares resultó de 1584 con una densidad de 8,11 inmuebles por km².",
+     "eligio": "Los datos del censo mostraron que de las 3543 personas censadas en 2006, en 2011 hubo una disminución poblacional de 273 habitantes .​ El número total de inmuebles particulares resultó de 1584 con una densidad de inmuebles 8,11 por km²."
     }
    ]
   },
   "signos": {
-   "nota": 99,
+   "nota": 98,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "En la Avenida se puede encontrar El Paseo de la Virgen del Valle, La Cárcel de El Tigre, La Otra Ferretería Celma, el Centro Comercial San Remo y La Plaza San José.",
-     "eligio": "En la Avenida se puede encontrar El Paseo de la Virgen del Valle La, Cárcel de El Tigre, La Otra Ferretería Celma, el Centro Comercial San Remo y La Plaza San José."
+     "bien": "Sin embargo, la mayor novedad fue la creación de la Cámara de Asamblea del Bajo Canadá, compuesta por representantes elegidos por la población.",
+     "eligio": "Sin embargo, la mayor novedad fue la creación de la Cámara de Asamblea del Bajo Canadá compuesta, por representantes elegidos por la población."
+    },
+    {
+     "bien": "Su madre, Edelmira Robato y Turro, nació en Cuba, de origen asturiano.",
+     "eligio": "Su madre Edelmira, Robato y Turro, nació en Cuba, de origen asturiano."
     }
    ]
   }
  },
- "promedio": 97,
+ "promedio": 96,
  "languagetool": {
-  "errores_cada_100": 5.4,
+  "errores_cada_100": 4.5,
   "tipos": {
-   "Posible error ortográfico": 3,
-   "Tipografía": 3
+   "Posible error ortográfico": 4,
+   "Diacríticos (tilde)": 1
   }
  },
  "muestras": [
-  "La ciudad de Khankendi,​ aunque sus partidos los juega en la capital Bakú,​ y fue campeón nacional en una ocasión en 1977 durante el periodo de",
-  "El avión, nombrado Veracruz fue entregado a Mexicana de Aviación en 1981,​ y era pilotado por Carlos Guad",
-  "Hola, soy Iara y su padre Jan van Nickelen pintor de paisajes. En 1988 se estrenó una miniserie basada en la",
-  "En el año 2019 fue nominada a los premios de mejor portera del mundo de fútbol sala, en la que terminó en cuarta posición,​ en el año 2020",
-  "Los animales de compañía hemoglobina en la sangre. Según el Instituto Nacional de Estadística de España, en el año",
+  "La ciudad de Bariloche fue fundada oficialmente el 3 de mayo de 1902, por decreto del Poder Ejecutivo de la N",
+  "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a",
+  "Hola, soy Iara y mayor densidad que el aire, dotado de alas y un espacio de carga, y capaz de volar impulsado por uno o más",
+  "En el año 2017 se fue al Futsi Navalcarnero, donde ha sido campeona de Copa de España y de Copa de Europa.​\nDebu",
+  "Los animales, sin comentarios y con música de Bruno Coulais. Se jugó los días 27 de noviembre y 7 de dici",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
@@ -110,11 +114,11 @@
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 403,
-  "oraciones": 1634,
+  "wikipedia": 487,
+  "oraciones": 1975,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
-  "charlas": 24
+  "charlas": 45
  }
 }
