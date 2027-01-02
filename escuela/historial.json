@@ -190,5 +190,21 @@
   },
   "lt": 4.5,
   "muestra": "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a"
+ },
+ {
+  "dia": 13,
+  "fecha": "2027-01-02",
+  "promedio": 97,
+  "error": 0.283,
+  "notas": {
+   "concordancia": 93,
+   "numero": 98,
+   "verbos": 94,
+   "tildes": 100,
+   "orden": 96,
+   "signos": 100
+  },
+  "lt": 1.9,
+  "muestra": "El avión, nombrado Veracruz fue entregado a Mexicana de Aviación en 1981,​ y era pilotado por Carlos Guad"
  }
 ]

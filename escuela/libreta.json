@@ -1,23 +1,23 @@
 {
- "dia": 12,
- "fecha": "2027-01-01T15:47:44.840948+00:00",
+ "dia": 13,
+ "fecha": "2027-01-02T14:27:22.895807+00:00",
  "minutos": 53,
- "pasos_totales": 31629,
- "pasos_hoy": 4017,
- "tokens_hoy": 16453632,
- "error": 0.29,
+ "pasos_totales": 35692,
+ "pasos_hoy": 4063,
+ "tokens_hoy": 16642048,
+ "error": 0.283,
  "notas": {
   "concordancia": {
-   "nota": 95,
+   "nota": 93,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "La razón de esto era que Bret Hart, quien en esos tiempos adoptaba un gimmick antiamericanista, tenía una cláusula en su contrato para prohibir la transmisión en vivo de ese evento en los Estados Unidos.",
-     "eligio": "La razón de esto era que Bret Hart, quien en esos tiempos adoptaba un gimmick antiamericanista, tenía un cláusula en su contrato para prohibir la transmisión en vivo de ese evento en los Estados Unidos."
+     "bien": "Novomikoláivka es un pueblo ucraniano perteneciente al óblast de Odesa.",
+     "eligio": "Novomikoláivka es una pueblo ucraniano perteneciente al óblast de Odesa."
     },
     {
-     "bien": "A mediados de los 70, tres de sus películas fueron producidas por el Art Theatre Guild​ incluida Kinkaku-ji de 1976, una adaptación del cuento homónimo de Yukio Mishima.",
-     "eligio": "A mediados de los 70, tres de sus películas fueron producidas por el Art Theatre Guild​ incluida Kinkaku-ji de 1976, un adaptación del cuento homónimo de Yukio Mishima."
+     "bien": "El catón fue el libro de texto latino más popular durante la Edad Media, apreciado no solo como un libro de texto latino, sino también como una brújula moral para estudiantes impresionables.",
+     "eligio": "La catón fue el libro de texto latino más popular durante la Edad Media, apreciado no solo como un libro de texto latino, sino también como una brújula moral para estudiantes impresionables."
     }
    ]
   },
@@ -26,86 +26,67 @@
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "En 2001, publicó una obra pionera acerca de las perspectivas del Estado en el futuro de la Humanidad.",
-     "eligio": "En 2001, publicó una obra pionera acerca de la perspectivas del Estado en el futuro de la Humanidad."
+     "bien": "Pero los impresores devolvieron el prospecto con Conchilla escrito Coachella (interpretando mal la letra “n” como una “a” y la…",
+     "eligio": "Pero el impresores devolvieron el prospecto con Conchilla escrito Coachella (interpretando mal la letra “n” como una “a” y la…"
     },
     {
-     "bien": "La parte norte del edificio hacia el Altis, estaba cerrada por un muro que en su parte interior llevaba adosada otra columnata de estilo corintio.​\nLa totalidad del conjunto tenía una longitud de 80,56 m x 14,6 m,​ el pequeño pórtico central unas dimensiones de…",
-     "eligio": "La parte norte del edificio hacia el Altis, estaba cerrada por un muro que en su parte interior llevaba adosada otra columnata de estilo corintio.​\nLa totalidad del conjunto tenía una longitud de 80,56 m x 14,6 m,​ el pequeño pórtico central una dimensiones de…"
+     "bien": "Se disputó desde 1957 hasta 1986, durante el Los corredores que más veces se impusieron fueron el italiano Francesco Moser y el australiano Phil Anderson, con dos victorias cada uno.",
+     "eligio": "Se disputó desde 1957 hasta 1986, durante el El corredores que más veces se impusieron fueron el italiano Francesco Moser y el australiano Phil Anderson, con dos victorias cada uno."
     }
    ]
   },
   "verbos": {
    "nota": 94,
-   "preguntas": 67,
+   "preguntas": 69,
    "fallos": [
     {
-     "bien": "Se utilizan en el rango de temperatura de -100 a +200 °C, para equipos eléctricos, construcción de vehículos y tecnología médica.",
-     "eligio": "Se utiliza en el rango de temperatura de -100 a +200 °C, para equipos eléctricos, construcción de vehículos y tecnología médica."
+     "bien": "Presăcan ganó una medalla de oro olímpica por equipos…",
+     "eligio": "Presăca ganó una medalla de oro olímpica por equipos…"
     },
     {
-     "bien": "En cada una de estas divisiones y acompañadas de un par de hojas opuestas es donde se ubican las flores.",
-     "eligio": "En cada una de estas divisiones y acompañadas de un par de hojas opuestas es donde se ubica las flores."
+     "bien": "Ambos videojuegos utilizaron la tecnología Laserdisc para almacenar el vídeo utilizado en las partidas, lo que permitió imágenes de muy alta calidad en comparación con los videojuegos arcade contemporáneos de la era.",
+     "eligio": "Ambos videojuegos utilizó la tecnología Laserdisc para almacenar el vídeo utilizado en las partidas, lo que permitió imágenes de muy alta calidad en comparación con los videojuegos arcade contemporáneos de la era."
     }
    ]
   },
   "tildes": {
-   "nota": 97,
+   "nota": 100,
    "preguntas": 120,
-   "fallos": [
-    {
-     "bien": "Du fascisme au nationalisme-révolutionnaire, Pulsa universitaires de Perpignan, 2010.",
-     "eligio": "Du fascisme au nationalisme-revolutionnaire, Pulsa universitaires de Perpignan, 2010."
-    },
-    {
-     "bien": "Posteriormente entrenó en Barcelona.​\nEn 2017, participó en el Abierto de Tianjin ganando en la primera ronda contra Danka Kovinić antes de perder contra su compatriota Shuai Peng.",
-     "eligio": "Posteriormente entreno en Barcelona.​\nEn 2017, participó en el Abierto de Tianjin ganando en la primera ronda contra Danka Kovinić antes de perder contra su compatriota Shuai Peng."
-    }
-   ]
+   "fallos": []
   },
   "orden": {
-   "nota": 97,
+   "nota": 96,
    "preguntas": 120,
    "fallos": [
     {
-     "bien": "Licenciado en Geografía e Historia por la Universidad de Santiago de Compostela.",
-     "eligio": "Licenciado Geografía en e Historia por la Universidad de Santiago de Compostela."
+     "bien": "Su novia Sara Saffery canta en la banda también.",
+     "eligio": "Su Sara novia Saffery canta en la banda también."
     },
     {
-     "bien": "Los datos del censo mostraron que de las 3543 personas censadas en 2006, en 2011 hubo una disminución poblacional de 273 habitantes .​ El número total de inmuebles particulares resultó de 1584 con una densidad de 8,11 inmuebles por km².",
-     "eligio": "Los datos del censo mostraron que de las 3543 personas censadas en 2006, en 2011 hubo una disminución poblacional de 273 habitantes .​ El número total de inmuebles particulares resultó de 1584 con una densidad de inmuebles 8,11 por km²."
+     "bien": "En 1995, era el primer exportador mundial de té , con el 23% del total de las exportaciones mundiales, pero desde entonces ha sido superado por Kenia.",
+     "eligio": "En 1995, era el primer exportador mundial de té , con el del 23% total de las exportaciones mundiales, pero desde entonces ha sido superado por Kenia."
     }
    ]
   },
   "signos": {
-   "nota": 98,
+   "nota": 100,
    "preguntas": 120,
-   "fallos": [
-    {
-     "bien": "Sin embargo, la mayor novedad fue la creación de la Cámara de Asamblea del Bajo Canadá, compuesta por representantes elegidos por la población.",
-     "eligio": "Sin embargo, la mayor novedad fue la creación de la Cámara de Asamblea del Bajo Canadá compuesta, por representantes elegidos por la población."
-    },
-    {
-     "bien": "Su madre, Edelmira Robato y Turro, nació en Cuba, de origen asturiano.",
-     "eligio": "Su madre Edelmira, Robato y Turro, nació en Cuba, de origen asturiano."
-    }
-   ]
+   "fallos": []
   }
  },
- "promedio": 96,
+ "promedio": 97,
  "languagetool": {
-  "errores_cada_100": 4.5,
+  "errores_cada_100": 1.9,
   "tipos": {
-   "Posible error ortográfico": 4,
-   "Diacríticos (tilde)": 1
+   "Posible error ortográfico": 2
   }
  },
  "muestras": [
-  "La ciudad de Bariloche fue fundada oficialmente el 3 de mayo de 1902, por decreto del Poder Ejecutivo de la N",
-  "El avión, también denominado aeroplano, es un aerodino de ala fija, o aeronave con mayor densidad que el a",
-  "Hola, soy Iara y mayor densidad que el aire, dotado de alas y un espacio de carga, y capaz de volar impulsado por uno o más",
-  "En el año 2017 se fue al Futsi Navalcarnero, donde ha sido campeona de Copa de España y de Copa de Europa.​\nDebu",
-  "Los animales, sin comentarios y con música de Bruno Coulais. Se jugó los días 27 de noviembre y 7 de dici",
+  "La ciudad de Filadelfia se encuentra a 34 km al sur de Liberia. Desde el 27 de octubre de 2017 las",
+  "El avión, nombrado Veracruz fue entregado a Mexicana de Aviación en 1981,​ y era pilotado por Carlos Guad",
+  "Hola, soy Iara y su primera rama de las matemáticas que se consolidó, impulsada por Euclides, quien compiló todo el conocimiento ma",
+  "En el año 2000 tenía una población de 1.001 habitantes y una densidad poblacional de 10.2 personas por km². Al año siguiente comenzarían a operar",
+  "Los animales de la Ciudad de México-Los Ángeles, con escala en Puerto Vallarta y Mazatlán, el 3",
   "Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste.",
   "Pregunta: ¿Quién sos?\nIara: Soy un modelo de IA en desarrollo llamado IARA. Mi tarea es ayudar con lo que el usuario necesite, siendo siempre amigable con éste."
  ],
@@ -114,11 +95,11 @@
  ],
  "parametros": 4846240,
  "material": {
-  "wikipedia": 487,
-  "oraciones": 1975,
+  "wikipedia": 500,
+  "oraciones": 2008,
   "identidad": 3,
   "practica": 0,
   "correcciones_santi": 0,
-  "charlas": 45
+  "charlas": 52
  }
 }
