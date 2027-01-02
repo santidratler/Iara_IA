@@ -1,15 +1,17 @@
 {
   "favoritos": [
-    "¡Hey{n}! Contame, ¿qué tenés ganas de saber?",
-    "¡Anotado! Gracias por enseñarme 💜",
     "¡Hola{n}!",
+    "¡Hey{n}! Contame, ¿qué tenés ganas de saber?",
+    "Todo bien por acá.",
+    "¡Anotado! Gracias por enseñarme 💜",
+    "¡Muy bien, gracias!",
     "¡Gracias! Lo anoto para estudiarlo esta noche 📚"
   ],
   "evitar": [],
   "respuestas": {},
   "tipos": {
     "Iara": {
-      "positivos": 10,
+      "positivos": 13,
       "negativos": 0
     },
     "Comparación": {
@@ -17,7 +19,7 @@
       "negativos": 1
     },
     "Saludo y conector": {
-      "positivos": 8,
+      "positivos": 16,
       "negativos": 2
     },
     "Iara aprende": {
@@ -37,7 +39,7 @@
       "negativos": 0
     },
     "Internet Tavily": {
-      "positivos": 3,
+      "positivos": 4,
       "negativos": 2
     },
     "caché  Wikipedia": {
@@ -45,7 +47,7 @@
       "negativos": 0
     },
     "calculado en tu teléfono": {
-      "positivos": 1,
+      "positivos": 4,
       "negativos": 0
     }
   },
