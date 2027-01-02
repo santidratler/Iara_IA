@@ -260,6 +260,21 @@
   .agFoto { display: block; border-radius: 10px; overflow: hidden; background: #000; text-decoration: none; }
   .agFoto img { width: 100%; height: 110px; object-fit: cover; display: block; } .agFoto span { display: block; font-size: 11px; padding: 4px 6px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .agAcc { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  /* ===== v39.4: botones del asistente y PowerPoint ===== */
+  .opcionesIA { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .opIA { border: 1px solid color-mix(in srgb, var(--acento) 55%, transparent); background: color-mix(in srgb, var(--acento) 10%, transparent); color: var(--texto); border-radius: 16px; padding: 8px 13px; font-size: 14px; cursor: pointer; text-align: left; }
+  .opIA:hover:not(:disabled) { background: color-mix(in srgb, var(--acento) 22%, transparent); }
+  .opIA.on { background: var(--acento); color: #fff; border-color: var(--acento); } .opIA:disabled:not(.on) { opacity: .45; cursor: default; }
+  .opcionesIA.multi .opIA.on::before { content: "✓ "; }
+  .agAvanzado { margin-top: 10px; font-size: 14px; } .agAvanzado summary { cursor: pointer; color: var(--suave); }
+  .agPrompt { margin-top: 8px; font-size: 13px; } .agPrompt summary { cursor: pointer; color: var(--suave); } .agPrompt div { white-space: pre-wrap; background: var(--panel2); border-radius: 10px; padding: 10px; margin-top: 6px; line-height: 1.5; }
+  .pptVista { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; }
+  .pptMini { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #fff; border: 1px solid var(--borde); padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .pptMini b { display: block; align-self: stretch; font-size: 11px; color: #fff; background: var(--pOsc); margin: -6px -8px 0; padding: 5px 8px; border-bottom: 2px solid var(--pAc); line-height: 1.2; }
+  .pptMini img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 4px; }
+  .pptMini.portada { background: var(--pOsc); } .pptMini.portada b { background: none; border: 0; font-size: 13px; }
+  .pptMini.fuentes { background: var(--pSu); } .pptMini.fuentes b { background: none; color: var(--pOsc); border: 0; }
+  .pptNum { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #888; }
   .degrade { background: linear-gradient(90deg, var(--acento), var(--acento2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* ---------- Fondo ---------- */
@@ -782,6 +797,16 @@
             <label><input id="agCondValor" type="number" class="campo" value="1500" min="0"> <span id="agCondUnidad">$</span></label>
             <div class="tenue agSub" style="width:100%">Se revisa cada 30 minutos y te avisa cuando se cumple.</div>
           </div>
+          <details class="agAvanzado"><summary>⚙️ Agente personalizado (opciones avanzadas)</summary>
+            <div class="agFilas">
+              <label>Fuentes preferidas <input id="agFuentes" class="campo" placeholder="ej: lanacion.com.ar, infobae" maxlength="200"></label>
+              <label>Evitar <input id="agEvitar" class="campo" placeholder="palabras separadas por coma" maxlength="200"></label>
+              <label>Máximo <input id="agMax" type="number" class="campo" min="1" max="40" placeholder="10"></label>
+              <label>Idioma <select id="agIdioma" class="campo"><option value="">cualquiera</option><option value="es">solo español</option></select></label>
+              <label>Entregar como <select id="agFormato" class="campo"><option value="">lo que convenga</option><option value="mensaje">mensaje</option><option value="excel">Excel</option><option value="txt">.txt</option><option value="pptx">PowerPoint</option></select></label>
+            </div>
+            <div class="tenue agSub">Vos elegís las opciones: Iara arma sola las instrucciones para el agente y te las muestra antes de crearlo.</div>
+          </details>
           <div id="agError" class="agError" aria-live="polite"></div>
           <div class="fila" style="gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="agCrear">🤖 Crear agente</button><button class="btn sec oculto" id="agAhora">🔎 Hacerlo ahora acá</button></div>
         </div>
@@ -3007,8 +3032,8 @@ const SOBRE_IARA = /\b(vos|sos|tenes|podes|sabes hacer|tu (nombre|creador|edad|v
 // ---------- Iara bilingüe: en inglés, traduce tu mensaje, lo procesa y te responde en inglés ----------
 async function responder(original) {
   if (camaraActiva() && PREGUNTA_CAMARA.test(tNorm(original))) return responderConCamara(original);   // v39: lo que ve la cámara
-  const pidioAgente = pedidoDeAgente(original);   // v39.2: "creá un agente que..."
-  if (pidioAgente) { setTimeout(() => abrirAgentes(pidioAgente), 700); return { texto: "¡Dale! 🤖 Te abrí la pantalla de Agentes con eso cargado. Revisá que esté bien y tocá «Crear agente».", origen: "💬 Iara" }; }
+  const paraAgente = necesitaAgente(original);   // v39.4: archivos con datos, PowerPoint, tareas repetidas -> asistente con botones
+  if (paraAgente) { pendienteAsistente = () => iniciarAsistente(paraAgente); return { texto: azar(["Eso no lo puedo hacer al toque acá, pero te puedo armar un agente que lo haga 🤖", "¡Buena idea! Para eso necesito un agente 🤖", "Dale, eso lo hace mejor un agente 🤖"]), origen: "🤖 Agentes" }; }
   const personal = charlaPersonal(original); if (personal) return typeof personal === "string" ? { texto: personal, origen: "💬 Iara" } : personal;   // v39: charla personal
   if (!modoEscuela()) {   // en entrenamiento (hasta el 1/1) Iara funciona simple: sin herramientas ni tarjetas
   try { const a = await herramientaArchivos(original); if (a) return a; } catch (e) { console.log("archivos:", e.message); }
@@ -4166,6 +4191,7 @@ async function enviar(q) {
   if (q) aprenderEstilo(q);
   guardarMensaje({ texto: visible, quien: "yo" });
   if (!adj && preguntaPendiente && await atenderEnsenanza(q)) { ocupada = false; return; }   // le estaba respondiendo a Iara
+  if (!adj && asistenteAg && asistenteAg.esperaTexto) { const f = asistenteAg.esperaTexto; asistenteAg.esperaTexto = null; document.querySelectorAll("#mensajes .msg.yo").length && [...document.querySelectorAll("#mensajes .msg.yo")].pop().remove(); ocupada = false; f(q); return; }
   if (adj) {   // ---- ARCHIVO ADJUNTO: se examina en el dispositivo ----
     const puntos = escribiendo();
     try {
@@ -4216,7 +4242,9 @@ async function enviar(q) {
     await guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "", ...(r.link && !r.link.startsWith("blob:") ? { link: r.link, linkTexto: r.linkTexto || "" } : {}), ...(r.imagen ? { imagen: r.imagen } : {}), ...(r.tarjeta ? { tarjeta: r.tarjeta } : {}) });
     tocarChat();
     if (!/memoria|memory|archivo|file/i.test(r.origen || "")) guardarCharla(q, r.texto, "charla");   // solo si aceptó (anónimo)
-    ocupada = false; quizasPreguntarle(); return;
+    ocupada = false;
+    if (pendienteAsistente) { const f = pendienteAsistente; pendienteAsistente = null; f(); return; }   // v39.4: botones del asistente
+    quizasPreguntarle(); return;
   } catch (e) {
     puntos.remove(); sonido.error();
     burbuja("Uy, algo falló. ¿Tenés internet? (" + e.message + ")", "ia");
@@ -5746,7 +5774,7 @@ async function crearArchivo(original) {
     if (!nombre) nombre = ultimoArchivo.nombre.replace(/\.[^.]+$/, "");
   } else if (despues && despues[1].trim().length > 1 && !/^(esto|eso|tu respuesta|el chat)$/i.test(despues[1].trim())) {
     contenido = despues[1].trim(); que = tx("lo que me pasaste", "what you gave me");
-    if (esExcel) filas = textoAFilas(contenido);
+    if (esExcel) { contenido = sinPedidosDeDiseno(contenido); filas = textoAFilas(contenido); }
   } else if (deRespuesta || true) {
     contenido = ultimaRespuestaIara(); que = tx("mi última respuesta", "my last answer");
     if (esExcel && contenido) filas = textoAFilas(contenido);
@@ -5754,7 +5782,11 @@ async function crearArchivo(original) {
   if ((esExcel && (!filas || !filas.length)) || (!esExcel && !contenido)) return { texto: tx("¿Qué querés que ponga adentro? 📝 Por ejemplo: \"creá un txt con la lista de compras: pan, leche, huevos\" o \"hacé un excel con: Nombre, Edad; Santi, 15; Papá, 51\".", "What should I put inside? 📝 For example: \"create a txt with: bread, milk, eggs\" or \"make an excel with: Name, Age; Santi, 15\"."), origen };
   nombre = (nombre || "Iara " + new Date().toLocaleDateString("sv")).trim().replace(/[\\/:*?"<>|]/g, "").replace(/\.(txt|xlsx?)$/i, "");
   const archivo = nombre + (esExcel ? ".xlsx" : ".txt");
-  const blob = esExcel ? await crearExcel(filas, archivo) : new Blob([contenido], { type: "text/plain;charset=utf-8" });
+  let estiloXL = {};
+  if (esExcel) {   // v39.4: "pintá el encabezado de azul, sumá la columna B, título Gastos"
+    estiloXL = estiloExcelDe(original, filas[0]);
+  }
+  const blob = esExcel ? await crearExcel(filas, archivo, estiloXL) : new Blob([contenido], { type: "text/plain;charset=utf-8" });
   const url = descargar(blob, archivo);
   const detalle = esExcel ? tx(`${filas.length} filas y ${Math.max(...filas.map(f => f.length))} columnas`, `${filas.length} rows and ${Math.max(...filas.map(f => f.length))} columns`) : tx(`${contarPalabras(contenido)} palabras`, `${contarPalabras(contenido)} words`);
   return { texto: tx(`¡Listo! Creé «${archivo}» con ${que} (${detalle}). Se descargó solo; si no, tocá el link de abajo. 📁`, `Done! I created «${archivo}» with ${que} (${detalle}). It downloaded automatically; if not, tap the link below. 📁`),
@@ -5908,7 +5940,7 @@ $("publicarNoticia").onclick = async () => {
 // APP INSTALABLE (PWA) Y ACTUALIZACIONES
 // Cada vez que subas una versión nueva a GitHub, cambiá este número: Iara avisa sola que se actualizó.
 // =====================================================================
-const VERSION_IARA = 39.3;
+const VERSION_IARA = 39.4;
 let pedidoInstalar = null;
 const esInstalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 function estadoInstalacion() {
@@ -6999,6 +7031,7 @@ function dibujarAgentes() {
     sub.textContent = (a.tipo === "condicion" ? "Se revisa cada 30 minutos" : describirAgente(a)) + (a.estado === "programado" || a.estado === "vigilando" ? ` · próxima: ${new Date(a.proximo).toLocaleString("es-AR", { weekday: "short", hour: "2-digit", minute: "2-digit" })}` : "") +
       (a.ejecuciones ? ` · hecho ${a.ejecuciones} ${a.ejecuciones === 1 ? "vez" : "veces"}` : "");
     c.append(cab, sub);
+    if (a.prompt) { const det = document.createElement("details"); det.className = "agPrompt"; const sm = document.createElement("summary"); sm.textContent = "📋 Instrucciones del agente"; const pre = document.createElement("div"); pre.textContent = a.prompt; det.append(sm, pre); c.appendChild(det); }
     if (a.avance && a.estado === "corriendo") { const av = document.createElement("div"); av.className = "agAvance"; av.textContent = "⚙️ " + a.avance; c.appendChild(av); }
     if (a.estadoCondicion && a.tipo === "condicion") { const ec = document.createElement("div"); ec.className = "tenue agSub"; ec.textContent = "Último control: " + a.estadoCondicion; c.appendChild(ec); }
     if (a.error) { const er = document.createElement("div"); er.className = "agError"; er.textContent = "⚠️ " + a.error; c.appendChild(er); }
@@ -7031,11 +7064,22 @@ function dibujarResultado(a) {
     }
     d.appendChild(g);
   }
+  if (r.presentacion) {
+    d.appendChild(vistaPresentacion(r.presentacion));
+    const b = document.createElement("button"); b.className = "btn chico"; b.textContent = "⬇️ Descargar el PowerPoint";
+    b.onclick = async () => {
+      const antes = b.textContent; b.textContent = "⏳ Armando el PowerPoint…"; b.disabled = true;
+      try { const blob = await crearPowerPoint(r.presentacion); descargar(blob, (r.presentacion.titulo || "Iara").replace(/[\\/:*?"<>|]/g, "") + ".pptx"); }
+      catch (e) { aviso("No pude armar el PowerPoint: " + e.message); }
+      b.textContent = antes; b.disabled = false;
+    };
+    d.appendChild(b);
+  }
   if (r.archivo) {
     const b = document.createElement("button"); b.className = "btn chico"; b.innerHTML = `⬇️ Descargar ${escaparHtml(r.archivo.nombre || "archivo")}`;
     b.onclick = async () => {
       try {
-        const blob = r.archivo.tipo === "xlsx" ? await crearExcel((r.archivo.filas || []).map(f => String(f).split("\t")), r.archivo.nombre) : new Blob([r.archivo.contenido || ""], { type: "text/plain;charset=utf-8" });
+        const blob = r.archivo.tipo === "xlsx" ? await crearExcel((r.archivo.filas || []).map(f => String(f).split("\t")), r.archivo.nombre, { ...(r.archivo.estilo || {}), ...(r.archivo.titulo && !(r.archivo.estilo || {}).titulo && r.archivo.estilo ? { titulo: r.archivo.titulo } : {}) }) : new Blob([r.archivo.contenido || ""], { type: "text/plain;charset=utf-8" });
         const u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = r.archivo.nombre || "iara.txt"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
       } catch (e) { aviso("No pude armar el archivo: " + e.message); }
     };
@@ -7075,6 +7119,10 @@ async function crearAgente() {
         : cada === "mes" ? { cada, dia: Math.max(1, Math.min(28, Math.round(Number($("agDiaMes").value) || 1))), hora: $("agHora").value || "08:00" } : { cada, hora: $("agHora").value || "08:00" };
       ag.proximo = proximaHora(ag.horario);
     } else ag.proximo = Date.now();
+  }
+  if (tipoAgente !== "condicion") {   // v39.4: con opciones avanzadas, Iara arma las instrucciones y las muestra
+    const p = planDesdeFormulario(ag.tarea, ag.horario || null);
+    if (p) { if (!confirm("Esto es lo que le voy a pedir al agente:\n\n" + p.prompt + "\n\n¿Lo creo?")) return; ag.plan = p.plan; ag.prompt = p.prompt.slice(0, 2000); }
   }
   try {
     const ref = await addDoc(collection(db, "agentes"), ag);
@@ -7119,7 +7167,10 @@ const PIDE_ACTUALIZAR = /\s*,?\s*(y\s+)?(que\s+)?(se\s+)?(actualice|actualicen|a
 function horarioDeActualizacion(txt) {
   const t = sinTildes(txt.toLowerCase());
   const hora = (t.match(/a las (\d{1,2})(?::(\d{2}))?/) || []);
-  const hh = hora[1] ? String(Math.min(23, +hora[1])).padStart(2, "0") + ":" + (hora[2] || "00") : "08:00";
+  let h24 = hora[1] ? +hora[1] : 8;   // v39.4: "a las 4 de la tarde" = 16:00
+  if (hora[1] && h24 < 12 && new RegExp("a las " + hora[1] + "(?::\\d{2})?\\s*(?:hs?\\s*)?(?:de la (?:tarde|noche)|pm|p\\.m)").test(t)) h24 += 12;
+  if (hora[1] && h24 === 12 && /de la noche/.test(t)) h24 = 0;
+  const hh = String(Math.min(23, h24)).padStart(2, "0") + ":" + (hora[2] || "00");
   let m = t.match(/\b(\d{1,2}|primero|primer dia)\s*(de cada|del|de)?\s*mes\b/) || (/\bcada mes|todos los meses|mensual/.test(t) ? ["", "1"] : null);
   if (m) return { cada: "mes", dia: Math.max(1, Math.min(28, /^\d+$/.test(m[1]) ? +m[1] : 1)), hora: hh };
   const dias = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
@@ -7211,6 +7262,430 @@ async function archivoConDatos(original, esExcel, nombre) {
   const extra = act ? await programarActualizacion(original, act) : "";
   return { texto: `¡Listo! Armé «${archivo}» con ${detalle} sobre «${tema}». Se descargó solo; si no, tocá el link de abajo. 📁\n\nFuente: ${fuente}` + (wt ? "" : "\nSon datos juntados de internet: si es para algo importante, chequealos con la fuente oficial.") + extra,
     origen: "📁 " + tx("Iara archivos", "Iara files") + " + 🌐", link: url, linkTexto: "⬇️ " + tx("Descargar ", "Download ") + archivo };
+}
+
+
+// =====================================================================
+// v39.4: EXCEL CON DISEÑO (ExcelJS) y POWERPOINT (PptxGenJS)
+// =====================================================================
+LIBS.exceljs = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+LIBS.pptx = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
+const COLORES_XL = { azul: "2F80ED", rojo: "E53935", verde: "22A35A", amarillo: "FFD54F", violeta: "8B5CF6", lila: "B39DDB", naranja: "F2994A", gris: "9E9E9E", rosa: "F06292", celeste: "4FC3F7", negro: "212121", marron: "8D6E63", blanco: "FFFFFF", turquesa: "26C6DA", dorado: "D4AF37" };
+const RE_COLOR = "(" + Object.keys(COLORES_XL).join("|") + "|marr[oó]n)";
+const letraCol = (i) => { let s = ""; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+function indiceCol(ref, encabezado) {
+  ref = sinTildes(String(ref || "").toLowerCase().trim()).replace(/^(la |el )?columna\s+/, "");
+  if (/^[a-z]$/.test(ref)) return ref.charCodeAt(0) - 97;
+  const i = (encabezado || []).findIndex(h => sinTildes(String(h).toLowerCase()).includes(ref)); return i >= 0 ? i : null;
+}
+// "pintá el encabezado de azul, sumá la columna B, poné de título Gastos de enero, mové la columna C al principio"
+const RE_ESTILO = [
+  new RegExp(`(pint[aá]|color[eé]a|pon[eé]|hac[eé])(lo|la)?\\s+(el encabezado|los encabezados|los t[ií]tulos de (las )?columnas|la primera fila|la cabecera)\\s+(de|en|color)\\s+${RE_COLOR}`, "i"),
+  new RegExp(`(pint[aá]|color[eé]a|pon[eé])\\s+(la\\s+)?columna\\s+([a-z]|«[^»]+»|"[^"]+"|\\w+)\\s+(de|en|color)\\s+${RE_COLOR}`, "i"),
+  /(?:pon[eé](?:le)?\s+(?:de|como|el|un)\s+t[ií]tulo|con\s+(?:el\s+)?t[ií]tulo|que\s+(?:el\s+)?t[ií]tulo\s+sea|t[ií]tulo:|(?:^|[\s,.;])t[ií]tulo(?!\s+de\s+(?:la|las|los)\b))\s*[«"]?([^«»".;,\n]{2,60}?)[»"]?(?=\s+y\s|\s+(?:pint|sum|mov)|[«»".;,\n]|$)/i,
+  /(sum[aá]|total(?:iz[aá])?|suma de|total de|promedi[aá]|promedio de|m[aá]ximo de|m[ií]nimo de)\s+(?:la\s+)?columna\s+([a-z]|«[^»]+»|"[^"]+"|\w+)/ig,
+  /mov[eé]\s+(?:la\s+)?columna\s+([a-z]|«[^»]+»|"[^"]+"|\w+)\s+(al principio|al inicio|al final|antes de (?:la )?(?:columna\s+)?(\w+)|despu[eé]s de (?:la )?(?:columna\s+)?(\w+))/ig,
+];
+function estiloExcelDe(texto, encabezado) {
+  const e = { formulas: [], columnas: {}, mover: [] };
+  let m;
+  if ((m = texto.match(RE_ESTILO[0]))) e.colorEncabezado = COLORES_XL[sinTildes(m[6].toLowerCase())];
+  const reCol = new RegExp(RE_ESTILO[1].source, "ig");
+  while ((m = reCol.exec(texto))) { const i = indiceCol(m[3].replace(/[«»"]/g, ""), encabezado); if (i !== null) e.columnas[i] = COLORES_XL[sinTildes(m[5].toLowerCase())]; }
+  if ((m = texto.match(RE_ESTILO[2]))) e.titulo = m[1].trim();
+  RE_ESTILO[3].lastIndex = 0;
+  while ((m = RE_ESTILO[3].exec(texto))) {
+    const i = indiceCol(m[2].replace(/[«»"]/g, ""), encabezado); if (i === null) continue;
+    const v = sinTildes(m[1].toLowerCase());
+    e.formulas.push({ col: i, tipo: /promedi/.test(v) ? "AVERAGE" : /maximo/.test(v) ? "MAX" : /minimo/.test(v) ? "MIN" : "SUM" });
+  }
+  RE_ESTILO[4].lastIndex = 0;
+  while ((m = RE_ESTILO[4].exec(texto))) {
+    const de = indiceCol(m[1].replace(/[«»"]/g, ""), encabezado); if (de === null) continue;
+    const d = sinTildes(m[2].toLowerCase());
+    const a = /principio|inicio/.test(d) ? 0 : /final/.test(d) ? 999 : /antes/.test(d) ? indiceCol(m[3], encabezado) : (indiceCol(m[4], encabezado) ?? 998) + 1;
+    if (a !== null) e.mover.push({ de, a });
+  }
+  if (/\b(con colores|lind[oa]|con dise[nñ]o|prolij[oa]|con formato)\b/i.test(texto) && !e.colorEncabezado) e.colorEncabezado = "6D28D9";
+  return e;
+}
+// "Ana, 30; Juan, 25. Pintá el encabezado de verde y sumá la columna B" -> se queda con los datos
+function sinPedidosDeDiseno(t) {
+  const m = t.match(/(?:[.;]|\by\b|\n)\s*(?:y\s+|adem[aá]s\s+|tambi[eé]n\s+)?(?:pint[aá]|colore[aá]|pon[eé](?:le)?\s+(?:de\s+|un\s+|el\s+|como\s+)?t[ií]tulo|con\s+(?:el\s+)?t[ií]tulo|t[ií]tulo\s*:?\s|sum[aá]|promedi[aá]|calcul[aá]|mov[eé]|corr[eé]|pas[aá] la columna|agreg[aá]\s+(?:una\s+)?f[oó]rmula|que (?:el encabezado|la columna))/i);
+  return m ? t.slice(0, m.index).trim() : t;
+}
+function quitarInstruccionesExcel(t) {
+  let s = t; RE_ESTILO.forEach(re => { s = s.replace(new RegExp(re.source, "ig"), " "); });
+  return s.replace(/\s*[,;]\s*(y\s+)?(?=[,;]|$)/g, "").replace(/\s{2,}/g, " ").trim();
+}
+const crearExcelSimple = crearExcel;
+crearExcel = async function (filas, nombre, estilo = {}) {
+  try { await cargarScript(LIBS.exceljs); } catch (e) { return crearExcelSimple(filas, nombre); }
+  let cuerpo = filas.map((f, i) => f.map(c => { if (i === 0) return c; const n = aNumero(c); return n !== null && String(c).trim() !== "" ? n : c; }));
+  for (const { de, a } of (estilo.mover || [])) cuerpo = cuerpo.map(r => { const c = [...r]; const [x] = c.splice(de, 1); c.splice(Math.min(a, c.length), 0, x); return c; });
+  const ncol = Math.max(1, ...cuerpo.map(r => r.length));
+  const wb = new ExcelJS.Workbook(); wb.creator = "Iara";
+  const conTitulo = !!estilo.titulo, filaEnc = conTitulo ? 2 : 1;
+  const ws = wb.addWorksheet("Iara", { views: [{ state: "frozen", ySplit: filaEnc }] });
+  const colEnc = estilo.colorEncabezado || "6D28D9";
+  const borde = { top: { style: "thin", color: { argb: "FFD9D9E3" } }, left: { style: "thin", color: { argb: "FFD9D9E3" } }, bottom: { style: "thin", color: { argb: "FFD9D9E3" } }, right: { style: "thin", color: { argb: "FFD9D9E3" } } };
+  if (conTitulo) {
+    ws.addRow([estilo.titulo]); ws.mergeCells(1, 1, 1, ncol);
+    const c = ws.getCell(1, 1); c.font = { bold: true, size: 16, color: { argb: "FFFFFFFF" } }; c.alignment = { vertical: "middle", horizontal: "center" };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + (estilo.colorTitulo || colEnc) } }; ws.getRow(1).height = 30;
+  }
+  cuerpo.forEach(r => ws.addRow(r));
+  const encab = ws.getRow(filaEnc);
+  for (let j = 1; j <= ncol; j++) {
+    const c = encab.getCell(j);
+    c.font = { bold: true, color: { argb: sinTildes(colEnc).match(/^(FFD54F|FFFFFF|4FC3F7|D4AF37)$/) ? "FF212121" : "FFFFFFFF" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + colEnc } }; c.border = borde; c.alignment = { vertical: "middle", wrapText: true };
+  }
+  const primera = filaEnc + 1, ultima = filaEnc + cuerpo.length - 1;
+  const esPlata = cuerpo[0] ? cuerpo[0].map(h => /monto|precio|importe|gasto|presupuesto|total|costo|valor|\$/.test(sinTildes(String(h).toLowerCase()))) : [];
+  for (let i = primera; i <= ultima; i++) {
+    const row = ws.getRow(i);
+    for (let j = 1; j <= ncol; j++) {
+      const c = row.getCell(j); c.border = borde; c.alignment = { vertical: "top", wrapText: String(c.value || "").length > 40 };
+      if ((i - primera) % 2 === 1) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF4F1FE" } };
+      if (estilo.columnas && estilo.columnas[j - 1]) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + estilo.columnas[j - 1] } };
+      if (typeof c.value === "number" && esPlata[j - 1]) c.numFmt = '"$"#,##0.00';
+      if (typeof c.value === "string" && /^https?:\/\//.test(c.value)) c.value = { text: c.value.length > 50 ? c.value.slice(0, 47) + "…" : c.value, hyperlink: c.value };
+    }
+  }
+  // Fórmulas al final (Excel las calcula solo)
+  if (estilo.formulas && estilo.formulas.length && ultima >= primera) {
+    const nombres = { SUM: "Total", AVERAGE: "Promedio", MAX: "Máximo", MIN: "Mínimo" };
+    for (const f of estilo.formulas) {
+      const r = ws.addRow([]); const L = letraCol(f.col);
+      r.getCell(f.col === 0 ? 2 : 1).value = nombres[f.tipo];
+      r.getCell(f.col + 1).value = { formula: `${f.tipo}(${L}${primera}:${L}${ultima})` };
+      r.eachCell(c => { c.font = { bold: true }; c.border = borde; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEDE7F6" } }; });
+      if (esPlata[f.col]) r.getCell(f.col + 1).numFmt = '"$"#,##0.00';
+    }
+  }
+  for (let j = 1; j <= ncol; j++) {
+    const largo = Math.max(...cuerpo.map(r => String(r[j - 1] ?? "").length), 6);
+    ws.getColumn(j).width = Math.min(60, Math.max(10, largo + 2));
+  }
+  const buf = await wb.xlsx.writeBuffer();
+  return new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+};
+
+// ---------- PowerPoint desde el resultado del agente ----------
+async function aDataUrl(url) {
+  const r = await conTiempo(fetch(url), 15000); if (!r.ok) throw new Error("imagen " + r.status);
+  const b = await r.blob();
+  return await new Promise((ok, mal) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = mal; f.readAsDataURL(b); });
+}
+async function crearPowerPoint(p) {
+  await cargarScript(LIBS.pptx);
+  const pres = new PptxGenJS(); pres.layout = "LAYOUT_WIDE"; pres.author = "Iara"; pres.title = p.titulo || "Presentación";
+  const c = Object.assign({ oscuro: "1E1B4B", acento: "8B5CF6", claro: "FFFFFF", suave: "EDE9FE" }, p.paleta || {});
+  const fuenteT = "Segoe UI", W = 13.33, H = 7.5;
+  for (const d of (p.diapositivas || [])) {
+    const s = pres.addSlide();
+    let img = null;
+    if (d.imagen && d.imagen.url) { try { img = await aDataUrl(d.imagen.url); } catch (e) { img = null; } }
+    if (d.tipo === "portada") {
+      s.background = { color: c.oscuro };
+      if (img) s.addImage({ data: img, x: W * 0.5, y: 0, w: W * 0.5, h: H, sizing: { type: "cover", w: W * 0.5, h: H } });
+      s.addShape(pres.ShapeType.rect, { x: 0.6, y: 2.3, w: 0.15, h: 2.2, fill: { color: c.acento } });
+      s.addText(d.titulo || p.titulo, { x: 0.95, y: 2.1, w: img ? W * 0.5 - 1.3 : W - 1.9, h: 1.6, fontFace: fuenteT, fontSize: 44, bold: true, color: c.claro, valign: "middle" });
+      if (d.puntos && d.puntos[0]) s.addText(d.puntos[0], { x: 0.95, y: 3.7, w: img ? W * 0.5 - 1.3 : W - 1.9, h: 1.6, fontFace: fuenteT, fontSize: 15, color: c.suave, valign: "top" });
+      s.addText("Presentación armada por Iara", { x: 0.95, y: H - 0.9, w: 6, h: 0.4, fontSize: 11, color: c.acento, fontFace: fuenteT });
+    } else if (d.tipo === "fuentes") {
+      s.background = { color: c.suave };
+      s.addText("Fuentes", { x: 0.6, y: 0.4, w: W - 1.2, h: 0.9, fontFace: fuenteT, fontSize: 30, bold: true, color: c.oscuro });
+      s.addText((d.puntos || []).map(t => ({ text: t, options: { bullet: true, breakLine: true } })), { x: 0.7, y: 1.5, w: W - 1.4, h: H - 2.2, fontSize: 13, color: c.oscuro, fontFace: fuenteT, valign: "top" });
+    } else {
+      s.background = { color: c.claro };
+      s.addShape(pres.ShapeType.rect, { x: 0, y: 0, w: W, h: 1.25, fill: { color: c.oscuro } });
+      s.addShape(pres.ShapeType.rect, { x: 0, y: 1.25, w: W, h: 0.07, fill: { color: c.acento } });
+      s.addText(d.titulo, { x: 0.6, y: 0.18, w: W - 1.2, h: 0.9, fontFace: fuenteT, fontSize: 30, bold: true, color: c.claro, valign: "middle" });
+      const anchoTxt = img ? W * 0.55 : W - 1.2;
+      s.addText((d.puntos || []).map(t => ({ text: t, options: { bullet: { code: "25CF" }, breakLine: true, paraSpaceAfter: 8 } })), { x: 0.6, y: 1.6, w: anchoTxt, h: H - 2.2, fontFace: fuenteT, fontSize: 17, color: "333333", valign: "top" });
+      if (img) {
+        s.addImage({ data: img, x: W * 0.55 + 0.9, y: 1.7, w: W * 0.45 - 1.4, h: H - 2.9, sizing: { type: "contain", w: W * 0.45 - 1.4, h: H - 2.9 } });
+        if (d.imagen.autor) s.addText(`Foto: ${d.imagen.autor}${d.imagen.licencia ? " · " + d.imagen.licencia : ""}`, { x: W * 0.55 + 0.9, y: H - 1.1, w: W * 0.45 - 1.4, h: 0.4, fontSize: 9, color: "888888", fontFace: fuenteT });
+      }
+    }
+  }
+  const blob = await pres.write({ outputType: "blob" });
+  return blob;
+}
+function vistaPresentacion(p) {
+  const c = Object.assign({ oscuro: "1E1B4B", acento: "8B5CF6", claro: "FFFFFF", suave: "EDE9FE" }, p.paleta || {});
+  const g = document.createElement("div"); g.className = "pptVista";
+  (p.diapositivas || []).forEach((d, i) => {
+    const s = document.createElement("div"); s.className = "pptMini " + (d.tipo || "");
+    s.style.setProperty("--pOsc", "#" + c.oscuro); s.style.setProperty("--pAc", "#" + c.acento); s.style.setProperty("--pSu", "#" + c.suave);
+    const t = document.createElement("b"); t.textContent = d.titulo; s.appendChild(t);
+    if (d.imagen && d.imagen.url) { const im = document.createElement("img"); im.loading = "lazy"; im.src = d.imagen.url; im.alt = ""; s.appendChild(im); }
+    const n = document.createElement("span"); n.className = "pptNum"; n.textContent = i + 1; s.appendChild(n);
+    g.appendChild(s);
+  });
+  return g;
+}
+
+// =====================================================================
+// v39.4: ASISTENTE DE AGENTES — botones con opciones, Iara arma las instrucciones (el usuario no escribe el "prompt")
+// =====================================================================
+let asistenteAg = null, pendienteAsistente = null;
+const RE_PPT = /\b(power ?point|pptx|presentaci[oó]n(es)?|diapositivas?|slides?)\b/i;
+const RE_REPETIR = /\b((?:los|las) (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados|domingos|ma[nñ]anas|noches)|diariamente|semanalmente|mensualmente|una vez (?:al|por) (?:d[ií]a|mes|semana)|todos los (d[ií]as|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados|domingos|meses)|todas las (ma[nñ]anas|tardes|noches|semanas)|cada (d[ií]a|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|semana|mes|\d+ horas?)|el (d[ií]a )?\d{1,2} de cada mes|que se actualice)\b/i;
+function periodoMeses(texto) {
+  const t = sinTildes(texto.toLowerCase()).replace(/setiembre/g, "septiembre");
+  const M = MESES_ES.join("|");
+  const m = t.match(new RegExp(`(?:de|desde|entre)\\s+(${M})(?:\\s+(?:de(?:l)?\\s+)?(\\d{4}))?\\s+(?:a|al|hasta|y)\\s+(${M})(?:\\s+(?:de(?:l)?\\s+)?(\\d{4}))?`));
+  if (!m) return null;
+  const m1 = MESES_ES.indexOf(m[1]) + 1, m2 = MESES_ES.indexOf(m[3]) + 1, ahora = new Date().getFullYear();
+  const y2 = +(m[4] || m[2] || ahora), y1 = +(m[2] || (m1 > m2 ? y2 - 1 : y2));
+  const p = (y, mm) => `${y}-${String(mm).padStart(2, "0")}`;
+  return { desde: p(y1, m1), hasta: p(y2, m2), texto: m[0], meses: (y2 - y1) * 12 + (m2 - m1) + 1 };
+}
+const zonaNombre = () => { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return /Argentina/.test(z) ? "Argentina" : z.split("/").pop().replace(/_/g, " "); } catch (e) { return "tu país"; } };
+function limpiarTemaAg(q) {
+  return q.replace(PIDE_ACTUALIZAR, "").replace(/^\s*(?:cre[aá]|hac[eé]|arm[aá]|gener[aá]|pon[eé]|program[aá]|quiero que|necesito que|me (?:pod[eé]s|podr[ií]as))(?:me|lo|la)?\s+(?:un\s+|una\s+)?(?:agente\s+(?:que\s+|para\s+(?:que\s+)?)?)?/i, "")
+    .replace(/^(?:un|una)?\s*(?:archivo\s+)?(?:excel|xlsx|planilla|\.?txt|archivo de texto|power ?point|pptx|presentaci[oó]n|diapositivas?)\s*/i, "")
+    .replace(RE_REPETIR, " ").replace(/\ba las \d{1,2}(:\d{2})?\s*(de la (tarde|ma[nñ]ana|noche)|hs|h|pm|am)?/ig, " ")
+    .replace(/^\s*(?:quiero que|necesito que)\s+/i, "").replace(/\b(?:me )?(?:des|pases|mandes|digas)\s+(?=noticias|titulares|novedades)/i, "").replace(/^\s*(?:las\s+)?(?:[uú]ltimas\s+)?(?:noticias|titulares|novedades)\s+(?:de|sobre)\s+/i, "").replace(/^\s*(?:me (?:des|pases|mandes|digas|avises|busques|armes|hagas))\s+/i, "").replace(/^(?:con|de|sobre|acerca de|que tenga|que contenga|me (?:des|pases|mandes|digas))\s+/i, "")
+    .replace(/\s*[,;:]\s*(?:(?:la|una|en la) (?:primera|segunda|tercera)|con (?:las |una )?diapositivas?|que tenga|con estas|con:).*$/i, "").replace(/\s+(?:y )?(?:la|en la) primera (?:diapositiva|el|la|sea).*$/i, "").replace(/\b(decime|pasame|mandame|dame|avisame|buscame|busc[aá])\b/ig, " ")
+    .replace(/\s{2,}/g, " ").replace(/^[\s,.:;]+|[\s,.:;?!]+$/g, "").replace(/^(?:el|la|los|las)\s+/i, "").trim();
+}
+// ¿Este pedido lo tiene que hacer un agente?
+function necesitaAgente(q) {
+  if (idiomaApp() === "en" || !usuario) return null;
+  const t = sinTildes(q.toLowerCase());
+  const explicito = typeof pedidoDeAgente === "function" ? pedidoDeAgente(q) : null;
+  const base = explicito || q;
+  if (RE_PPT.test(base) && /\b(cre|hac|arm|gener|quiero|necesito|sobre|de )/.test(sinTildes(base.toLowerCase()))) return { tipo: "ppt", pedido: base };
+  const pideArchivo = PIDE_CREAR.test(base) || /\b(excel|planilla|\.?txt)\b/i.test(base) && /\b(cre|hac|arm|gener|pas|quiero)/i.test(t);
+  if (pideArchivo && PIDE_DATOS.test(base)) {
+    const despues = base.match(/(?:\bcon\b\s*:?|:)\s*([\s\S]+)$/i);
+    const contenidoPropio = despues && /;|\n|(,[^,]{1,25}){2,}/.test(despues[1]) && !PIDE_DATOS.test(despues[1].split(/[,;:]/)[0]);
+    if (!contenidoPropio) return { tipo: "datos", pedido: base };
+  }
+  const repite = RE_REPETIR.test(base);
+  if ((repite || explicito) && /\bnoticias?|titulares|novedades\b/.test(t)) return { tipo: "noticias", pedido: base };
+  if (explicito && /\b(imagen|imagenes|fotos?|fondos? de pantalla)\b/.test(t)) return { tipo: "imagenes", pedido: base };
+  if (explicito || (repite && /\b(decime|pasame|mandame|dame|avisame|buscame|busca|investiga|resumen)\b/.test(t))) return { tipo: "investigar", pedido: base };
+  return null;
+}
+// ---------- Opciones según el tema (salen de Wikipedia) ----------
+const SECCIONES_FUERA = /^(v[eé]ase tambi[eé]n|referencias|notas|enlaces externos|bibliograf[ií]a|fuentes|galer[ií]a|lecturas adicionales|en la cultura popular|etimolog[ií]a)$/i;
+async function seccionesWiki(tema) {
+  try {
+    const api = "https://es.wikipedia.org/w/api.php?format=json&origin=*&";
+    const b = await (await conTiempo(fetch(api + "action=query&list=search&srlimit=1&srsearch=" + encodeURIComponent(tema)), 8000)).json();
+    const t = b.query && b.query.search[0] && b.query.search[0].title; if (!t) return null;
+    const [s, r] = await Promise.all([
+      conTiempo(fetch(api + "action=parse&prop=sections&redirects=1&page=" + encodeURIComponent(t)), 8000).then(x => x.json()),
+      conTiempo(fetch("https://es.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(t.replace(/ /g, "_"))), 8000).then(x => x.json()).catch(() => ({})),
+    ]);
+    const secs = ((s.parse && s.parse.sections) || []).filter(x => x.toclevel <= 2).map(x => x.line.replace(/<[^>]+>/g, "")).filter(x => !SECCIONES_FUERA.test(x));
+    return { titulo: t, secciones: secs, intro: (r.extract || "") + " " + (r.description || "") };
+  } catch (e) { return null; }
+}
+const PLANTILLAS_PPT = {
+  animal: [["¿Qué son?", ["__intro"]], ["¿Cómo son?", ["descrip", "morfolog", "caracter", "anatom", "aspecto"]], ["¿Dónde viven?", ["habitat", "distribuc", "ecolog"]], ["¿Qué comen?", ["aliment", "dieta", "comport"]], ["Reproducción", ["reproduc", "ciclo de vida"]], ["Evolución", ["evoluc", "taxonom", "filogen", "origen", "clasific"]], ["Conservación", ["conserv", "amenaz", "estado"]]],
+  lugar: [["¿Qué es?", ["__intro"]], ["Ubicación", ["geograf", "ubicac", "localiz", "situac"]], ["Historia", ["historia"]], ["Clima", ["clima"]], ["Economía", ["econom"]], ["Qué visitar", ["turismo", "cultura", "patrimon", "lugares", "atracc"]]],
+  persona: [["¿Quién es?", ["__intro"]], ["Primeros años", ["biograf", "infancia", "primeros", "juventud", "inicios"]], ["Carrera", ["carrera", "trayect", "obra", "vida profesional"]], ["Logros", ["premio", "legado", "reconoc", "palmar", "estadist"]], ["Vida personal", ["vida personal", "familia"]]],
+  general: [["¿Qué es?", ["__intro"]], ["Historia", ["historia", "origen"]], ["¿Cómo funciona?", ["funcion", "caracter", "descrip", "diseño", "diseno"]], ["Tipos", ["tipos", "clasific", "variant", "modelos"]], ["Usos", ["usos", "aplicac", "importanc", "operad"]], ["Curiosidades", ["curiosid", "datos", "record"]]],
+};
+function tipoDeTema(intro) {
+  const t = sinTildes((intro || "").toLowerCase());
+  if (/\b(especie|genero|familia de|mamifero|ave|reptil|anfibio|insecto|pez |animal|felino|canido|cetaceo)\b/.test(t)) return "animal";
+  if (/\b(ciudad|pais|provincia|localidad|region|montana|lago|isla|capital|municipio|departamento|parque nacional|cordillera|rio)\b/.test(t)) return "lugar";
+  if (/\b(fue un|fue una|es un|es una)\s+(escritor|escritora|futbolista|actor|actriz|cantante|politico|politica|cientifico|cientifica|pintor|musico|piloto|deportista|inventor|empresario|youtuber|streamer)/.test(t) || /\(\s*\w+,? \d{1,2} de \w+ de \d{4}/.test(t)) return "persona";
+  return "general";
+}
+// Diapositivas que el usuario nombró ("la segunda qué son, la tercera dónde viven...")
+function diapositivasPedidas(q, plantilla) {
+  const t = sinTildes(q.toLowerCase());
+  const partes = t.split(/,|;|\by\b|(?=\b(?:la )?(?:primera|segunda|tercera|cuarta|quinta|sexta|septima|octava)\b)/).map(x => x.replace(/^(la )?(primera|segunda|tercera|cuarta|quinta|sexta|septima|octava)( diapositiva)?( el| la)?/, "").trim()).filter(Boolean);
+  const out = [];
+  for (const p of partes) {
+    const puntaje = ([tit, cl]) => sinTildes(tit.toLowerCase()).replace(/[¿?]/g, "").split(" ").filter(w => w.length > 3).filter(w => p.includes(w)).length + cl.filter(c => c !== "__intro" && p.includes(c.slice(0, 5))).length * 2;
+    const it = plantilla.filter(x => !out.includes(x) && puntaje(x) > 0).sort((a, b) => puntaje(b) - puntaje(a))[0];
+    if (it && !out.includes(it)) out.push(it);
+    else if (/\b(que son|que es|quien es)\b/.test(p)) { const i = plantilla.find(x => x[1].includes("__intro")); if (i && !out.includes(i)) out.push(i); }
+  }
+  return out;
+}
+// ---------- Burbujas con botones ----------
+function botonesEnUltimo(opciones, alElegir, multi = null) {
+  const ultimo = [...document.querySelectorAll("#mensajes .msg.ia")].pop(); if (!ultimo) return;
+  const cuerpo = (ultimo.querySelector(".nombre") || ultimo).parentElement;
+  const caja = document.createElement("div"); caja.className = "opcionesIA" + (multi ? " multi" : "");
+  const elegidas = new Set(multi ? multi.preseleccion || [] : []);
+  opciones.forEach((o, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "opIA" + (elegidas.has(i) ? " on" : ""); b.textContent = o.texto || o;
+    b.onclick = () => {
+      if (caja.dataset.listo) return;
+      if (multi && !o.otro) { elegidas.has(i) ? elegidas.delete(i) : elegidas.add(i); b.classList.toggle("on"); return; }
+      caja.dataset.listo = "1"; caja.querySelectorAll("button").forEach(x => x.disabled = true); b.classList.add("on");
+      alElegir(o, i);
+    };
+    caja.appendChild(b);
+  });
+  if (multi) {
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn chico"; ok.textContent = multi.listo || "Listo ✅";
+    ok.onclick = () => { if (caja.dataset.listo || !elegidas.size) return aviso("Elegí al menos una"); caja.dataset.listo = "1"; caja.querySelectorAll("button").forEach(x => x.disabled = true); alElegir([...elegidas].sort((a, b) => a - b).map(i => opciones[i]), -1); };
+    caja.appendChild(ok);
+  }
+  cuerpo.appendChild(caja);
+  ultimo.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+async function preguntarAg(texto, opciones, multi = null) {
+  await esperar(350);
+  burbuja(texto, "ia", "🤖 Agentes"); sonido.recibir && sonido.recibir();
+  guardarMensaje({ texto, quien: "ia", origen: "🤖 Agentes" }).catch(() => {});
+  return new Promise(ok => botonesEnUltimo(opciones, async (o, i) => {
+    const elegido = Array.isArray(o) ? o.map(x => x.texto || x).join(", ") : (o.texto || o);
+    if (o && o.otro) {
+      asistenteAg.esperaTexto = (txt) => { burbujaYo(txt); ok({ ...o, valor: txt }); };
+      await esperar(200); burbuja(o.pregunta || "Escribilo acá abajo 👇", "ia", "🤖 Agentes"); return;
+    }
+    burbujaYo(elegido); ok(o);
+  }, multi));
+}
+function burbujaYo(t) { burbuja(t, "yo"); guardarMensaje({ texto: t, quien: "yo" }).catch(() => {}); }
+const OTRO = (pregunta) => ({ texto: "✏️ Otro", otro: true, pregunta });
+// ---------- El asistente ----------
+async function iniciarAsistente(det) {
+  asistenteAg = { det, esperaTexto: null }; asistenteAgUltimo = det;
+  try {
+    const ok = await servidorDisponible().catch(() => false);
+    const tema = limpiarTemaAg(det.pedido) || det.pedido;
+    const opcionesInicio = [{ texto: "🤖 Sí, armalo", si: true }, { texto: "No, gracias" }];
+    if (det.tipo === "datos" && !ok) opcionesInicio.splice(1, 0, { texto: "⚡ Hacelo rápido ahora acá", rapido: true });
+    const r0 = await preguntarAg(`Esto necesita buscar y juntar información, así que lo hace mejor un agente 🤖 ${ok ? "El servidor está listo." : "(Ahora el servidor está apagado: lo creo igual y arranca solo cuando vuelva.)"}\n¿Querés que arme uno?`, opcionesInicio);
+    if (r0.rapido) { asistenteAg = null; const esExcel = /excel|xlsx|planilla/i.test(det.pedido); const r = await archivoConDatos(det.pedido, esExcel, null); return mostrarRespAg(r); }
+    if (!r0.si) { asistenteAg = null; return mostrarRespAg({ texto: "¡Dale! Si cambiás de idea, pedímelo de nuevo 😊", origen: "🤖 Agentes" }); }
+    const e = { tema, pedido: det.pedido, horario: RE_REPETIR.test(det.pedido) ? horarioDeActualizacion(det.pedido) : null };
+    const wiki = await seccionesWiki(tema);
+    if (det.tipo === "ppt") {
+      const tipo = tipoDeTema(wiki && wiki.intro), plantilla = PLANTILLAS_PPT[tipo];
+      const disponibles = plantilla.filter(([, cl]) => cl.includes("__intro") || !wiki || wiki.secciones.some(s => cl.some(c => sinTildes(s.toLowerCase()).includes(c))));
+      const extras = wiki ? wiki.secciones.filter(s => !disponibles.some(([, cl]) => cl.some(c => sinTildes(s.toLowerCase()).includes(c)))).slice(0, 3).map(s => [s, [sinTildes(s.toLowerCase())]]) : [];
+      const todas = [...disponibles, ...extras];
+      const nombradas = diapositivasPedidas(det.pedido, todas);
+      const pre = (nombradas.length ? nombradas : disponibles.slice(0, 5)).map(x => todas.indexOf(x));
+      const r1 = await preguntarAg(`¿Qué diapositivas querés? La primera siempre es el título con una foto, y la última, las fuentes.${wiki ? "" : " (No encontré el tema en Wikipedia, así que te propongo las generales.)"}`, todas.map(([t]) => ({ texto: t })), { preseleccion: pre, listo: "Listo, esas ✅" });
+      e.diapositivas = r1.map(o => todas.find(([t]) => t === o.texto)).map(([titulo, claves]) => ({ titulo, claves }));
+      const r2 = await preguntarAg("¿De qué colores?", [{ texto: "🎨 Automático (según el tema)", v: "auto" }, { texto: "💜 Violeta", v: "violeta" }, { texto: "🌿 Verde", v: "verde" }, { texto: "🌊 Azul", v: "azul" }, { texto: "🔥 Naranja", v: "naranja" }, { texto: "🌌 Noche", v: "noche" }]);
+      e.paleta = r2.v; e.titulo = wiki ? wiki.titulo : tema;
+    } else if (det.tipo === "datos") {
+      const r1 = await preguntarAg(`¿Qué querés que junte sobre «${tema}»?`, [{ texto: "📰 Noticias sobre el tema", v: "noticias" }, { texto: "🔢 Números y montos", v: "numeros" }, { texto: "📝 Texto sobre el tema", v: "texto" }, OTRO("¿Qué querés que busque exactamente? Escribilo 👇")]);
+      e.enfoque = r1.otro ? "texto" : r1.v; if (r1.otro) e.detalle = r1.valor;
+      e.formato = /\b(excel|xlsx|planilla)\b/i.test(det.pedido) ? "excel" : /\btxt\b/i.test(det.pedido) ? "txt" : (await preguntarAg("¿Cómo te lo entrego?", [{ texto: "📊 Excel", v: "excel" }, { texto: "📄 .txt", v: "txt" }, { texto: "💬 Mensaje", v: "mensaje" }])).v;
+      if (e.formato === "excel") e.conColores = (await preguntarAg("¿Con diseño?", [{ texto: "🎨 Con título y colores", v: true }, { texto: "⬜ Simple", v: false }])).v;
+      e.periodo = periodoMeses(det.pedido);
+      if (!e.horario && !/\bactualice\b/i.test(det.pedido)) {
+        const r = await preguntarAg("¿Lo armo una sola vez o que se actualice solo?", [{ texto: "1️⃣ Una vez", v: null }, { texto: "🗓️ El 1 de cada mes", v: { cada: "mes", dia: 1, hora: "08:00" } }, { texto: "📅 Todos los lunes", v: { cada: "semana", dia: 1, hora: "08:00" } }]);
+        e.horario = r.v;
+      }
+    } else if (det.tipo === "noticias") {
+      const subs = wiki ? wiki.secciones.filter(s => !/^historia$/i.test(s)).slice(0, 3) : [];
+      const genericos = ["Lo más importante", "Datos y números", "Opinión y análisis"];
+      const ops = (subs.length >= 2 ? subs : genericos).map(s => ({ texto: s, v: s }));
+      ops.unshift({ texto: "🌐 De todo un poco", v: "" }); ops.push(OTRO("¿Sobre qué tema de " + tema + "? Escribilo 👇"));
+      const r1 = await preguntarAg(`¿Noticias de «${tema}» sobre qué?`, ops);
+      e.sub = r1.otro ? r1.valor : r1.v;
+      e.max = (await preguntarAg("¿Cuántas noticias como máximo?", [{ texto: "3", v: 3 }, { texto: "5", v: 5 }, { texto: "10", v: 10 }])).v;
+      e.formato = "mensaje";
+    } else if (det.tipo === "imagenes") {
+      e.max = (await preguntarAg("¿Cuántas imágenes?", [{ texto: "6", v: 6 }, { texto: "12", v: 12 }, { texto: "24", v: 24 }])).v;
+      e.orientacion = (await preguntarAg("¿De qué forma?", [{ texto: "🖼️ Horizontales", v: "horizontal" }, { texto: "📱 Verticales (para el celu)", v: "vertical" }, { texto: "🔀 Cualquiera", v: "" }])).v;
+    } else {
+      const r1 = await preguntarAg(`¿Qué querés que me traiga sobre «${tema}»?`, [{ texto: "📝 Un resumen corto", v: "corto" }, { texto: "📚 Un resumen largo con fuentes", v: "largo" }, { texto: "🔢 Solo datos y números", v: "numeros" }, OTRO("¿Qué querés exactamente? Escribilo 👇")]);
+      e.enfoque = r1.otro ? "texto" : r1.v; if (r1.otro) e.detalle = r1.valor;
+      e.formato = (await preguntarAg("¿Cómo te lo entrego?", [{ texto: "💬 Mensaje", v: "mensaje" }, { texto: "📄 .txt", v: "txt" }, { texto: "📊 Excel", v: "excel" }])).v;
+    }
+    if (RE_REPETIR.test(det.pedido) && !e.horario) e.horario = { cada: "dia", hora: "08:00" };
+    const ag = armarPlanAgente(det.tipo, e, {});
+    await confirmarAgente(ag);
+  } catch (err) { console.log("asistente:", err); mostrarRespAg({ texto: "Uy, algo falló armando el agente: " + err.message, origen: "⚠️ Iara" }); }
+  finally { asistenteAg = null; }
+}
+// ---------- Iara escribe las instrucciones y los pasos ----------
+function armarPlanAgente(tipo, e, av) {
+  const pasos = [], lineas = [];
+  const fuentes = (av.fuentes || "").split(/[,\s]+/).map(x => x.trim()).filter(Boolean), evitar = (av.evitar || "").split(",").map(x => x.trim()).filter(Boolean);
+  const maxAv = av.max ? +av.max : null, formatoAv = av.formato || null;
+  const extraFiltros = (fuentes.length ? ` Usá solo estas fuentes: ${fuentes.join(", ")}.` : "") + (evitar.length ? ` No incluyas nada sobre: ${evitar.join(", ")}.` : "") + (av.idioma === "es" ? " Solo fuentes en español." : "");
+  const comun = { fuentes, evitar, idioma: av.idioma || "" };
+  const tema = e.tema;
+  if (tipo === "ppt") {
+    pasos.push({ accion: "pptx", tema, diapositivas: e.diapositivas, paleta: e.paleta, etiqueta: "armando las diapositivas con Wikipedia" });
+    pasos.push({ accion: "salida", formato: "pptx", titulo: e.titulo || tema });
+    lineas.push(`Buscá «${tema}» en Wikipedia.`, `Armá una diapositiva de título con una foto y después: ${e.diapositivas.map(d => d.titulo).join(", ")}.`, "En cada una poné las ideas más importantes (máximo 4) y una imagen del artículo.", `Usá colores ${e.paleta === "auto" ? "según el tema" : e.paleta}.`, "Terminá con una diapositiva de fuentes y entregame el PowerPoint.");
+  } else if (tipo === "datos" || tipo === "investigar") {
+    const formato = formatoAv || e.formato || "mensaje";
+    const consulta = tema + (e.detalle ? " " + e.detalle : "");
+    if (e.enfoque === "noticias") { pasos.push({ accion: "noticias", consulta, max: maxAv || 15, ...comun, etiqueta: "buscando noticias" }); lineas.push(`Buscá noticias sobre «${consulta}».` + extraFiltros); }
+    else {
+      pasos.push({ accion: "buscar", consulta, max: 10, ...comun, etiqueta: "buscando en la web" }, { accion: "noticias", consulta, max: 10, ...comun, etiqueta: "buscando en las noticias" }, { accion: "leer", max: e.enfoque === "largo" ? 6 : 4, etiqueta: "leyendo las páginas" });
+      lineas.push(`Buscá «${consulta}» en la web y en las noticias.` + extraFiltros, "Leé las páginas más importantes.");
+      if (e.enfoque === "numeros") {
+        pasos.push({ accion: "numeros", max: maxAv || 30, ...(e.periodo ? { desde: e.periodo.desde, hasta: e.periodo.hasta } : {}), etiqueta: "sacando los montos y números" });
+        lineas.push(e.periodo ? `Sacá el monto de cada mes, de ${e.periodo.desde.split("-").reverse().join("/")} a ${e.periodo.hasta.split("-").reverse().join("/")} (una fila por mes: 1/${+e.periodo.desde.slice(5)}, 1/${+e.periodo.desde.slice(5) % 12 + 1}…). Si un mes todavía no tiene datos, decilo.` : "Sacá los montos y números más importantes, con su fuente.");
+      } else { pasos.push({ accion: "texto", max: maxAv || (e.enfoque === "corto" ? 5 : 10), etiqueta: "eligiendo lo más importante" }); lineas.push(`Elegí las ${maxAv || (e.enfoque === "corto" ? 5 : 10)} ideas más importantes.`); }
+    }
+    pasos.push({ accion: "salida", formato, titulo: tema.replace(/^./, c => c.toUpperCase()), ...(formato === "excel" && e.conColores !== false ? { estilo: { titulo: tema.replace(/^./, c => c.toUpperCase()), colorEncabezado: "6D28D9" } } : {}) });
+    lineas.push(formato === "excel" ? `Armá un Excel${e.conColores !== false ? " con título y colores" : ""} con los datos y sus fuentes.` : formato === "txt" ? "Armá un .txt con todo y las fuentes." : "Mandame un mensaje con el resumen y las fuentes.");
+  } else if (tipo === "noticias") {
+    const consulta = (tema + " " + (e.sub || "")).trim(), max = maxAv || e.max || 5;
+    pasos.push({ accion: "noticias", consulta, max, ...comun, etiqueta: "buscando las noticias" }, { accion: "salida", formato: formatoAv || "mensaje", titulo: "Noticias de " + tema });
+    lineas.push(`Buscá noticias de ${tema}${e.sub ? " sobre " + e.sub.toLowerCase() : ""}.` + extraFiltros, `Quedate con las ${max} más nuevas.`, "Mandame los titulares con sus links.");
+  } else if (tipo === "imagenes") {
+    pasos.push({ accion: "imagenes", consulta: tema, max: maxAv || e.max || 12, orientacion: e.orientacion || "", etiqueta: "buscando imágenes libres" }, { accion: "salida", formato: "mensaje", titulo: "Imágenes de " + tema });
+    lineas.push(`Buscá ${maxAv || e.max || 12} imágenes${e.orientacion ? " " + e.orientacion + "es" : ""} de «${tema}» con licencia libre.`, "Mostramelas con el autor de cada una.");
+  }
+  const cuando = e.horario ? describirAgente({ tipo: "horario", horario: e.horario }) + ` (hora de ${zonaNombre()})` : "Una sola vez, ahora";
+  const prompt = `🗓️ ${cuando}:\n` + lineas.map((l, i) => `${i + 1}. ${l}`).join("\n");
+  return { tipo: e.horario ? "horario" : "mision", tarea: (e.pedido || tema).slice(0, 500), prompt, plan: pasos, horario: e.horario || null };
+}
+async function confirmarAgente(ag) {
+  const r = await preguntarAg("Esto es lo que le voy a pedir al agente 👇\n\n" + ag.prompt, [{ texto: "✅ Crear agente", si: true }, { texto: "✏️ Cambiar", cambiar: true }, { texto: "✖ Cancelar" }]);
+  if (r.cambiar) { asistenteAg = null; return iniciarAsistente(asistenteAgUltimo); }
+  if (!r.si) return mostrarRespAg({ texto: "Listo, no lo creo 👍", origen: "🤖 Agentes" });
+  const res = await guardarAgente(ag);
+  mostrarRespAg({ texto: res, origen: "🤖 Agentes" });
+}
+let asistenteAgUltimo = null;
+async function guardarAgente(ag) {
+  const activos = misAgentes.filter(a => !["listo", "error", "cancelado"].includes(a.estado)).length;
+  if (activos >= MAX_AGENTES) return `No pude crearlo: ya tenés ${MAX_AGENTES} agentes activos. Cancelá o borrá alguno en 🤖 Agentes.`;
+  const doc0 = { uid: usuario.uid, tipo: ag.tipo, tarea: ag.tarea, prompt: ag.prompt.slice(0, 2000), plan: ag.plan, estado: "esperando", creado: Date.now(), visto: true,
+    proximo: ag.horario ? (ag.horario.cada === "horas" ? Date.now() + 60000 : proximaHora(ag.horario)) : Date.now(), ...(ag.horario ? { horario: ag.horario } : {}) };
+  try {
+    const ref = await addDoc(collection(db, "agentes"), doc0); misAgentes.unshift({ id: ref.id, ...doc0 });
+    const ok = await servidorDisponible();
+    setTimeout(cargarAgentes, 4000);
+    return (ag.horario ? "¡Listo! 🗓️ Creé el agente. Va a trabajar " + describirAgente(doc0).toLowerCase() + "." : "¡Listo! 🤖 Creé el agente" + (ok ? " y ya está trabajando." : ". Arranca solo cuando el servidor vuelva a estar prendido.")) + " Cuando termine te aviso, y lo ves en 🤖 Agentes.";
+  } catch (e) { return "No pude crearlo: " + e.message + " (¿subiste las reglas nuevas?)"; }
+}
+function mostrarRespAg(r) {
+  burbuja(r.texto, "ia", r.origen || "🤖 Agentes", r.link, undefined, r.linkTexto); sonido.recibir && sonido.recibir();
+  guardarMensaje({ texto: r.texto, quien: "ia", origen: r.origen || "🤖 Agentes", ...(r.link && !String(r.link).startsWith("blob:") ? { link: r.link } : {}) }).catch(() => {});
+}
+
+// ---------- Agentes personalizados (opciones avanzadas del formulario) ----------
+function opcionesAvanzadas() {
+  const v = (id) => ($(id) && $(id).value || "").trim();
+  return { fuentes: v("agFuentes"), evitar: v("agEvitar"), max: v("agMax"), idioma: v("agIdioma"), formato: v("agFormato") };
+}
+function planDesdeFormulario(tarea, horario) {
+  const av = opcionesAvanzadas();
+  if (!av.fuentes && !av.evitar && !av.max && !av.idioma && !av.formato) return null;
+  const t = sinTildes(tarea.toLowerCase());
+  const tipo = av.formato === "pptx" || RE_PPT.test(tarea) ? "ppt" : /\bnoticias?|titulares\b/.test(t) ? "noticias" : /\b(imagen|imagenes|fotos?)\b/.test(t) ? "imagenes" : "investigar";
+  const tema = limpiarTemaAg(tarea) || tarea;
+  const e = { tema, pedido: tarea, horario, enfoque: /\b(numeros|montos|cifras|datos|presupuesto|precios?|cotizaci)/.test(t) ? "numeros" : "largo", periodo: periodoMeses(tarea), formato: av.formato || "mensaje", conColores: true,
+    diapositivas: PLANTILLAS_PPT.general.slice(0, 5).map(([titulo, claves]) => ({ titulo, claves })), paleta: "auto", titulo: tema, max: av.max ? +av.max : null };
+  return armarPlanAgente(tipo, e, av);
 }
 
 let esStaff = false, verPanel = false;

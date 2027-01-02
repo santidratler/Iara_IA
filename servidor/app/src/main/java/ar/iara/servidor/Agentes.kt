@@ -28,7 +28,7 @@ class Agentes(private val nube: Nube, private val boveda: Boveda) {
         private val PENDIENTES = setOf("esperando", "programado", "vigilando")
     }
 
-    data class Res(val texto: String, val imagenes: List<Herramientas.Imagen> = emptyList(), val archivo: Map<String, Any?>? = null, val avisar: Boolean = true)
+    data class Res(val texto: String, val imagenes: List<Herramientas.Imagen> = emptyList(), val archivo: Map<String, Any?>? = null, val avisar: Boolean = true, val presentacion: Map<String, Any?>? = null)
 
     private var ultimoAvance = 0L
 
@@ -56,8 +56,10 @@ class Agentes(private val nube: Nube, private val boveda: Boveda) {
             val lim = Herramientas.Limites()
             val h = Herramientas(lim)
             val res = withTimeout(MAX_MS) {
-                when (tipo) {
-                    "condicion" -> condicion(h, a)
+                val pasos = (a["plan"] as? List<*>)?.mapNotNull { it as? Map<*, *> }
+                when {
+                    tipo == "condicion" -> condicion(h, a)
+                    !pasos.isNullOrEmpty() -> Plan(h) { avance(ruta, it) }.ejecutar(pasos)   // agente con pasos armados por Iara
                     else -> mision(h, tarea, a, ruta)
                 }
             }
@@ -106,6 +108,7 @@ class Agentes(private val nube: Nube, private val boveda: Boveda) {
             "texto" to r.texto.take(9000),
             "imagenes" to r.imagenes.take(30).map { mapOf("url" to it.url, "miniatura" to it.miniatura, "titulo" to it.titulo.take(120), "autor" to it.autor.take(80), "licencia" to it.licencia.take(40), "pagina" to it.pagina) },
             "archivo" to r.archivo,
+            "presentacion" to r.presentacion,
             "fecha" to ahora),
         "resultadoFecha" to ahora, "visto" to false)
 
